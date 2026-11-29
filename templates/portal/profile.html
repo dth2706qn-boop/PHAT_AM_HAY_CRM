@@ -1,0 +1,1976 @@
+
+{% extends "portal/base.html" %}
+{% load static %}
+
+{% block title %}Hồ sơ học tập | Phát Âm Hay{% endblock %}
+
+{% block extra_css %}
+<style>
+/* =====================================================
+   PHÁT ÂM HAY - STUDENT 360 DASHBOARD
+   Version 11.0
+   ===================================================== */
+.pah360 {
+    --red: #DB0000;
+    --ink: #251F23;
+    --muted: #82777D;
+    --line: #EEE7E5;
+    --green: #26966F;
+    --blue: #4B86D0;
+    --purple: #8B6AC2;
+    --orange: #D99A43;
+    --yellow: #E8B94E;
+    color: var(--ink);
+    width: 100%;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+.pah360 *,
+.pah360 *::before,
+.pah360 *::after {
+    box-sizing: border-box;
+}
+.pah360 h1,
+.pah360 h2,
+.pah360 h3,
+.pah360 h4,
+.pah360 p {
+    margin: 0;
+}
+.pah360 a {
+    text-decoration: none;
+}
+
+/* 1. PAGE HEADER */
+.pah360-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+.pah360-eyebrow {
+    color: var(--red);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 7px !important;
+}
+.pah360-title {
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    color: var(--ink);
+}
+.pah360-sub {
+    margin-top: 7px !important;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+}
+.pah360-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border-radius: 30px;
+    background: #E9F7F0;
+    color: #21815E;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.pah360-live-dot {
+    width: 7px;
+    height: 7px;
+    background: #26966F;
+    border-radius: 50%;
+}
+
+/* 2. STUDENT PROFILE BANNER */
+.pah360-hero {
+    display: flex;
+    align-items: center;
+    gap: 19px;
+    flex-wrap: wrap;
+    padding: 23px;
+    margin-bottom: 19px;
+    border: 1px solid #F2DBD5;
+    border-radius: 23px;
+    background: linear-gradient(
+        115deg,
+        #FFF0EC,
+        #FCEBEA 62%,
+        #F1EAF9
+    );
+}
+.pah360-avatar {
+    width: 76px;
+    height: 76px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: white;
+    color: var(--red);
+    border: 3px solid #FFE0D9;
+    font-size: 29px;
+    font-weight: 700;
+}
+.pah360-hero-content {
+    flex: 1;
+    min-width: 180px;
+}
+.pah360-hero-content h2 {
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+.pah360-hero-content p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+.pah360-hero-badge {
+    background: white;
+    color: var(--red);
+    padding: 9px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* 3. KPI CARDS */
+.pah360-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+    margin-bottom: 16px;
+}
+.pah360-kpi {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 19px;
+    padding: 17px;
+    min-width: 0;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.pah360-kpi:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(40, 25, 30, .05);
+}
+.pah360-kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 7px;
+}
+.pah360-kpi-label {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+.pah360-kpi-icon {
+    width: 31px;
+    height: 31px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    font-size: 15px;
+    background: #FFF0ED;
+    color: var(--red);
+}
+.pah360-kpi-icon.green {
+    background: #E5F5ED;
+    color: var(--green);
+}
+.pah360-kpi-icon.blue {
+    background: #E8F1FD;
+    color: var(--blue);
+}
+.pah360-kpi-icon.purple {
+    background: #F0EAF9;
+    color: var(--purple);
+}
+.pah360-kpi-icon.orange {
+    background: #FFF2DF;
+    color: var(--orange);
+}
+.pah360-kpi-value {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin: 13px 0 8px;
+}
+.pah360-kpi-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+}
+
+/* 4. PROGRESS BARS */
+.pah360-track {
+    height: 8px;
+    width: 100%;
+    background: #F0ECEA;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 9px 0;
+}
+.pah360-track span {
+    display: block;
+    height: 100%;
+    border-radius: 20px;
+    background: var(--red);
+    transition: width .4s ease;
+}
+.pah360-track .green { background: var(--green); }
+.pah360-track .blue { background: var(--blue); }
+.pah360-track .purple { background: var(--purple); }
+.pah360-track .orange { background: var(--orange); }
+/* Màu trạng thái lỗi phát âm – thống nhất với trang Phát âm */
+.pah360-track .pron-new { background: #9878ED; }
+.pah360-track .pron-improving { background: #EFAA1A; }
+.pah360-track .pron-improved { background: #2BAA7B; }
+.pah360-donut.pron {
+    background: conic-gradient(
+        #2BAA7B 0 var(--a),
+        #EFAA1A var(--a) var(--b),
+        #9878ED var(--b) 100%
+    );
+}
+.pah360-donut.pron.empty { background: #F1ECEE; }
+.pah360-track .yellow { background: var(--yellow); }
+.pah360-track .red { background: var(--red); }
+
+/* 5. DASHBOARD GRID */
+.pah360-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 15px;
+}
+.pah360-panel {
+    min-width: 0;
+    padding: 20px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    margin-bottom: 15px;
+}
+.pah360-grid .pah360-panel {
+    margin-bottom: 0;
+}
+
+/* Danh sách thu gọn dạng thanh ngang; nội dung mở ra thành các hàng ngang. */
+.pah360-expand {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #FFFEFD;
+}
+.pah360-expand > summary {
+    display: flex;
+    width: 100%;
+    min-height: 43px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 11px 14px;
+    background: #FAF7F5;
+}
+.pah360-expand > summary::-webkit-details-marker { display: none; }
+.pah360-expand > summary::after { content: "+"; color: var(--red); font-size: 17px; line-height: 1; }
+.pah360-expand[open] > summary::after { content: "−"; }
+.pah360-expand-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 5px 13px;
+}
+.pah360-expand-grid > .pah360-list-item {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    align-self: stretch;
+    gap: 11px;
+    height: auto;
+    margin: 0;
+    padding: 11px 2px;
+    border-bottom: 1px solid #F0E9E5;
+}
+.pah360-expand-grid > .pah360-list-item:last-child { border-bottom: 0; }
+.pah360-expand-grid > .pah360-empty { padding: 14px 2px; }
+.pah360-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.pah360-panel-heading h3 {
+    font-size: 15px;
+    font-weight: 700;
+}
+.pah360-panel-heading small {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* 6. COURSE PROGRESS */
+.pah360-course {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+}
+.pah360-course:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+.pah360-course-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.pah360-course-name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+.pah360-course-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+.pah360-course-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+}
+.pah360-course-foot b {
+    color: var(--green);
+}
+.pah360-course-link {
+    display: inline-block;
+    margin-top: 13px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--red);
+}
+
+/* 7. STATUS */
+.pah360-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 9px;
+    border-radius: 30px;
+    background: #F1EFED;
+    color: #766B70;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.pah360-status.ACTIVE,
+.pah360-status.PRESENT,
+.pah360-status.IMPROVED {
+    background: #E5F5ED;
+    color: #187A58;
+}
+.pah360-status.PENDING,
+.pah360-status.WAITLISTED,
+.pah360-status.LATE {
+    background: #FFF1D9;
+    color: #996B17;
+}
+.pah360-status.COMPLETED,
+.pah360-status.IMPROVING {
+    background: #EEE9FA;
+    color: #7855B5;
+}
+.pah360-status.CANCELLED,
+.pah360-status.ABSENT {
+    background: #FFE9E6;
+    color: #B72A35;
+}
+
+/* 8. DONUT CHART */
+.pah360-chart-layout {
+    display: flex;
+    align-items: center;
+    gap: 23px;
+    flex-wrap: wrap;
+}
+.pah360-donut {
+    width: 132px;
+    height: 132px;
+    flex: none;
+    border-radius: 50%;
+    background: conic-gradient(
+        var(--purple) var(--progress),
+        #F0EAF7 0
+    );
+    display: grid;
+    place-items: center;
+    position: relative;
+}
+.pah360-donut::before {
+    content: "";
+    position: absolute;
+    inset: 11px;
+    border-radius: 50%;
+    background: white;
+}
+.pah360-donut-inner {
+    z-index: 1;
+    position: relative;
+    text-align: center;
+}
+.pah360-donut-inner b {
+    display: block;
+    font-size: 25px;
+    font-weight: 700;
+}
+.pah360-donut-inner small {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+.pah360-chart-legend {
+    flex: 1;
+    min-width: 140px;
+}
+.pah360-legend-row {
+    margin-bottom: 13px;
+}
+.pah360-legend-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+.pah360-legend-head span {
+    color: var(--muted);
+}
+.pah360-legend-head b {
+    font-weight: 700;
+}
+
+/* 9. ATTENDANCE STACKED BAR */
+.pah360-stacked {
+    width: 100%;
+    height: 13px;
+    display: flex;
+    overflow: hidden;
+    background: #F0ECEA;
+    border-radius: 20px;
+    margin: 19px 0 13px;
+}
+.pah360-stacked span {
+    display: block;
+    height: 100%;
+}
+.pah360-stacked .green { background: var(--green); }
+.pah360-stacked .yellow { background: var(--yellow); }
+.pah360-stacked .red { background: var(--red); }
+.pah360-legend-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+}
+.pah360-legend-inline i {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 4px;
+}
+
+/* 10. ACTIVITY LIST */
+.pah360-list-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+}
+.pah360-list-item:last-child {
+    border-bottom: 0;
+}
+.pah360-list-icon {
+    width: 37px;
+    height: 37px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #FFF0ED;
+    color: var(--red);
+    font-size: 16px;
+}
+.pah360-list-icon.green {
+    background: #E5F5ED;
+    color: var(--green);
+}
+.pah360-list-icon.blue {
+    background: #E8F1FD;
+    color: var(--blue);
+}
+.pah360-list-icon.purple {
+    background: #F0EAF9;
+    color: var(--purple);
+}
+.pah360-list-body {
+    flex: 1;
+    min-width: 0;
+}
+.pah360-list-body b {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+.pah360-list-body p {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* 11. TABLE */
+.pah360-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+}
+.pah360-table {
+    width: 100%;
+    min-width: 570px;
+    border-collapse: collapse;
+}
+.pah360-table th {
+    padding: 12px;
+    background: #FFF7F4;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+}
+.pah360-table td {
+    padding: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+/* 12. PERSONAL INFORMATION */
+.pah360-personal-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.pah360-personal-details {
+    padding: 0;
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+.pah360-personal-summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 18px 20px;
+    margin: 0;
+    user-select: none;
+}
+.pah360-personal-summary::-webkit-details-marker { display: none; }
+.pah360-personal-summary-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+}
+.pah360-personal-summary-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+.pah360-chevron { color: var(--red); font-size: 18px; transition: transform .18s ease; }
+.pah360-personal-details[open] .pah360-chevron { transform: rotate(180deg); }
+.pah360-personal-details > .pah360-personal-grid,
+.pah360-personal-details > .pah360-note,
+.pah360-personal-details > .pah360-actions { margin-left: 20px; margin-right: 20px; }
+.pah360-personal-details > .pah360-personal-grid { margin-bottom: 14px; }
+.pah360-personal-details > .pah360-note { margin-bottom: 12px; }
+.pah360-personal-details > .pah360-actions { margin-bottom: 18px; }
+.pah360-personal-details[open] .pah360-personal-summary { border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+@media(max-width: 650px) {
+    .pah360-personal-summary { align-items: flex-start; flex-direction: column; }
+    .pah360-personal-details > .pah360-personal-grid,
+    .pah360-personal-details > .pah360-note,
+    .pah360-personal-details > .pah360-actions { margin-left: 13px; margin-right: 13px; }
+}
+.pah360-field {
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #FFFCFA;
+}
+.pah360-field small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+.pah360-field b {
+    display: block;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* 13. BUTTONS */
+.pah360-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 15px;
+}
+.pah360-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    border-radius: 30px;
+    border: 1px solid var(--red);
+    background: var(--red);
+    color: white !important;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s ease;
+    font-family: inherit;
+    cursor: pointer;
+}
+.pah360-btn:hover {
+    background: #B80000;
+    border-color: #B80000;
+}
+.pah360-btn.outline {
+    background: white;
+    color: var(--red) !important;
+    border-color: #EFC9C2;
+}
+.pah360-btn.outline:hover {
+    background: #FFF2EF;
+}
+.pah360-note {
+    margin-top: 13px;
+    padding: 13px 15px;
+    border: 1px solid #F2E5CE;
+    border-radius: 13px;
+    background: #FFF8E9;
+    color: #806D4D;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* 14. EMPTY STATE */
+.pah360-empty {
+    padding: 22px 12px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+.pah360-empty-icon {
+    font-size: 23px;
+    margin-bottom: 7px;
+}
+
+/* 15. RESPONSIVE */
+@media(max-width: 1050px) {
+    .pah360-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pah360-personal-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media(max-width: 700px) {
+    .pah360-grid {
+        grid-template-columns: 1fr;
+    }
+    .pah360-heading {
+        align-items: flex-start;
+    }
+    .pah360-title {
+        font-size: 23px;
+    }
+    .pah360-hero {
+        padding: 16px;
+        gap: 12px;
+    }
+    .pah360-avatar {
+        width: 58px;
+        height: 58px;
+        font-size: 23px;
+    }
+    .pah360-hero-content h2 {
+        font-size: 17px;
+    }
+    .pah360-panel {
+        padding: 15px;
+    }
+    .pah360-chart-layout {
+        justify-content: center;
+    }
+    .pah360-chart-legend {
+        width: 100%;
+    }
+}
+@media(max-width: 420px) {
+    .pah360-kpis {
+        gap: 8px;
+    }
+    .pah360-kpi {
+        padding: 12px;
+    }
+    .pah360-kpi-value {
+        font-size: 24px;
+    }
+    .pah360-kpi-label {
+        font-size: 12px;
+    }
+    .pah360-personal-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .pah360-live {
+        display: none;
+    }
+}
+
+/* DASHBOARD MỚI */
+.pah360-grid-main {
+    grid-template-columns:
+        minmax(0, 1.28fr)
+        minmax(320px, .92fr);
+}
+.pah360-grid-course {
+    grid-template-columns:
+        minmax(0, 1.15fr)
+        minmax(300px, .85fr);
+}
+.pah360-chart-wrap {
+    width: 100%;
+    height: 210px;
+    margin-top: 12px;
+}
+.pah360-chart-wrap svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.pah360-hero-course-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-left: auto;
+}
+.pah360-course-chip {
+    background: #fff;
+    border: 1px solid #f2e5e5;
+    border-radius: 13px;
+    padding: 10px 14px;
+    min-width: 140px;
+}
+.pah360-course-chip small {
+    display: block;
+    font-size: 12px;
+    color: #82777D;
+}
+.pah360-course-chip b {
+    display: block;
+    font-size: 13px;
+    margin-top: 4px;
+}
+.pah360-class-card {
+    padding: 16px;
+    border: 1px solid #E5EDFB;
+    background: linear-gradient(135deg, #F1F6FF, #FFFFFF);
+    border-radius: 16px;
+}
+.pah360-class-staff {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+.pah360-class-staff span {
+    padding: 7px 10px;
+    background: white;
+    border: 1px solid #E8EDF7;
+    border-radius: 30px;
+    font-size: 12px;
+}
+@media(max-width: 1050px) {
+    .pah360-grid-main,
+    .pah360-grid-course {
+        grid-template-columns: 1fr;
+    }
+}
+@media(max-width: 700px) {
+    .pah360-hero-course-info {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+/* =====================================================
+   16. POPUP CHỈNH SỬA THÔNG TIN CÁ NHÂN
+   ===================================================== */
+.pah360-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    background: rgba(30, 22, 27, .48);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+.pah360-modal-backdrop.is-open {
+    display: flex;
+}
+.pah360-modal {
+    width: min(100%, 650px);
+    max-height: min(88vh, 760px);
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #F0E5E2;
+    border-radius: 22px;
+    box-shadow: 0 24px 80px rgba(35, 20, 25, .22);
+    animation: pah360-modal-in .2s ease-out;
+}
+@keyframes pah360-modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+.pah360-modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 24px 17px;
+    background: linear-gradient(110deg, #FFF2EF, #F8F0FA);
+    border-bottom: 1px solid #F0E5E2;
+}
+.pah360-modal-heading h2 {
+    color: var(--ink);
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0;
+}
+.pah360-modal-heading p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+.pah360-modal-close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #F0DCD7;
+    border-radius: 50%;
+    background: #fff;
+    color: #6F6268;
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+    transition: .2s ease;
+}
+.pah360-modal-close:hover {
+    background: #FFECE8;
+    color: var(--red);
+    transform: rotate(90deg);
+}
+.pah360-modal-body {
+    padding: 22px 24px 8px;
+}
+.pah360-modal-intro {
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    border: 1px solid #F2E5CE;
+    border-radius: 12px;
+    background: #FFF9ED;
+    color: #806D4D;
+    font-size: 13px;
+    line-height: 1.7;
+}
+.pah360-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.pah360-modal-field {
+    min-width: 0;
+}
+.pah360-modal-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #554A50;
+    font-size: 13px;
+    font-weight: 700;
+}
+.pah360-modal-field input,
+.pah360-modal-field select,
+.pah360-modal-field textarea {
+    display: block;
+    width: 100%;
+    min-height: 45px;
+    padding: 11px 13px;
+    border: 1px solid #E9DEDB;
+    border-radius: 11px;
+    outline: none;
+    background: #FFFEFD;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+.pah360-modal-field input:focus,
+.pah360-modal-field select:focus,
+.pah360-modal-field textarea:focus {
+    border-color: #E99B91;
+    box-shadow: 0 0 0 3px rgba(219, 0, 0, .07);
+}
+.pah360-modal-field input::placeholder {
+    color: #B7ACB0;
+}
+.pah360-modal-field .helptext,
+.pah360-modal-field .help-text {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 12px;
+}
+.pah360-modal-field .errorlist {
+    margin: 6px 0 0;
+    padding-left: 16px;
+    color: #C62828;
+    font-size: 12px;
+}
+.pah360-modal-errors {
+    margin-bottom: 15px;
+    padding: 11px 13px;
+    border: 1px solid #F2C7C3;
+    border-radius: 11px;
+    background: #FFF0EF;
+    color: #A52323;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.pah360-modal-errors ul {
+    margin: 5px 0 0;
+    padding-left: 18px;
+}
+.pah360-modal-footer {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 15px 24px 21px;
+    background: #fff;
+    border-top: 1px solid #F1EAE8;
+}
+.pah360-modal-footer button {
+    min-height: 41px;
+    padding: 10px 17px;
+    border-radius: 30px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+.pah360-modal-cancel {
+    border: 1px solid #E9DEDB;
+    background: #fff;
+    color: #655A60;
+}
+.pah360-modal-cancel:hover {
+    background: #F8F5F4;
+}
+.pah360-modal-save {
+    border: 1px solid var(--red);
+    background: var(--red);
+    color: #fff;
+}
+.pah360-modal-save:hover {
+    border-color: #B80000;
+    background: #B80000;
+}
+.pah360-modal-save:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+.pah360-pw-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: #B70000;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 6px;
+}
+.pah360-modal-field .pah360-pw-toggle + * { margin-top: 0; }
+#passwordModal .pah360-modal-field input { padding-right: 52px; }
+
+body.pah360-modal-open {
+    overflow: hidden;
+}
+@media(max-width: 600px) {
+    .pah360-modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+    }
+    .pah360-modal {
+        width: 100%;
+        max-height: 92vh;
+        border-radius: 20px 20px 0 0;
+    }
+    .pah360-modal-header {
+        padding: 19px 18px 15px;
+    }
+    .pah360-modal-body {
+        padding: 18px 18px 6px;
+    }
+    .pah360-modal-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+    .pah360-modal-footer {
+        padding: 13px 18px 20px;
+    }
+    .pah360-modal-footer button {
+        flex: 1;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="pah360">
+
+    <!-- HEADER -->
+    <div class="pah360-heading">
+        <div>
+            <p class="pah360-eyebrow">
+                STUDENT 360° · LEARNING ANALYTICS
+            </p>
+            <h1 class="pah360-title">
+                Hồ sơ học tập
+            </h1>
+            <p class="pah360-sub">
+                Theo dõi hành trình học tập và sự tiến bộ
+                của bạn tại Phát Âm Hay.
+            </p>
+        </div>
+        <div class="pah360-live">
+            <span class="pah360-live-dot"></span>
+            Hồ sơ đang hoạt động
+        </div>
+    </div>
+
+    <!-- STUDENT PROFILE -->
+    <section class="pah360-hero">
+        <div class="pah360-avatar">
+            {{ s.full_name|slice:":1"|upper }}
+        </div>
+        <div class="pah360-hero-content">
+            <h2>{{ s.full_name }}</h2>
+            <p>
+                Mã học viên: {{ s.code }}
+                · {{ s.get_student_status_display }}
+            </p>
+            <p>
+                Ngày tham gia:
+                {{ s.created_at|date:"d/m/Y" }}
+            </p>
+        </div>
+        <div class="pah360-hero-course-info">
+            {% if active_course_row %}
+                <div class="pah360-course-chip">
+                    <small>KHÓA HỌC HIỆN TẠI</small>
+                    <b>
+                        {{ active_course_row.enrollment.course.course_name }}
+                    </b>
+                </div>
+                {% if active_course_row.enrollment.class_obj %}
+                    <div class="pah360-course-chip">
+                        <small>LỚP ĐANG HỌC</small>
+                        <b>
+                            {{ active_course_row.enrollment.class_obj.class_name }}
+                        </b>
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- THÔNG TIN CÁ NHÂN: MỞ/KHÉP THEO NHU CẦU -->
+    <details class="pah360-panel pah360-personal-details">
+        <summary class="pah360-panel-heading pah360-personal-summary">
+            <span class="pah360-personal-summary-title">👤 Thông tin cá nhân</span>
+            <span class="pah360-personal-summary-meta">Hồ sơ học viên · Nhấn để xem chi tiết <span class="pah360-chevron">⌄</span></span>
+        </summary>
+
+        <div class="pah360-personal-grid">
+
+            <div class="pah360-field">
+                <small>Mã học viên</small>
+                <b>{{ s.code }}</b>
+            </div>
+
+            <div class="pah360-field">
+                <small>Họ và tên</small>
+                <b>{{ s.full_name }}</b>
+            </div>
+
+            <div class="pah360-field">
+                <small>Số điện thoại</small>
+                <b>{{ s.phone }}</b>
+            </div>
+
+            <div class="pah360-field">
+                <small>Email</small>
+                <b>{{ s.email|default:"Chưa cập nhật" }}</b>
+            </div>
+
+            <div class="pah360-field">
+                <small>Ngày sinh</small>
+                <b>
+                    {{ s.date_of_birth|date:"d/m/Y"|default:"Chưa cập nhật" }}
+                </b>
+            </div>
+
+            <div class="pah360-field">
+                <small>Kênh liên hệ ưu tiên</small>
+                <b>
+                    {{ s.get_contact_preference_display|default:"Chưa cập nhật" }}
+                </b>
+            </div>
+
+            <div class="pah360-field">
+                <small>Ngày tạo hồ sơ</small>
+                <b>{{ s.created_at|date:"d/m/Y" }}</b>
+            </div>
+
+            <div class="pah360-field">
+                <small>Trạng thái</small>
+                <b>{{ s.get_student_status_display }}</b>
+            </div>
+
+        </div>
+
+        <div class="pah360-note">
+            💡 Thông tin hồ sơ được hiển thị để bạn kiểm tra. Bạn có thể mở biểu mẫu để đề nghị cập nhật thông tin.
+        </div>
+
+        <div class="pah360-actions">
+            <button type="button"
+                    class="pah360-btn outline"
+                    id="openProfileEditModal">
+                    Yêu cầu chỉnh sửa thông tin
+            </button>
+            <button type="button"
+                    class="pah360-btn outline"
+                    id="openPasswordModal" data-open-password>
+                    🔒 Đổi mật khẩu
+            </button>
+        </div>
+    </details>
+
+
+    <!-- 4 KPI CARDS -->
+    <div class="pah360-kpis">
+
+        <!-- COURSE -->
+        <div class="pah360-kpi">
+            <div class="pah360-kpi-top">
+                <span class="pah360-kpi-label">Tiến độ khóa học</span>
+                <span class="pah360-kpi-icon green">▣</span>
+            </div>
+            <div class="pah360-kpi-value" style="color:#26966F">
+                {% if active_course_row %}
+                    {{ active_course_pct }}%
+                {% else %}
+                    —
+                {% endif %}
+            </div>
+            <div class="pah360-track">
+                <span class="green" style="width:{{ active_course_pct }}%"></span>
+            </div>
+            <div class="pah360-kpi-desc">
+                {% if active_course_row %}
+                    {{ active_course_row.done }}/{{ active_course_row.total }} buổi học
+                {% else %}
+                    Chưa có khóa học đang học
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ATTENDANCE -->
+        <div class="pah360-kpi">
+            <div class="pah360-kpi-top">
+                <span class="pah360-kpi-label">Chuyên cần</span>
+                <span class="pah360-kpi-icon blue">◷</span>
+            </div>
+            <div class="pah360-kpi-value" style="color:#4B86D0">
+                {{ attendance_pct }}%
+            </div>
+            <div class="pah360-track">
+                <span class="blue" style="width:{{ attendance_pct }}%"></span>
+            </div>
+            <div class="pah360-kpi-desc">
+                {{ attendance_present }}/{{ attendance_total }} lượt có mặt
+            </div>
+        </div>
+
+        <!-- ASSIGNMENTS -->
+        <div class="pah360-kpi">
+            <div class="pah360-kpi-top">
+                <span class="pah360-kpi-label">Hoàn thành bài tập</span>
+                <span class="pah360-kpi-icon orange">▤</span>
+            </div>
+            <div class="pah360-kpi-value" style="color:#D99A43">
+                {{ assignment_pct }}%
+            </div>
+            <div class="pah360-track">
+                <span class="orange" style="width:{{ assignment_pct }}%"></span>
+            </div>
+            <div class="pah360-kpi-desc">
+                {{ assignment_done }}/{{ assignment_total }} bài hoàn thành
+            </div>
+        </div>
+
+        <!-- PRONUNCIATION -->
+        <div class="pah360-kpi">
+            <div class="pah360-kpi-top">
+                <span class="pah360-kpi-label">Cải thiện phát âm</span>
+                <span class="pah360-kpi-icon purple">♬</span>
+            </div>
+            <div class="pah360-kpi-value" style="color:#8B6AC2">
+                {{ pronunciation_pct }}%
+            </div>
+            <div class="pah360-track">
+                <span class="purple" style="width:{{ pronunciation_pct }}%"></span>
+            </div>
+            <div class="pah360-kpi-desc">
+                {% if pronunciation_total %}
+                    {{ pronunciation_counts.IMPROVED }} đã cải thiện ·
+                    {{ pronunciation_counts.IMPROVING }} đang luyện ·
+                    {{ pronunciation_counts.NEW }} mới
+                {% else %}
+                    Chưa có lỗi được ghi nhận
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ROW 1: COURSE + PRONUNCIATION -->
+    <div class="pah360-grid">
+
+        <!-- COURSE PROGRESS -->
+        <section class="pah360-panel">
+            <div class="pah360-panel-heading">
+                <h3>📚 Tiến độ học tập</h3>
+                <small>Các khóa đã đăng ký</small>
+            </div>
+
+            {% for row in course_rows %}
+                <div class="pah360-course">
+                    <div class="pah360-course-head">
+                        <div style="min-width:0">
+                            <div class="pah360-course-name">
+                                {{ row.enrollment.course.course_name }}
+                            </div>
+                            <div class="pah360-course-meta">
+                                {% if row.enrollment.class_obj %}
+                                    Lớp: {{ row.enrollment.class_obj.class_name }}
+                                {% else %}
+                                    Chưa được xếp lớp
+                                {% endif %}
+                            </div>
+                        </div>
+                        <span class="pah360-status {{ row.enrollment.enrollment_status }}">
+                            {{ row.enrollment.get_enrollment_status_display }}
+                        </span>
+                    </div>
+                    <div class="pah360-track">
+                        <span class="green" style="width:{{ row.progress }}%"></span>
+                    </div>
+                    <div class="pah360-course-foot">
+                        <span>{{ row.done }}/{{ row.total }} buổi</span>
+                        <b>{{ row.progress }}%</b>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="pah360-empty">
+                    <div class="pah360-empty-icon">📚</div>
+                    Bạn chưa có khóa học nào.
+                </div>
+            {% endfor %}
+
+            <a href="{% url 'portal:classes' %}" class="pah360-course-link">
+                Xem lớp học và lịch học →
+            </a>
+        </section>
+
+        <!-- PRONUNCIATION -->
+        <section class="pah360-panel">
+            <div class="pah360-panel-heading">
+                <h3>🎧 Hành trình cải thiện phát âm</h3>
+            </div>
+
+            <div class="pah360-chart-layout">
+                <div class="pah360-donut pron{% if not pronunciation_total %} empty{% endif %}"
+                     style="--a:{{ pronunciation_seg_a|stringformat:'s' }}%;--b:{{ pronunciation_seg_b|stringformat:'s' }}%">
+                    <div class="pah360-donut-inner">
+                        <b>{{ pronunciation_pct }}%</b>
+                        <small>Tiến độ cải thiện</small>
+                    </div>
+                </div>
+
+                <div class="pah360-chart-legend">
+                    {% for bar in pronunciation_bars %}
+                        <div class="pah360-legend-row">
+                            <div class="pah360-legend-head">
+                                <span>{{ bar.label }}</span>
+                                <b>{{ bar.count }}</b>
+                            </div>
+                            <div class="pah360-track">
+                                <span class="{{ bar.color }}" style="width:{{ bar.pct }}%"></span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <details class="pah360-expand">
+                <summary>Những lỗi phát âm cần theo dõi</summary>
+                <div class="pah360-expand-grid">
+                    {% for error in pronunciation_errors %}
+                        <div class="pah360-list-item">
+                            <div class="pah360-list-icon purple">◉</div>
+                            <div class="pah360-list-body">
+                                <b>{{ error.pronunciation_error.error_name }}</b>
+                                <p>{{ error.pronunciation_error.example|default:"Chưa có ví dụ" }}</p>
+                                <p>Ghi nhận: {{ error.identified_at|date:"d/m/Y" }}</p>
+                            </div>
+                            <span class="pah360-status {{ error.current_status }}">
+                                {{ error.get_current_status_display }}
+                            </span>
+                        </div>
+                    {% empty %}
+                        <div class="pah360-empty">Chưa có lỗi phát âm được ghi nhận.</div>
+                    {% endfor %}
+                </div>
+            </details>
+
+            <div class="pah360-actions">
+                <a href="{% url 'portal:pronunciation' %}" class="pah360-btn outline">
+                    Xem hồ sơ phát âm
+                </a>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ROW 2: ATTENDANCE + ASSIGNMENTS -->
+    <div class="pah360-grid">
+
+        <!-- ATTENDANCE -->
+        <section class="pah360-panel">
+            <div class="pah360-panel-heading">
+                <h3>📅 Thống kê chuyên cần</h3>
+                <small>Lịch sử điểm danh</small>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:20px">
+                <div>
+                    <div style="font-size:32px;font-weight:700;color:#4B86D0">
+                        {{ attendance_pct }}%
+                    </div>
+                    <small style="font-size:12px;color:#82777D">
+                        Tỷ lệ có mặt
+                    </small>
+                </div>
+                <div style="flex:1">
+                    <div class="pah360-list-body">
+                        <b>{{ attendance_present }}/{{ attendance_total }} lượt có mặt</b>
+                        <p>Bao gồm cả lượt đi muộn.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pah360-stacked">
+                {% for item in attendance_chart %}
+                    <span class="{{ item.color }}" style="width:{{ item.pct }}%"></span>
+                {% endfor %}
+            </div>
+
+            <div class="pah360-legend-inline">
+                {% for item in attendance_chart %}
+                    <span>
+                        <i style="
+                            background:
+                            {% if item.color == 'green' %}
+                                #26966F
+                            {% elif item.color == 'yellow' %}
+                                #E8B94E
+                            {% else %}
+                                #DB0000
+                            {% endif %}
+                        "></i>
+                        {{ item.label }}: {{ item.count }}
+                    </span>
+                {% endfor %}
+            </div>
+
+            <details class="pah360-expand">
+                <summary>Điểm danh gần đây</summary>
+                <div class="pah360-expand-grid">
+                    {% for item in attendance_rows %}
+                        <div class="pah360-list-item">
+                            <div class="pah360-list-icon blue">◷</div>
+                            <div class="pah360-list-body">
+                                <b>{{ item.enrollment.class_obj.class_name }} · Buổi {{ item.attendance.session.session_number }}</b>
+                                <p>{{ item.attendance.session.session_date|date:"d/m/Y" }}</p>
+                            </div>
+                            <span class="pah360-status {{ item.attendance.attendance_status }}">
+                                {{ item.attendance.get_attendance_status_display }}
+                            </span>
+                        </div>
+                    {% empty %}
+                        <div class="pah360-empty">Chưa có dữ liệu điểm danh.</div>
+                    {% endfor %}
+                </div>
+            </details>
+
+            <div class="pah360-actions">
+                <a href="{% url 'portal:classes' %}" class="pah360-btn outline">
+                    Xem lịch sử lớp học
+                </a>
+            </div>
+        </section>
+
+        <!-- ASSIGNMENTS -->
+        <section class="pah360-panel">
+            <div class="pah360-panel-heading">
+                <h3>📝 Kết quả bài tập</h3>
+                <small>Bài tập và bài nộp</small>
+            </div>
+
+            <div class="pah360-chart-layout">
+                <div class="pah360-donut"
+                     style="
+                        --progress:{{ assignment_pct }}%;
+                        background:conic-gradient(
+                            #D99A43 var(--progress),
+                            #F9EEDB 0
+                        );
+                     ">
+                    <div class="pah360-donut-inner">
+                        <b>{{ assignment_pct }}%</b>
+                        <small>Hoàn thành</small>
+                    </div>
+                </div>
+
+                <div class="pah360-chart-legend">
+                    <div class="pah360-legend-row">
+                        <div class="pah360-legend-head">
+                            <span>Đã hoàn thành</span>
+                            <b>{{ assignment_done }}</b>
+                        </div>
+                    </div>
+                    <div class="pah360-legend-row">
+                        <div class="pah360-legend-head">
+                            <span>Chưa hoàn tất</span>
+                            <b>{{ assignment_pending }}</b>
+                        </div>
+                    </div>
+                    <div class="pah360-legend-row">
+                        <div class="pah360-legend-head">
+                            <span>Tổng bài tập</span>
+                            <b>{{ assignment_total }}</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <details class="pah360-expand">
+                <summary>Bài tập gần đây</summary>
+                <div class="pah360-expand-grid">
+                    {% for e in enrollments %}
+                        {% for r in e.assignment_recipients.all %}
+                            {% if r.recipient_status == 'ASSIGNED' %}
+                                {% if r.assignment.assignment_status == 'PUBLISHED' or r.assignment.assignment_status == 'CLOSED' %}
+                                    <div class="pah360-list-item">
+                                        <div class="pah360-list-icon">▤</div>
+                                        <div class="pah360-list-body">
+                                            <b>{{ r.assignment.title }}</b>
+                                            <p>Lớp: {{ r.assignment.class_obj.class_name }}</p>
+                                            <p>Hạn nộp: {{ r.assignment.due_at|date:"d/m/Y H:i"|default:"Không quy định" }}</p>
+                                            {% for sub in r.submissions.all %}
+                                                <p>Nộp: {{ sub.submitted_at|date:"d/m/Y H:i" }} · {{ sub.get_submission_status_display }}</p>
+                                            {% empty %}
+                                                <p>Chưa có bài nộp.</p>
+                                            {% endfor %}
+                                        </div>
+                                        <a href="{% url 'portal:assignment_detail' r.pk %}" class="pah360-btn outline">Xem</a>
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </details>
+
+            <div class="pah360-actions">
+                <a href="{% url 'portal:assignments' %}" class="pah360-btn">
+                    Xem tất cả bài tập
+                </a>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ROW 3: FEEDBACK + CARE -->
+    <div class="pah360-grid">
+
+        <!-- FEEDBACK -->
+        <section class="pah360-panel">
+            <div class="pah360-panel-heading">
+                <h3>💬 Feedback giáo viên</h3>
+                <small>{{ feedback_count }} phản hồi</small>
+            </div>
+
+            {% for f in feedbacks %}
+                <div class="pah360-list-item">
+                    <div class="pah360-list-icon purple">✓</div>
+                    <div class="pah360-list-body">
+                        <b>{{ f.get_feedback_type_display }}</b>
+                        <p>{{ f.enrollment.course.course_name }}</p>
+                        <p>{{ f.content|linebreaksbr }}</p>
+                        <p>Giáo viên phản hồi: {{ f.reviewed_at|date:"d/m/Y" }}</p>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="pah360-empty">
+                    <div class="pah360-empty-icon">💌</div>
+                    Chưa có Feedback được giáo viên duyệt.
+                </div>
+            {% endfor %}
+
+            <div class="pah360-actions">
+                <a href="{% url 'portal:feedback' %}" class="pah360-btn outline">
+                    Xem tất cả Feedback
+                </a>
+            </div>
+        </section>
+
+        <!-- CARE HISTORY -->
+        <section class="pah360-panel">
+            <div class="pah360-panel-heading">
+                <h3>🎫 Yêu cầu hỗ trợ</h3>
+                <span class="pah360-status PENDING">
+                    {{ open_tickets }} đang xử lý
+                </span>
+            </div>
+
+            {% for ticket in care_tickets %}
+                <div class="pah360-list-item">
+                    <div class="pah360-list-icon">♡</div>
+                    <div class="pah360-list-body">
+                        <b>{{ ticket.title }}</b>
+                        <p>{{ ticket.get_ticket_category_display }}</p>
+                        <p>{{ ticket.created_at|date:"d/m/Y H:i" }}</p>
+                    </div>
+                    <span class="pah360-status">
+                        {{ ticket.get_ticket_status_display }}
+                    </span>
+                </div>
+                {% with latest_history=ticket.history.last %}
+                    {% if latest_history %}
+                        <p class="pah360-course-meta">
+                            Cập nhật gần nhất: {{ latest_history.get_new_status_display }}
+                            · {{ latest_history.changed_at|date:"d/m/Y H:i" }}
+                        </p>
+                    {% endif %}
+                {% endwith %}
+            {% empty %}
+                <div class="pah360-empty">
+                    <div class="pah360-empty-icon">🌷</div>
+                    Bạn chưa có yêu cầu hỗ trợ nào.
+                </div>
+            {% endfor %}
+
+            <div class="pah360-actions">
+                <a href="{% url 'portal:support' %}" class="pah360-btn">
+                    Theo dõi Ticket
+                </a>
+                <a href="{% url 'portal:messages' %}" class="pah360-btn outline">
+                    Hội thoại nội bộ
+                </a>
+                <button type="button" class="pah360-btn outline" data-open-password>
+                    🔒 Đổi mật khẩu
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- =================================================
+         POPUP: CHỈNH SỬA THÔNG TIN CÁ NHÂN
+         ================================================= -->
+
+    <div class="pah360-modal-backdrop{% if open_edit_modal %} is-open{% endif %}"
+         id="profileEditModal"
+         aria-hidden="{% if open_edit_modal %}false{% else %}true{% endif %}">
+
+        <section class="pah360-modal"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="profileEditModalTitle">
+
+            <div class="pah360-modal-header">
+
+                <div class="pah360-modal-heading">
+                    <h2 id="profileEditModalTitle">
+                        ✎ Chỉnh sửa thông tin cá nhân
+                    </h2>
+                    <p>
+                        Cập nhật thông tin để Phát Âm Hay có thể
+                        đồng hành cùng bạn tốt hơn.
+                    </p>
+                </div>
+
+                <button type="button"
+                        class="pah360-modal-close"
+                        id="closeProfileEditModal"
+                        aria-label="Đóng popup">
+                    ×
+                </button>
+
+            </div>
+
+            <form method="POST"
+                  action="{% url 'portal:profile' %}"
+                  id="studentProfileUpdateForm">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="action"
+                       value="update_profile">
+
+                <div class="pah360-modal-body">
+
+                    <div class="pah360-modal-intro">
+                        Thông tin bạn cập nhật sẽ được lưu trực tiếp vào
+                        hồ sơ cá nhân. Mã học viên, trạng thái học tập,
+                        khóa học và kết quả học tập không thể chỉnh sửa tại đây.
+                    </div>
+
+                    {% if profile_form.non_field_errors %}
+                        <div class="pah360-modal-errors">
+                            {{ profile_form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="pah360-modal-grid">
+
+                        {% for field in profile_form %}
+
+                            <div class="pah360-modal-field">
+
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.help_text %}
+                                    <small class="helptext">
+                                        {{ field.help_text }}
+                                    </small>
+                                {% endif %}
+
+                                {% if field.errors %}
+                                    {{ field.errors }}
+                                {% endif %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+                <div class="pah360-modal-footer">
+
+                    <button type="button"
+                            class="pah360-modal-cancel"
+                            id="cancelProfileEditModal">
+                        Hủy
+                    </button>
+
+                    <button type="submit"
+                            class="pah360-modal-save"
+                            id="saveProfileChanges">
+                        Lưu thay đổi
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+    <!-- =================================================
+         POPUP: ĐỔI MẬT KHẨU
+         ================================================= -->
+
+    <div class="pah360-modal-backdrop{% if open_password_modal %} is-open{% endif %}"
+         id="passwordModal"
+         aria-hidden="{% if open_password_modal %}false{% else %}true{% endif %}">
+
+        <section class="pah360-modal"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="passwordModalTitle"
+                 style="max-width:520px">
+
+            <div class="pah360-modal-header">
+                <div class="pah360-modal-heading">
+                    <h2 id="passwordModalTitle">🔒 Đổi mật khẩu</h2>
+                    <p>Nhập mật khẩu hiện tại và mật khẩu mới cho tài khoản <b>{{ request.user.username }}</b>.</p>
+                </div>
+                <button type="button" class="pah360-modal-close" data-close-modal aria-label="Đóng popup">×</button>
+            </div>
+
+            <form method="POST" action="{% url 'portal:profile' %}" id="studentPasswordForm" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_password">
+
+                <div class="pah360-modal-body">
+
+                    {% if password_form.non_field_errors %}
+                        <div class="pah360-modal-errors">{{ password_form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="pah360-modal-grid" style="grid-template-columns:1fr">
+                        {% for field in password_form %}
+                            <div class="pah360-modal-field">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                <div style="position:relative">
+                                    {{ field }}
+                                    <button type="button" class="pah360-pw-toggle" data-toggle-pw="{{ field.id_for_label }}"
+                                            aria-label="Hiện/ẩn mật khẩu">Hiện</button>
+                                </div>
+                                {% if field.help_text and field.name == "new_password1" %}
+                                    <small class="helptext">{{ field.help_text }}</small>
+                                {% endif %}
+                                {% if field.errors %}{{ field.errors }}{% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="pah360-modal-intro" style="margin-top:12px">
+                        Sau khi đổi, bạn vẫn đăng nhập trên máy này. Các thiết bị khác đang đăng nhập
+                        tài khoản sẽ tự đăng xuất. Nếu quên mật khẩu hiện tại, hãy nhắn CSKH để được đặt lại.
+                    </div>
+                </div>
+
+                <div class="pah360-modal-footer">
+                    <button type="button" class="pah360-modal-cancel" data-close-modal>Hủy</button>
+                    <button type="submit" class="pah360-modal-save" id="savePassword">Đổi mật khẩu</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <script>
+    (function () {
+        "use strict";
+        const modal = document.getElementById("passwordModal");
+        if (!modal) { return; }
+        function openModal() {
+            modal.classList.add("is-open");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.classList.add("pah360-modal-open");
+            const first = modal.querySelector("input:not([type='hidden'])");
+            if (first) { window.setTimeout(function () { first.focus(); }, 100); }
+        }
+        function closeModal() {
+            modal.classList.remove("is-open");
+            modal.setAttribute("aria-hidden", "true");
+            document.body.classList.remove("pah360-modal-open");
+        }
+        document.querySelectorAll("[data-open-password]").forEach(function (b) { b.addEventListener("click", openModal); });
+        modal.querySelectorAll("[data-close-modal]").forEach(function (b) { b.addEventListener("click", closeModal); });
+        modal.addEventListener("click", function (e) { if (e.target === modal) { closeModal(); } });
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && modal.classList.contains("is-open")) { closeModal(); }
+        });
+        modal.querySelectorAll("[data-toggle-pw]").forEach(function (b) {
+            b.addEventListener("click", function () {
+                const input = document.getElementById(b.getAttribute("data-toggle-pw"));
+                if (!input) { return; }
+                const show = input.type === "password";
+                input.type = show ? "text" : "password";
+                b.textContent = show ? "Ẩn" : "Hiện";
+            });
+        });
+        const form = document.getElementById("studentPasswordForm");
+        const save = document.getElementById("savePassword");
+        if (form && save) {
+            form.addEventListener("submit", function () { save.disabled = true; save.textContent = "Đang lưu..."; });
+        }
+        if (modal.classList.contains("is-open")) { document.body.classList.add("pah360-modal-open"); }
+    })();
+    </script>
+
+    <!-- =================================================
+         JAVASCRIPT: POPUP
+         ================================================= -->
+
+    <script>
+    (function () {
+        "use strict";
+
+        const modal = document.getElementById("profileEditModal");
+        const openButton = document.getElementById("openProfileEditModal");
+        const closeButton = document.getElementById("closeProfileEditModal");
+        const cancelButton = document.getElementById("cancelProfileEditModal");
+        const form = document.getElementById("studentProfileUpdateForm");
+        const saveButton = document.getElementById("saveProfileChanges");
+
+        if (!modal) {
+            return;
+        }
+
+        function openModal() {
+            modal.classList.add("is-open");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.classList.add("pah360-modal-open");
+
+            const firstInput = modal.querySelector(
+                "input:not([type='hidden']), select, textarea"
+            );
+
+            if (firstInput) {
+                window.setTimeout(function () {
+                    firstInput.focus();
+                }, 100);
+            }
+        }
+
+        function closeModal() {
+            modal.classList.remove("is-open");
+            modal.setAttribute("aria-hidden", "true");
+            document.body.classList.remove("pah360-modal-open");
+        }
+
+        if (openButton) {
+            openButton.addEventListener("click", openModal);
+        }
+
+        if (closeButton) {
+            closeButton.addEventListener("click", closeModal);
+        }
+
+        if (cancelButton) {
+            cancelButton.addEventListener("click", closeModal);
+        }
+
+        // Bấm ra ngoài popup để đóng
+        modal.addEventListener("click", function (event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Nhấn ESC để đóng popup
+        document.addEventListener("keydown", function (event) {
+            if (
+                event.key === "Escape"
+                && modal.classList.contains("is-open")
+            ) {
+                closeModal();
+            }
+        });
+
+        // Chống bấm nút lưu nhiều lần
+        if (form && saveButton) {
+            form.addEventListener("submit", function () {
+                saveButton.disabled = true;
+                saveButton.textContent = "Đang lưu...";
+            });
+        }
+
+        // Nếu form có lỗi từ server, tự mở popup lại
+        if (modal.classList.contains("is-open")) {
+            document.body.classList.add("pah360-modal-open");
+        }
+
+    })();
+    </script>
+
+</div>
+
+{% endblock %}

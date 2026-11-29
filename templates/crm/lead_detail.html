@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ lead.full_name }} | Lead{% endblock %}
+{% block eyebrow %}Khách hàng tiềm năng{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">Lead L{{ lead.lead_id|stringformat:"05d" }} · {{ lead.get_lead_source_display }}</div><h1>{{ lead.full_name }}</h1>
+    <p>{{ lead|badge:"lead_status" }} · Phụ trách: {{ lead.assigned_to.staff_name|default:"chưa phân công" }} · Tạo {{ lead.created_at|date:"d/m/Y H:i" }}</p></div>
+  <div class="action-bar">
+    {% if is_cskh and lead.lead_status == 'NEW' or is_cskh and lead.lead_status == 'CONSULTING' %}<a class="btn btn-primary" href="{% url 'crm:assessment_create' lead.pk %}">Yêu cầu đánh giá đầu vào</a>{% endif %}
+    {% if is_cskh and lead.lead_status != 'CONVERTED' %}<a class="btn btn-outline-primary" href="{% url 'crm:lead_edit' lead.pk %}">Sửa thông tin</a>{% endif %}
+    {% if converted_student %}<a class="btn btn-primary" href="{% url 'students:student_360' converted_student.pk %}">Mở hồ sơ {{ converted_student.code }}</a>{% endif %}
+    {% if is_cskh %}<a class="btn btn-light" href="{% url 'crm:lead_list' %}">Danh sách Lead</a>{% else %}<a class="btn btn-light" href="{% url 'crm:assessment_list' %}">Yêu cầu đánh giá</a>{% endif %}</div>
+</div>
+{% if dup_leads or dup_students %}<div class="notice notice-warn mb-3"><b>Có thể trùng hồ sơ (SĐT/email):</b>
+  {% for l in dup_leads %}<a href="{% url 'crm:lead_detail' l.pk %}">{{ l }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+  {% if dup_students %}{% if dup_leads %} · {% endif %}Học viên: {% for s in dup_students %}<a href="{% url 'students:student_360' s.pk %}">{{ s }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</div>{% endif %}
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="card section-card mb-3"><div class="card-body"><h3>Thông tin cá nhân & nhu cầu</h3>
+      <dl class="info-list">
+        <div><dt>Họ và tên</dt><dd>{{ lead.full_name }}</dd></div>
+        <div><dt>Số điện thoại</dt><dd>{{ lead.phone }}</dd></div>
+        <div><dt>Email</dt><dd>{{ lead.email|default:"–" }}</dd></div>
+        <div><dt>Nguồn Lead</dt><dd>{{ lead.get_lead_source_display }}</dd></div>
+        <div><dt>Trạng thái tư vấn</dt><dd>{{ lead|badge:"lead_status" }}</dd></div>
+        <div><dt>Nhân viên phụ trách</dt><dd>{{ lead.assigned_to.staff_name|default:"Chưa phân công" }}</dd></div>
+        <div><dt>Cập nhật gần nhất</dt><dd>{{ lead.updated_at|date:"d/m/Y H:i" }}</dd></div>
+        <div class="wide"><dt>Nhu cầu học tập</dt><dd>{{ lead.learning_need|default:"Chưa ghi nhận"|linebreaksbr }}</dd></div>
+      </dl>
+    </div></div>
+
+    <div class="card section-card mb-3"><div class="card-body">
+      <div class="card-head"><h3>Đánh giá đầu vào</h3>{% if is_cskh and lead.lead_status == 'NEW' or is_cskh and lead.lead_status == 'CONSULTING' %}<a class="btn btn-sm btn-outline-primary" href="{% url 'crm:assessment_create' lead.pk %}">+ Gửi yêu cầu</a>{% endif %}</div>
+      {% if assessments %}<div class="table-responsive"><table class="mini-table">
+        <thead><tr><th>Mã</th><th>Giáo viên</th><th>Trạng thái</th><th>Kết quả</th><th></th></tr></thead>
+        <tbody>{% for a in assessments %}<tr>
+          <td class="text-nowrap"><b>{{ a.code }}</b><div class="text-muted small">{{ a.requested_at|date:"d/m/Y H:i" }}</div></td>
+          <td>{{ a.assigned_teacher.staff_name }}</td><td class="text-nowrap">{{ a|badge:"assessment_status" }}</td>
+          <td>{% if a.assessment_status == 'COMPLETED' %}Phát âm <b>{{ a.pronunciation_score }}</b>/10 · Tiếng Anh <b>{{ a.english_score }}</b>/10<br>Đề xuất: <b>{{ a.recommended_level }}</b>{% if a.recommended_course %} · {{ a.recommended_course }}{% endif %}<div class="small text-muted">{{ a.teacher_comment|truncatechars:160 }}</div>{% else %}<span class="text-muted">Chưa có kết quả</span>{% endif %}</td>
+          <td class="text-end"><a class="btn btn-sm btn-light" href="{% url 'crm:assessment_detail' a.pk %}">Xem</a></td></tr>{% endfor %}</tbody></table></div>
+      {% elif lead.initial_assessment %}<p class="small mb-0">{{ lead.initial_assessment|linebreaksbr }}</p>
+      {% else %}<div class="empty-state"><strong>Chưa có yêu cầu đánh giá</strong>CSKH gửi ghi âm/bài làm để Giáo viên đánh giá trình độ.</div>{% endif %}
+    </div></div>
+
+    {% if is_cskh %}
+    <div class="card section-card mb-3"><div class="card-body"><h3>Khóa học phù hợp</h3>
+      {% if latest_assessment %}<p class="small text-muted">Dựa trên kết quả {{ latest_assessment.code }}: trình độ đề xuất <b>{{ latest_assessment.recommended_level }}</b>.</p>{% else %}<p class="small text-muted">Chưa có kết quả đánh giá – danh sách khóa học đang mở để tham khảo.</p>{% endif %}
+      <div class="table-responsive"><table class="mini-table"><thead><tr><th>Khóa học</th><th>Trình độ</th><th>Số buổi</th><th class="text-end">Học phí</th></tr></thead><tbody>
+      {% for row in course_rows %}<tr><td>{% if row.recommended %}<span class="status-badge s-green me-1">Đề xuất</span>{% endif %}<a href="{% url 'training:course_detail' row.course.pk %}">{{ row.course.course_name }}</a></td>
+        <td>{{ row.course.level|default:"–" }}</td><td>{{ row.course.duration }}</td><td class="text-end text-nowrap">{% if row.course.tuition_fee %}{{ row.course.tuition_fee|vnd }}{% else %}Liên hệ{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div></div>
+    {% endif %}
+
+    <div class="card section-card mb-3"><div class="card-body"><h3>Lịch sử tư vấn</h3>
+      <ul class="timeline">{% for log in logs %}<li><div class="t-head">{{ log.get_interaction_type_display }} · {{ log.get_channel_display }}
+          {% if is_cskh and log.interaction_type in editable_log_types and lead.lead_status != 'CONVERTED' %}<a class="small ms-2" href="{% url 'crm:consultation_edit' log.pk %}">Sửa</a>{% endif %}</div>
+        <div class="t-meta">{{ log.interaction_at|date:"d/m/Y H:i" }} · {{ log.performed_by.staff_name }}{% if log.next_follow_up_at %} · Hẹn liên hệ: {{ log.next_follow_up_at|date:"d/m/Y H:i" }}{% endif %}
+          {% if log.updated_at %} · <span class="text-warning-emphasis">đã sửa {{ log.updated_at|date:"d/m/Y H:i" }} bởi {{ log.updated_by.staff_name }}</span>{% endif %}</div>
+        <p>{{ log.content }}{% if log.result %}<br><b>Kết quả:</b> {{ log.result }}{% endif %}</p>
+        {% if log.revisions.all %}<details class="small mt-1"><summary class="text-muted">Xem {{ log.revisions.all|length }} lần chỉnh sửa</summary>
+          {% for r in log.revisions.all %}<div class="border rounded p-2 mt-1"><div class="text-muted">{{ r.edited_at|date:"d/m/Y H:i" }} · {{ r.edited_by.staff_name }}{% if r.edit_reason %} · Lý do: {{ r.edit_reason }}{% endif %}</div>
+            <div><b>Trước:</b> {{ r.old_content }}{% if r.old_result %} — {{ r.old_result }}{% endif %}</div><div><b>Sau:</b> {{ r.new_content }}{% if r.new_result %} — {{ r.new_result }}{% endif %}</div></div>{% endfor %}</details>{% endif %}
+      </li>{% empty %}<li><div class="t-meta">Chưa có tương tác.</div></li>{% endfor %}</ul>
+    </div></div>
+
+    {% if is_cskh %}<div class="card section-card"><div class="card-body"><h3>Hội thoại Facebook</h3>
+      {% for t in fb_threads %}<div class="d-flex justify-content-between align-items-center border-bottom py-2 gap-2"><span class="small"><b>{{ t.sender_name|default:"Người nhắn Facebook" }}</b> · {{ t.total }} tin · gần nhất {{ t.last|date:"d/m/Y H:i" }}</span>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'crm:facebook_detail' t.first_pk %}">Mở hội thoại</a></div>
+      {% empty %}<p class="small text-muted mb-0">Chưa có hội thoại Facebook liên kết với Lead này.</p>{% endfor %}
+    </div></div>{% endif %}
+  </div>
+
+  <div class="col-xl-5">
+    {% if is_cskh and lead.lead_status != 'CONVERTED' and lead.lead_status != 'REGISTERED' %}
+    <div class="card section-card mb-3"><div class="card-body"><h3>Ghi nhận tư vấn</h3>
+      <form method="post" class="mini-form two-col">{% csrf_token %}{% include "core/_form_fields.html" with form=log_form %}<button class="btn btn-primary mt-3" name="add_log">Lưu tương tác</button></form></div></div>{% endif %}
+    {% if is_cskh %}{% if lead.lead_status == 'NEW' or lead.lead_status == 'CONSULTING' %}
+    <div class="card section-card mb-3"><div class="card-body"><h3>Xác nhận đăng ký & thanh toán</h3>
+      <p class="form-text">Sau khi xác nhận, Lead chuyển sang “Đã xác nhận đăng ký & thanh toán” và bản xác nhận được lưu làm căn cứ.</p>
+      <form method="post" class="mini-form">{% csrf_token %}{% include "core/_form_fields.html" with form=confirm_form %}<button class="btn btn-primary mt-3" name="confirm_registration">Xác nhận</button></form></div></div>
+    {% endif %}
+    {% if lead.lead_status == 'REGISTERED' %}
+    <div class="card section-card mb-3"><div class="card-body"><h3>Chuyển thành học viên</h3>
+      {% if proof %}<p class="form-text">Đã xác nhận thanh toán bởi <b>{{ proof.performed_by.staff_name }}</b> lúc {{ proof.interaction_at|date:"d/m/Y H:i" }}: {{ proof.content }}</p>{% endif %}
+      <p class="form-text">Hệ thống tạo (hoặc liên kết) hồ sơ học viên và một đăng ký ở danh sách chờ xếp lớp, thanh toán đã xác nhận.</p>
+      <form method="post" class="mini-form">{% csrf_token %}{% include "core/_form_fields.html" with form=convert_form %}<button class="btn btn-primary mt-3" name="convert">Chuyển đổi</button></form></div></div>{% endif %}{% endif %}
+  </div>
+</div>
+{% endblock %}

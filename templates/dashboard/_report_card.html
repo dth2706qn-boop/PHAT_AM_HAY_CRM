@@ -1,0 +1,4 @@
+<!-- [REPORT-GRID-FIX] Bỏ col-md/col-xl của Bootstrap vì xung đột với CSS Grid của trang báo cáo. -->
+<article class="report-card"><div class="card-body"><div class="report-card-heading"><h3>{{ title }}</h3><span class="report-card-count">{{ rows|length }} nhóm</span></div>
+{% for label, n, pct in rows %}<div class="report-row"><div class="report-row-top"><span class="report-row-label">{{ label }}</span><span class="report-row-value">{{ n }} <small>{{ pct }}%</small></span></div><div class="report-bar"><span style="width:{{ pct }}%"></span></div></div>{% empty %}<p class="small text-muted mb-0">Chưa có dữ liệu phù hợp với bộ lọc.</p>{% endfor %}
+</div></article>

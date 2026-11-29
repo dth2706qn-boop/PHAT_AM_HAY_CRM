@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Điểm danh | {{ session }}{% endblock %}
+{% block eyebrow %}ĐIỂM DANH{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">{{ session.class_obj }} · Buổi {{ session.session_number }}</div><h1>Điểm danh {{ session.session_date|date:"d/m/Y" }}</h1>
+  <p>{{ session.start_time|time:"H:i" }}–{{ session.end_time|time:"H:i" }} · {{ session|badge:"session_status" }}{% if session.meeting_link %} · <a href="{{ session.meeting_link }}" target="_blank" rel="noopener">Link phòng học</a>{% endif %}</p></div>
+  <a class="btn btn-light" href="{% url 'training:class_detail' session.class_obj_id %}">Về lớp</a></div>
+<form method="post" class="card overflow-hidden">{% csrf_token %}
+  <div class="table-responsive"><table class="table mb-0"><thead><tr><th>Học viên</th><th>Trạng thái</th><th>Ghi chú tình hình buổi học</th><th>Đã ghi</th></tr></thead><tbody>
+  {% for e, a in rows %}<tr><td><b>{{ e.student.full_name }}</b><div class="text-muted" style="font-size:12px">ĐK{{ e.pk }}</div></td>
+    <td><div class="d-flex flex-wrap gap-2">{% for v, l in statuses %}<label class="small"><input type="radio" class="form-check-input" name="status_{{ e.pk }}" value="{{ v }}" {% if a and a.attendance_status == v %}checked{% elif not a and v == 'PRESENT' %}checked{% endif %}> {{ l }}</label>{% endfor %}</div></td>
+    <td><input class="form-control" name="note_{{ e.pk }}" value="{{ a.notes|default:'' }}" placeholder="Ghi chú"></td>
+    <td class="small text-muted">{% if a %}{{ a.recorded_by.staff_name }}<br>{{ a.recorded_at|date:"d/m H:i" }}{% else %}–{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="4"><div class="empty-state m-3"><strong>Chưa có học viên đang theo học</strong>Lớp cần được mở để học viên chuyển sang trạng thái Đang theo học.</div></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if rows %}<div class="card-body d-flex gap-3 align-items-center border-top"><button class="btn btn-primary">Lưu điểm danh</button>{% if session.session_status == 'SCHEDULED' %}<label class="form-check small mb-0"><input class="form-check-input" type="checkbox" name="mark_completed" value="1" checked> Đánh dấu buổi học đã diễn ra</label>{% endif %}</div>{% endif %}
+</form>
+{% endblock %}

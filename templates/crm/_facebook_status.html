@@ -1,0 +1,13 @@
+<div class="notice {% if fb_status.warnings %}notice-warn{% else %}notice-ok{% endif %} mb-3">
+  <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+    <div>
+      <b>Kết nối Facebook Messenger:</b>
+      Nhận tin {% if fb_status.can_receive %}<span class="status-badge s-green">Đã cấu hình</span>{% else %}<span class="status-badge s-red">Chưa cấu hình</span>{% endif %}
+      · Gửi tin {% if fb_status.can_send %}<span class="status-badge s-green">Đã cấu hình</span>{% else %}<span class="status-badge s-red">Chưa cấu hình</span>{% endif %}
+      {% if fb_status.last_event %}· Sự kiện webhook gần nhất: {{ fb_status.last_event.last_received_at|date:"d/m/Y H:i" }}{% endif %}
+      {% if fb_status.warnings %}<ul>{% for w in fb_status.warnings %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
+      {% if not fb_status.can_receive or not fb_status.can_send %}<div class="small mt-1">Biến môi trường cần có: <code>FACEBOOK_VERIFY_TOKEN</code>, <code>FACEBOOK_APP_SECRET</code>, <code>FACEBOOK_PAGE_ID</code>, <code>FACEBOOK_PAGE_ACCESS_TOKEN</code>. Hướng dẫn chi tiết trong <code>FACEBOOK_META_SETUP_GUIDE.md</code>.</div>{% endif %}
+    </div>
+    {% if show_check %}<form method="post" action="{% url 'crm:facebook_check_connection' %}">{% csrf_token %}<button class="btn btn-sm btn-light">Kiểm tra kết nối</button></form>{% endif %}
+  </div>
+</div>

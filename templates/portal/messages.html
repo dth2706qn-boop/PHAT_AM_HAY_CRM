@@ -1,0 +1,63 @@
+{% extends "portal/base.html" %}
+{% block title %}Hội thoại nội bộ{% endblock %}
+{% block content %}
+<style>
+.pah-inbox{--red:#DB0000;--ink:#241D21;--muted:#7D7177;--line:#EEE5E0;color:var(--ink);width:100%;min-width:0}
+.pah-inbox *{box-sizing:border-box}
+.pah-inbox h1,.pah-inbox h2,.pah-inbox p{margin:0}
+.pah-inbox-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.pah-inbox-head h1{font-size:24px;font-weight:700}
+.pah-inbox-head p{margin-top:4px;color:var(--muted);font-size:13px}
+.pah-inbox-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px}
+.pah-inbox-row{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #F0E8E3;border-radius:14px;color:inherit;text-decoration:none;margin-top:9px}
+.pah-inbox-row:hover{background:#FFF5F2;border-color:#EECFC8}
+.pah-inbox-avatar{width:42px;height:42px;flex:none;border-radius:14px;background:#FFEAE6;color:#C92D2D;display:grid;place-items:center;font-weight:700}
+.pah-inbox-info{flex:1;min-width:0}
+.pah-inbox-info b{display:block;font-size:14px}
+.pah-inbox-info small{display:block;margin-top:4px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.pah-inbox-date{font-size:12px;color:#A2939A;white-space:nowrap}
+.pah-inbox-unread{background:var(--red);color:white;border-radius:99px;min-width:22px;height:22px;padding:0 6px;display:grid;place-items:center;font-size:12px;font-weight:700}
+.pah-inbox-empty{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+.pah-inbox-compose{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.pah-inbox-compose label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+.pah-inbox-compose textarea{width:100%;min-height:74px;max-height:120px;border:1px solid #E9DDD8;border-radius:12px;padding:11px 13px;font:inherit;font-size:13px;resize:vertical}
+.pah-inbox-compose button{margin-top:9px;background:var(--red);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer}
+@media(max-width:650px){.pah-inbox-head h1{font-size:21px}.pah-inbox-card,.pah-inbox-compose{padding:13px}.pah-inbox-date{display:none}}
+</style>
+<div class="pah-inbox">
+  <header class="pah-inbox-head">
+    <div>
+      <h1>Hội thoại nội bộ</h1>
+      <p>Kênh trao đổi liên tục giữa bạn và trung tâm Phát Âm Hay.</p>
+    </div>
+    {% if unread_total %}<span class="pah-inbox-unread">{{ unread_total }}</span>{% endif %}
+  </header>
+
+  <section class="pah-inbox-card">
+    <h2 style="font-size:15px;font-weight:700">Cuộc trò chuyện với trung tâm</h2>
+    {% for row in rows %}
+      <a class="pah-inbox-row" href="{% url 'portal:conversation' row.c.pk %}">
+        <span class="pah-inbox-avatar">PAH</span>
+        <span class="pah-inbox-info">
+          <b>Trung tâm Phát Âm Hay</b>
+          <small>{% if row.last %}{% if row.last.sender_id == request.user.pk %}Bạn: {% else %}Trung tâm: {% endif %}{{ row.last.content|default:"Tệp đính kèm"|truncatechars:100 }}{% else %}Chưa có tin nhắn{% endif %}</small>
+        </span>
+        <span class="pah-inbox-date">{% if row.last %}{{ row.last.sent_at|date:"d/m H:i" }}{% else %}{{ row.c.started_at|date:"d/m/Y" }}{% endif %}</span>
+        {% if row.unread %}<span class="pah-inbox-unread">{{ row.unread }}</span>{% endif %}
+      </a>
+    {% empty %}
+      <div class="pah-inbox-empty">Bạn chưa có tin nhắn. Hãy gửi tin nhắn đầu tiên cho trung tâm bên dưới.</div>
+    {% endfor %}
+  </section>
+
+  {% if not rows %}
+  <form method="post" class="pah-inbox-compose">
+    {% csrf_token %}
+    <label for="id_first_message">Gửi tin nhắn cho trung tâm</label>
+    {{ form.first_message }}
+    {% if form.first_message.errors %}<div class="text-danger small">{{ form.first_message.errors }}</div>{% endif %}
+    <button type="submit">Gửi tin nhắn</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,1133 @@
+
+{% extends "portal/base.html" %}
+
+{% block title %}Bài tập của tôi{% endblock %}
+
+{% block content %}
+
+<style>
+/* ============================================
+   PHÁT ÂM HAY - BÀI TẬP CỦA TÔI V9
+   Không dùng icon trang trí
+   Màu chủ đạo: #DB0000
+   ============================================ */
+
+.pah-assignment {
+    --red: #DB0000;
+    --red-dark: #B90000;
+    --ink: #211B1D;
+    --muted: #786D72;
+    --line: #EEE3DF;
+
+    width: 100%;
+    min-width: 0;
+    color: var(--ink);
+}
+
+.pah-assignment * {
+    box-sizing: border-box;
+}
+
+.pah-assignment h1,
+.pah-assignment h2,
+.pah-assignment h3,
+.pah-assignment p {
+    margin: 0;
+}
+
+.pah-assignment a {
+    text-decoration: none;
+}
+
+/* TIÊU ĐỀ */
+
+.pa-title {
+    font-size: 29px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.pa-subtitle {
+    margin-top: 7px !important;
+    margin-bottom: 25px !important;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* BỐN Ô THỐNG KÊ */
+
+.pa-stats {
+    display: grid;
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 25px;
+}
+
+.pa-stat {
+    min-width: 0;
+    padding: 21px 20px;
+    border-radius: 22px;
+    border: 1px solid transparent;
+}
+
+.pa-stat.total {
+    background: #FFF0EC;
+    border-color: #F7DFD9;
+}
+
+.pa-stat.todo {
+    background: #E4F0FE;
+    border-color: #D6E7F8;
+}
+
+.pa-stat.submitted {
+    background: #E3F5EB;
+    border-color: #D4ECDE;
+}
+
+.pa-stat.overdue {
+    background: #FFF1D7;
+    border-color: #F6E7C8;
+}
+
+.pa-stat-number {
+    display: block;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 9px;
+    color: #23191D;
+}
+
+.pa-stat-label {
+    display: block;
+    font-size: 13px;
+    color: #71646A;
+    line-height: 1.5;
+    font-weight: 700;
+}
+
+/* BỘ LỌC VÀ TÌM KIẾM */
+
+.pa-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 13px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.pa-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pa-filter {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: #FFFFFF;
+    color: #786A70;
+
+    padding: 10px 17px;
+    border-radius: 999px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.pa-filter:hover {
+    background: #FFF2EF;
+    color: var(--red);
+    border-color: #F2CEC7;
+}
+
+.pa-filter.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: #FFFFFF;
+}
+
+.pa-filter:focus-visible,
+.pa-search input:focus-visible,
+.pa-button:focus-visible {
+    outline: 3px solid #F4AFA7;
+    outline-offset: 2px;
+}
+
+/* Ô TÌM KIẾM */
+
+.pa-search {
+    display: flex;
+    align-items: center;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    min-width: 230px;
+    max-width: 350px;
+    overflow: hidden;
+}
+
+.pa-search:focus-within {
+    border-color: var(--red);
+}
+
+.pa-search input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    padding: 12px 15px;
+
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink);
+}
+
+.pa-search input::placeholder {
+    color: #A09599;
+}
+
+/* TIÊU ĐỀ DANH SÁCH */
+
+.pa-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 15px !important;
+}
+
+.pa-section-title::before {
+    content: "";
+    display: block;
+    width: 5px;
+    height: 24px;
+    background: var(--red);
+    border-radius: 8px;
+}
+
+/* DANH SÁCH BÀI TẬP */
+
+.pa-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.pa-card {
+    width: 100%;
+    min-width: 0;
+
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 23px;
+
+    padding: 23px;
+    transition: 0.2s ease;
+}
+
+.pa-card:hover {
+    border-color: #ECCFC7;
+    box-shadow:
+        0 7px 22px rgba(65, 30, 35, 0.045);
+}
+
+.pa-card[hidden] {
+    display: none !important;
+}
+
+.pa-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.pa-card-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.pa-card-title {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 6px !important;
+}
+
+.pa-card-class {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.pa-card-class b {
+    color: #5F555A;
+    font-weight: 700;
+}
+
+/* TRẠNG THÁI */
+
+.pa-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 999px;
+    padding: 7px 12px;
+
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pa-status.todo {
+    background: #E8F1FF;
+    color: #366FAF;
+}
+
+.pa-status.submitted {
+    background: #E3F5EB;
+    color: #167A56;
+}
+
+.pa-status.overdue {
+    background: #FFEAE5;
+    color: #B83030;
+}
+
+.pa-status.closed {
+    background: #F1EFED;
+    color: #71666A;
+}
+
+/* MÔ TẢ BÀI TẬP */
+
+.pa-description {
+    margin-top: 13px !important;
+    font-size: 13px;
+    color: #71666B;
+    line-height: 1.75;
+}
+
+/* THÔNG TIN NHỎ */
+
+.pa-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.pa-meta {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 11px;
+
+    border-radius: 10px;
+    background: #F8F5F3;
+
+    color: #756B6F;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+/* CHÂN THẺ */
+
+.pa-card-footer {
+    margin-top: 18px;
+    padding-top: 17px;
+    border-top: 1px solid #F2EBE7;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 13px;
+}
+
+.pa-footer-text {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+    flex: 1;
+    min-width: 150px;
+}
+
+.pa-footer-text b {
+    color: #51474C;
+}
+
+/* NÚT BẤM */
+
+.pa-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 11px 18px;
+    border-radius: 999px;
+
+    border: 1px solid var(--red);
+    background: var(--red);
+    color: #FFFFFF !important;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    text-decoration: none;
+
+    transition: 0.2s ease;
+}
+
+.pa-button:hover {
+    background: var(--red-dark);
+    border-color: var(--red-dark);
+    color: #FFFFFF !important;
+}
+
+.pa-button.outline {
+    color: var(--red) !important;
+    background: #FFFFFF;
+    border-color: #EBC6BE;
+}
+
+.pa-button.outline:hover {
+    background: #FFF1ED;
+}
+
+/* KHÔNG CÓ BÀI TẬP */
+
+.pa-empty {
+    padding: 37px 22px;
+    background: #FFFFFF;
+    border: 1px dashed #E8D8D1;
+    border-radius: 22px;
+    text-align: center;
+}
+
+.pa-empty h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.pa-empty p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+.pa-empty[hidden] {
+    display: none !important;
+}
+
+/* HƯỚNG DẪN NỘP BÀI */
+
+.pa-guide {
+    margin-top: 24px;
+    padding: 18px 20px;
+
+    border: 1px solid #F0DFC7;
+    border-radius: 19px;
+    background: #FFF7E8;
+}
+
+.pa-guide h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.pa-guide p {
+    font-size: 13px;
+    color: #736554;
+    line-height: 1.85;
+}
+
+/* ĐIỆN THOẠI, TABLET */
+
+@media (max-width: 1050px) {
+    .pa-stats {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .pa-title {
+        font-size: 24px;
+    }
+
+    .pa-stats {
+        gap: 9px;
+    }
+
+    .pa-stat {
+        padding: 16px 13px;
+        border-radius: 17px;
+    }
+
+    .pa-stat-number {
+        font-size: 27px;
+    }
+
+    .pa-stat-label {
+        font-size: 13px;
+    }
+
+    .pa-toolbar {
+        align-items: stretch;
+    }
+
+    .pa-filters {
+        gap: 7px;
+    }
+
+    .pa-filter {
+        padding: 9px 13px;
+        font-size: 13px;
+    }
+
+    .pa-search {
+        max-width: none;
+        width: 100%;
+    }
+
+    .pa-card {
+        padding: 17px;
+    }
+
+    .pa-card-title {
+        font-size: 15px;
+    }
+
+    .pa-card-footer {
+        align-items: stretch;
+    }
+
+    .pa-button {
+        width: 100%;
+    }
+
+    .pa-section-title {
+        font-size: 18px;
+    }
+}
+</style>
+
+
+<div class="pah-assignment" id="pahAssignments">
+
+    <!-- TIÊU ĐỀ TRANG -->
+    <header>
+        <h1 class="pa-title">
+            Bài tập của tôi
+        </h1>
+
+        <p class="pa-subtitle">
+            Theo dõi bài tập được giao,
+            hạn nộp và tiến độ hoàn thành của bạn.
+        </p>
+    </header>
+
+
+    <!-- ==========================================
+         BỐN Ô THỐNG KÊ
+         ========================================== -->
+
+    <section class="pa-stats"
+             aria-label="Thống kê bài tập">
+
+        <div class="pa-stat total">
+            <strong class="pa-stat-number"
+                    id="paTotal">
+                {{ rows|length }}
+            </strong>
+            <span class="pa-stat-label">
+                Tổng bài tập
+            </span>
+        </div>
+
+        <div class="pa-stat todo">
+            <strong class="pa-stat-number"
+                    id="paTodo">
+                0
+            </strong>
+            <span class="pa-stat-label">
+                Cần hoàn thành
+            </span>
+        </div>
+
+        <div class="pa-stat submitted">
+            <strong class="pa-stat-number"
+                    id="paSubmitted">
+                0
+            </strong>
+            <span class="pa-stat-label">
+                Đã nộp bài
+            </span>
+        </div>
+
+        <div class="pa-stat overdue">
+            <strong class="pa-stat-number"
+                    id="paOverdue">
+                0
+            </strong>
+            <span class="pa-stat-label">
+                Chưa nộp và quá hạn
+            </span>
+        </div>
+
+    </section>
+
+
+    <!-- ==========================================
+         BỘ LỌC VÀ TÌM KIẾM
+         ========================================== -->
+
+    <div class="pa-toolbar">
+
+        <div class="pa-filters"
+             role="group"
+             aria-label="Bộ lọc bài tập">
+
+            <button type="button"
+                    class="pa-filter active"
+                    data-filter="all"
+                    aria-pressed="true">
+                Tất cả
+            </button>
+
+            <button type="button"
+                    class="pa-filter"
+                    data-filter="todo"
+                    aria-pressed="false">
+                Cần làm
+            </button>
+
+            <button type="button"
+                    class="pa-filter"
+                    data-filter="submitted"
+                    aria-pressed="false">
+                Đã nộp
+            </button>
+
+            <button type="button"
+                    class="pa-filter"
+                    data-filter="overdue"
+                    aria-pressed="false">
+                Quá hạn
+            </button>
+
+        </div>
+
+        <div class="pa-search">
+
+            <input type="search"
+                   id="paSearch"
+                   placeholder="Tìm tên bài tập, lớp..."
+                   aria-label="Tìm kiếm bài tập">
+
+        </div>
+
+    </div>
+
+
+    <!-- ==========================================
+         DANH SÁCH BÀI TẬP
+         ========================================== -->
+
+    <section aria-label="Danh sách bài tập">
+
+        <h2 class="pa-section-title">
+            Danh sách bài tập
+        </h2>
+
+        <div class="pa-list" id="paList">
+
+            {% for row in rows %}
+
+            <!--
+                Phân loại từ dữ liệu thật:
+                submitted = có bản nộp cuối
+                overdue   = chưa nộp, quá hạn
+                todo      = chưa nộp, đang mở
+                closed    = bài không còn mở
+            -->
+
+            <article
+                class="pa-card"
+                data-state="{% if row.final %}submitted{% elif row.a.assignment_status == 'PUBLISHED' %}{% if row.a.due_at and row.a.due_at < now %}overdue{% else %}todo{% endif %}{% else %}closed{% endif %}"
+                data-search="{{ row.a.title }} {{ row.a.class_obj.class_name }}">
+
+                <!-- TÊN BÀI VÀ TRẠNG THÁI -->
+                <div class="pa-card-header">
+
+                    <div class="pa-card-heading">
+
+                        <h3 class="pa-card-title">
+                            {{ row.a.title }}
+                        </h3>
+
+                        <p class="pa-card-class">
+                            Lớp: <b>{{ row.a.class_obj.class_name }}</b>
+                            {% if row.a.lesson %}
+                                <span class="mx-1">·</span>
+                                <a href="{% url 'portal:lesson_detail' row.a.lesson_id %}">Bài {{ row.a.lesson.lesson_number }}: {{ row.a.lesson.title }}</a>
+                            {% else %}
+                                <span class="text-danger">· Chưa gắn bài học – cần giáo viên cập nhật</span>
+                            {% endif %}
+                        </p>
+
+                    </div>
+
+                    <!-- TRẠNG THÁI -->
+
+                    {% if row.final %}
+
+                        <span class="pa-status submitted">
+                            Đã nộp
+                        </span>
+
+                    {% elif row.a.assignment_status == 'PUBLISHED' %}
+
+                        {% if row.a.due_at and row.a.due_at < now %}
+
+                            <span class="pa-status overdue">
+                                Quá hạn
+                            </span>
+
+                        {% else %}
+
+                            <span class="pa-status todo">
+                                Chưa nộp
+                            </span>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <span class="pa-status closed">
+                            {{ row.a.get_assignment_status_display }}
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- NỘI DUNG BÀI TẬP -->
+
+                {% if row.a.description %}
+
+                    <p class="pa-description">
+                        {{ row.a.description|truncatechars:160 }}
+                    </p>
+
+                {% endif %}
+
+
+                <!-- THÔNG TIN HẠN NỘP -->
+
+                <div class="pa-meta-row">
+
+                    <span class="pa-meta">
+
+                        {% if row.a.due_at %}
+
+                            Hạn nộp:
+                            {{ row.a.due_at|date:"d/m/Y H:i" }}
+
+                        {% else %}
+
+                            Không quy định hạn nộp
+
+                        {% endif %}
+
+                    </span>
+
+                    <span class="pa-meta">
+                        {{ row.count }} lần nộp
+                    </span>
+
+                    {% if row.a.allow_resubmission %}
+
+                        <span class="pa-meta">
+                            Cho phép nộp lại
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- CHÂN THẺ -->
+
+                <div class="pa-card-footer">
+
+                    <div class="pa-footer-text">
+
+                        {% if row.final %}
+
+                            <b>
+                                {{ row.final.get_submission_status_display }}
+                            </b>
+
+                            <br>
+
+                            Nộp gần nhất:
+                            {{ row.final.submitted_at|date:"d/m/Y H:i" }}
+
+                        {% elif row.a.assignment_status == 'PUBLISHED' %}
+
+                            Bài tập đang được giáo viên mở.
+
+                        {% else %}
+
+                            Bài tập hiện không nhận thêm bài nộp.
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- NÚT CHI TIẾT -->
+
+                    <a href="{% url 'portal:assignment_detail' row.r.pk %}"
+                       class="pa-button
+                       {% if row.final or row.a.assignment_status != 'PUBLISHED' %}
+                           outline
+                       {% endif %}">
+
+                        {% if row.final %}
+
+                            Xem bài đã nộp
+
+                        {% elif row.a.assignment_status == 'PUBLISHED' %}
+
+                            Xem và nộp bài
+
+                        {% else %}
+
+                            Xem chi tiết
+
+                        {% endif %}
+
+                    </a>
+
+                </div>
+
+            </article>
+
+            {% empty %}
+
+            <!-- HỌC VIÊN CHƯA CÓ BÀI TẬP -->
+
+            <div class="pa-empty">
+                <h3>Chưa có bài tập nào</h3>
+
+                <p>
+                    Khi giáo viên giao bài cho lớp,
+                    bài tập sẽ xuất hiện tại đây.
+                </p>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- KHÔNG TÌM THẤY KẾT QUẢ -->
+
+    <div class="pa-empty"
+         id="paNoMatch"
+         hidden>
+
+        <h3>
+            Không tìm thấy bài tập phù hợp
+        </h3>
+
+        <p>
+            Hãy thử tìm tên khác hoặc chọn
+            bộ lọc Tất cả.
+        </p>
+
+    </div>
+
+
+    <!-- HƯỚNG DẪN NỘP BÀI -->
+
+    <section class="pa-guide">
+
+        <h3>
+            Hướng dẫn nộp bài
+        </h3>
+
+        <p>
+            Chọn bài tập cần làm, đọc yêu cầu
+            của giáo viên và chuẩn bị bài ghi âm
+            hoặc video.
+        </p>
+
+        <p>
+            Nếu bài yêu cầu nộp tệp, hãy tải lên
+            Google Drive hoặc dịch vụ lưu trữ được
+            trung tâm chấp nhận, bật quyền xem bằng
+            liên kết, sau đó dán đường dẫn vào
+            trang chi tiết bài tập.
+        </p>
+
+        <p>
+            Khả năng nộp muộn hoặc nộp lại phụ thuộc
+            vào quy định của từng bài tập.
+        </p>
+
+    </section>
+
+</div>
+
+
+<!-- ==========================================
+     JAVASCRIPT
+     BỘ LỌC + TÌM KIẾM + THỐNG KÊ
+     ========================================== -->
+
+<script>
+(function () {
+    "use strict";
+
+    const root = document.getElementById(
+        "pahAssignments"
+    );
+
+    if (!root) {
+        return;
+    }
+
+    const cards = Array.from(
+        root.querySelectorAll(
+            ".pa-card[data-state]"
+        )
+    );
+
+    const filters = Array.from(
+        root.querySelectorAll(
+            ".pa-filter"
+        )
+    );
+
+    const searchInput = document.getElementById(
+        "paSearch"
+    );
+
+    const emptyResult = document.getElementById(
+        "paNoMatch"
+    );
+
+    const totalElement = document.getElementById(
+        "paTotal"
+    );
+
+    const todoElement = document.getElementById(
+        "paTodo"
+    );
+
+    const submittedElement = document.getElementById(
+        "paSubmitted"
+    );
+
+    const overdueElement = document.getElementById(
+        "paOverdue"
+    );
+
+    let currentFilter = "all";
+
+
+    // CHUẨN HÓA CHỮ ĐỂ TÌM KHÔNG DẤU
+
+    function normalizeText(value) {
+        return String(value || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toLowerCase()
+            .trim();
+    }
+
+
+    // CẬP NHẬT BỐN Ô THỐNG KÊ
+
+    function updateStats() {
+
+        const total = cards.length;
+
+        const todo = cards.filter(function (card) {
+            return (
+                card.dataset.state === "todo" ||
+                card.dataset.state === "overdue"
+            );
+        }).length;
+
+        const submitted = cards.filter(function (card) {
+            return card.dataset.state === "submitted";
+        }).length;
+
+        const overdue = cards.filter(function (card) {
+            return card.dataset.state === "overdue";
+        }).length;
+
+        totalElement.textContent = total;
+        todoElement.textContent = todo;
+        submittedElement.textContent = submitted;
+        overdueElement.textContent = overdue;
+
+    }
+
+
+    // KIỂM TRA BỘ LỌC
+
+    function matchesFilter(state) {
+
+        if (currentFilter === "all") {
+            return true;
+        }
+
+        if (currentFilter === "todo") {
+            return (
+                state === "todo" ||
+                state === "overdue"
+            );
+        }
+
+        if (currentFilter === "submitted") {
+            return state === "submitted";
+        }
+
+        if (currentFilter === "overdue") {
+            return state === "overdue";
+        }
+
+        return false;
+    }
+
+
+    // LỌC VÀ TÌM KIẾM
+
+    function applyFilter() {
+
+        const keyword = normalizeText(
+            searchInput ? searchInput.value : ""
+        );
+
+        let visible = 0;
+
+        cards.forEach(function (card) {
+
+            const state = card.dataset.state;
+
+            const text = normalizeText(
+                card.dataset.search
+            );
+
+            const statusMatches = matchesFilter(
+                state
+            );
+
+            const searchMatches = (
+                !keyword ||
+                text.includes(keyword)
+            );
+
+            const shouldShow = (
+                statusMatches && searchMatches
+            );
+
+            card.hidden = !shouldShow;
+
+            if (shouldShow) {
+                visible += 1;
+            }
+
+        });
+
+        if (emptyResult) {
+            emptyResult.hidden = (
+                cards.length === 0 ||
+                visible > 0
+            );
+        }
+    }
+
+
+    // SỰ KIỆN CHỌN BỘ LỌC
+
+    filters.forEach(function (button) {
+
+        button.addEventListener(
+            "click",
+            function () {
+
+                currentFilter = button.dataset.filter;
+
+                filters.forEach(function (item) {
+
+                    const active = item === button;
+
+                    item.classList.toggle(
+                        "active",
+                        active
+                    );
+
+                    item.setAttribute(
+                        "aria-pressed",
+                        active ? "true" : "false"
+                    );
+
+                });
+
+                applyFilter();
+
+            }
+        );
+
+    });
+
+
+    // SỰ KIỆN TÌM KIẾM
+
+    if (searchInput) {
+        searchInput.addEventListener(
+            "input",
+            applyFilter
+        );
+    }
+
+
+    // KHỞI TẠO
+
+    updateStats();
+    applyFilter();
+
+})();
+</script>
+
+{% endblock %}

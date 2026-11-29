@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}ĐK{{ e.pk }} | Đăng ký{% endblock %}
+{% block eyebrow %}Đăng ký khóa học{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Mã đăng ký ĐK{{ e.pk }}</div><h1>{{ e.student.full_name }}</h1>
+  <p>{{ e.course }} · Đăng ký {{ e|badge:"enrollment_status" }} · Thanh toán {{ e|badge:"payment_status" }}</p></div>
+  <div class="action-bar"><a class="btn btn-outline-primary" href="{% url 'students:student_360' e.student_id %}">Hồ sơ học viên</a><a class="btn btn-light" href="{% url 'training:enrollment_list' %}">Danh sách đăng ký</a></div></div>
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="card section-card mb-3"><div class="card-body"><h3>Thông tin đăng ký</h3>
+      <dl class="info-list">
+        <div><dt>Học viên</dt><dd><a href="{% url 'students:student_360' e.student_id %}">{{ e.student.full_name }}</a> · {{ e.student.code }}</dd></div>
+        <div><dt>Số điện thoại</dt><dd>{{ e.student.phone }}</dd></div>
+        <div><dt>Khóa học</dt><dd><a href="{% url 'training:course_detail' e.course_id %}">{{ e.course }}</a></dd></div>
+        <div><dt>Lớp</dt><dd>{% if e.class_obj %}<a href="{% url 'training:class_detail' e.class_obj_id %}">{{ e.class_obj }}</a> {{ e.class_obj|badge:"class_status" }}{% else %}Chưa xếp lớp{% endif %}</dd></div>
+        <div><dt>Ngày đăng ký</dt><dd>{{ e.registration_date|date:"d/m/Y" }}</dd></div>
+        <div><dt>Trạng thái đăng ký</dt><dd>{{ e|badge:"enrollment_status" }}</dd></div>
+        <div><dt>Trạng thái thanh toán</dt><dd>{{ e|badge:"payment_status" }}</dd></div>
+        <div><dt>Học phí áp dụng</dt><dd>{{ e.tuition_fee|vnd }}</dd></div>
+        <div><dt>Người xác nhận</dt><dd>{{ e.confirmed_by.staff_name|default:"–" }}</dd></div>
+        <div><dt>Thời điểm xác nhận</dt><dd>{{ e.confirmed_at|date:"d/m/Y H:i"|default:"–" }}</dd></div>
+        <div><dt>Cập nhật gần nhất</dt><dd>{{ e.updated_at|date:"d/m/Y H:i" }}</dd></div>
+      </dl>
+    </div></div>
+    <div class="card section-card"><div class="card-body"><h3>Điểm danh</h3><div class="d-flex flex-wrap gap-2">{% for a in attendances %}<span class="kv-chip">Buổi {{ a.session.session_number }} · {{ a.session.session_date|date:"d/m" }} {{ a|badge:"attendance_status" }}</span>{% empty %}<p class="text-muted small mb-0">Chưa có dữ liệu điểm danh.</p>{% endfor %}</div></div></div>
+  </div>
+  <div class="col-xl-5">
+    {% if e.enrollment_status != 'COMPLETED' and e.enrollment_status != 'CANCELLED' %}
+    <div class="card section-card mb-3"><div class="card-body"><h3>Thao tác</h3>
+      <div class="d-grid gap-2">
+        {% if e.payment_status == 'UNPAID' %}<form method="post">{% csrf_token %}<button class="btn btn-outline-primary w-100" name="confirm_payment">Xác nhận đã thanh toán</button></form>{% endif %}
+        {% if e.enrollment_status == 'PENDING' %}<form method="post">{% csrf_token %}<button class="btn btn-primary w-100" name="confirm_enrollment">Xác nhận đăng ký → chuyển danh sách chờ</button></form>{% endif %}
+        {% if e.class_obj %}<form method="post">{% csrf_token %}<button class="btn btn-light w-100" name="unplace">Rút khỏi lớp (về danh sách chờ)</button></form>{% endif %}
+        <form method="post">{% csrf_token %}<button class="btn btn-light text-danger w-100" name="cancel" onclick="return confirm('Hủy lượt đăng ký này?')">Hủy đăng ký</button></form>
+      </div></div></div>{% endif %}
+    {% if e.enrollment_status == 'WAITLISTED' and not e.class_obj %}<div class="card section-card mb-3"><div class="card-body"><h3>Xếp lớp</h3>
+      <p class="form-text">Lớp đã mở: học viên chuyển ngay sang Đang theo học. Lớp chưa mở: giữ chỗ trong danh sách chờ đến khi Quản lý mở lớp. Không vượt sĩ số tối đa.</p>
+      <form method="post" class="mini-form">{% csrf_token %}{% include "core/_form_fields.html" with form=place_form %}<button class="btn btn-primary mt-3" name="place">Xếp lớp</button></form></div></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

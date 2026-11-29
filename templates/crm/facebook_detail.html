@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Hội thoại Facebook | Phát Âm Hay CRM{% endblock %}
+{% block eyebrow %}Facebook Messenger{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Hội thoại Facebook{% if is_demo_thread %} · DỮ LIỆU DEMO{% endif %}</div>
+  <h1>{{ msg.sender_name|default:"Khách hàng Facebook" }}</h1>
+  <p>PSID {{ msg.sender_id }} · {{ msg|badge:"verification_status" }}{% if pending_count %} · <span class="chat-new-badge">{{ pending_count }} tin chưa tiếp nhận</span>{% endif %}</p></div>
+  <div class="action-bar">
+    {% if pending_count %}<form method="post">{% csrf_token %}<button class="btn btn-outline-primary" name="acknowledge">Đánh dấu đã tiếp nhận</button></form>{% endif %}
+    {% if msg.linked_lead %}<a class="btn btn-outline-primary" href="{% url 'crm:lead_detail' msg.linked_lead_id %}">Mở hồ sơ Lead</a>{% endif %}
+    {% if msg.linked_student %}<a class="btn btn-outline-primary" href="{% url 'students:student_360' msg.linked_student_id %}">Mở hồ sơ học viên</a>{% endif %}
+    <a class="btn btn-light" href="{% url 'crm:facebook_inbox' %}">Hộp thư</a></div></div>
+{% if not fb_status.can_send or not fb_status.can_receive %}{% include "crm/_facebook_status.html" %}{% endif %}
+<div class="chat-layout">
+  <div class="card"><div class="card-body chat-panel">
+    <div class="chat-scroll" id="chatScroll">
+      {% for item in thread %}{% ifchanged item.at.date %}<div class="chat-day">{{ item.at|date:"d/m/Y" }}</div>{% endifchanged %}
+        {% if item.direction == 'in' %}{% with m=item.obj %}
+        <div class="chat-bubble in">{% if not m.acknowledged_at %}<span class="chat-new-badge">Mới</span> {% endif %}{{ m.content|default:""|linebreaksbr }}
+          {% if m.attachment_url %}{% if m.attachment_type == 'image' %}<a href="{{ m.attachment_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ m.attachment_url }}" alt="Ảnh khách gửi" loading="lazy"></a>{% else %}<div><a href="{{ m.attachment_url }}" target="_blank" rel="noopener noreferrer">Tệp đính kèm ({{ m.attachment_type|default:"tệp" }}) ↗</a></div>{% endif %}{% endif %}
+          {% if not m.content and not m.attachment_url %}<i class="text-muted">(không có nội dung văn bản)</i>{% endif %}
+          <span class="meta">{{ m.received_at|date:"H:i" }}{% if m.is_demo %} · DEMO{% endif %}
+            · <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="message_id" value="{{ m.pk }}"><select name="inquiry_type" class="border-0 bg-transparent small text-muted p-0" onchange="this.form.submit()" aria-label="Nhóm nội dung"><option value="">Chưa phân loại</option>{% for v, l in inquiry_choices %}<option value="{{ v }}" {% if m.inquiry_type == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><input type="hidden" name="set_inquiry" value="1"></form></span></div>
+        {% endwith %}{% else %}{% with o=item.obj %}
+        <div class="chat-bubble out {% if o.send_status != 'SENT' %}failed{% endif %}">{{ o.content|linebreaksbr }}
+          <span class="meta">{{ item.at|date:"H:i" }} · {% if o.source == 'PAGE_ECHO' %}Trả lời ngoài CRM{% else %}{{ o.sent_by.staff_name|default:"CRM" }}{% endif %}
+            · {{ o|badge:"send_status" }}{% if o.send_status == 'SENT' and o.delivery_status != 'UNKNOWN' %} {{ o|badge:"delivery_status" }}{% endif %}{% if o.message_tag %} · tag {{ o.message_tag }}{% endif %}{% if o.is_demo %} · DEMO{% endif %}</span>
+          {% if o.error_message %}<span class="meta text-danger">{{ o.error_message }}</span>{% endif %}</div>
+        {% endwith %}{% endif %}
+      {% empty %}<div class="empty-state">Chưa có tin nhắn.</div>{% endfor %}
+    </div>
+    {% if is_demo_thread %}<div class="notice notice-info mt-3">Đây là hội thoại DEMO do seed_demo tạo để minh họa giao diện. Không có người nhận thật nên CRM không gửi tin.</div>
+    {% elif not fb_status.can_send %}<div class="notice notice-warn mt-3">Chưa cấu hình gửi tin (thiếu {{ fb_status.missing_send|join:", " }}). Tin nhắn sẽ không được gửi cho đến khi cấu hình xong.</div>
+    {% elif not window_open %}<div class="notice notice-warn mt-3">Khách nhắn lần cuối đã quá 24 giờ{% if window_deadline %} (hết hạn {{ window_deadline|date:"d/m/Y H:i" }}){% endif %}. Theo chính sách Meta, CRM không gửi tin thường ngoài khung thời gian này.</div>
+    {% else %}
+    <form method="post" class="chat-compose">{% csrf_token %}
+      {{ reply_form.text }}<button class="btn btn-primary" name="send_reply" value="1">Gửi</button></form>
+    <div class="small text-muted mt-1">Gửi qua Facebook Messenger · có thể trả lời tới {{ window_deadline|date:"d/m/Y H:i" }}{% if window_tag %} (tag {{ window_tag }}){% endif %} · tối đa 2.000 ký tự.</div>
+    {% endif %}
+  </div></div>
+
+  <div>
+    <div class="card section-card mb-3"><div class="card-body"><h3>Hồ sơ liên kết</h3>
+      {% if msg.linked_lead %}<p class="small mb-2">Lead: <a href="{% url 'crm:lead_detail' msg.linked_lead_id %}">{{ msg.linked_lead }}</a> · {{ msg.linked_lead|badge:"lead_status" }}</p>
+        <form method="post" class="d-flex gap-2">{% csrf_token %}<select class="form-select form-select-sm" name="lead_status" aria-label="Trạng thái tư vấn">{% for v, l in lead_status_choices %}<option value="{{ v }}" {% if msg.linked_lead.lead_status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="btn btn-sm btn-outline-primary text-nowrap">Lưu</button></form>
+      {% elif msg.linked_student %}<p class="small mb-0">Học viên: <a href="{% url 'students:student_360' msg.linked_student_id %}">{{ msg.linked_student }}</a>{% if msg.conversation %} · <a href="{% url 'care:conversation_detail' msg.conversation_id %}">Hội thoại nội bộ #{{ msg.conversation_id }}</a>{% endif %}</p>
+      {% elif msg.verification_status == 'IGNORED' %}<p class="small text-muted mb-0">Đã đánh dấu không xử lý (spam/không liên quan).</p>
+      {% else %}<p class="small text-muted">Khách chưa xác định – chưa liên kết với Lead hoặc học viên.</p>{% endif %}
+    </div></div>
+    {% if msg.verification_status == 'UNVERIFIED' %}
+    <div class="card section-card mb-3"><div class="card-body"><h3>Đối chiếu hồ sơ có sẵn</h3>
+      <form method="get" class="d-flex gap-2 mb-2"><input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Tên hoặc SĐT"><button class="btn btn-sm btn-primary">Tìm</button></form>
+      {% for l in lead_results %}<form method="post" class="d-flex justify-content-between align-items-center border-bottom py-2 gap-2">{% csrf_token %}<span class="small">Lead: {{ l }} · {{ l.phone }}</span><input type="hidden" name="lead_id" value="{{ l.pk }}"><button class="btn btn-sm btn-outline-primary" name="link_lead">Liên kết</button></form>{% endfor %}
+      {% for s in student_results %}<form method="post" class="border-bottom py-2">{% csrf_token %}<div class="small mb-1">Học viên: {{ s }} · {{ s.phone }}</div><input type="hidden" name="student_id" value="{{ s.pk }}">
+        <div class="d-flex gap-2"><select class="form-select form-select-sm" name="conversation_id"><option value="">Không gắn hội thoại</option>{% for c in s.conversations.all %}<option value="{{ c.pk }}">#{{ c.pk }} {{ c.subject|default:c.get_conversation_type_display }}</option>{% endfor %}</select>
+        <button class="btn btn-sm btn-outline-primary" name="link_student">Xác minh</button></div></form>{% endfor %}
+      {% if q and not lead_results and not student_results %}<p class="text-muted small mb-0">Không tìm thấy hồ sơ phù hợp.</p>{% endif %}
+    </div></div>
+    <div class="card section-card mb-3"><div class="card-body"><h3>Tạo Lead mới</h3>
+      <form method="post" class="mini-form">{% csrf_token %}{% include "core/_form_fields.html" with form=new_lead_form %}<button class="btn btn-primary btn-sm mt-3" name="new_lead">Tạo Lead</button></form></div></div>
+    <form method="post">{% csrf_token %}<button class="btn btn-light btn-sm" name="ignore" onclick="return confirm('Đánh dấu hội thoại này không cần xử lý?')">Đánh dấu không xử lý</button></form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script>(()=>{const c=document.getElementById('chatScroll');if(c)c.scrollTop=c.scrollHeight;})();</script>{% endblock %}

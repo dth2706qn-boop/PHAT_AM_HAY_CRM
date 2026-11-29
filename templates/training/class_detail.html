@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ c.class_name }} | Lớp học{% endblock %}
+{% block eyebrow %}Lớp học{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow"><a href="{% url 'training:course_detail' c.course_id %}">{{ c.course.course_name }}</a> · {{ c.start_date|date:"d/m/Y"|default:"?" }} → {{ c.end_date|date:"d/m/Y"|default:"?" }}</div><h1>{{ c.class_name }}</h1>
+    <p>{{ c|badge:"class_status" }} · Sĩ số giữ chỗ/đang học: <b>{{ headcount }}</b> / tối đa {{ c.max_capacity }} (tối thiểu {{ c.min_capacity }})</p></div>
+  <div class="action-bar">{% if is_mgr %}<a class="btn btn-outline-primary" href="{% url 'training:class_edit' c.pk %}">Sửa lớp</a>{% endif %}
+    {% if can_schedule %}<a class="btn btn-primary" href="{% url 'training:session_create' c.pk %}">+ Thêm buổi học</a>{% endif %}
+    <a class="btn btn-light" href="{% url 'training:class_list' %}">Danh sách lớp</a></div>
+</div>
+{% if is_mgr %}<div class="card section-card mb-3"><div class="card-body"><h3>Vận hành lớp</h3>
+  {% if c.class_status == 'PLANNED' or c.class_status == 'WAITING' %}
+    {% if open_blockers %}<div class="alert alert-warning py-2 small mb-2">Chưa đủ điều kiện mở lớp: {{ open_blockers|join:" · " }}</div>{% endif %}
+    <form method="post" class="action-bar align-items-center">{% csrf_token %}<button class="btn btn-primary" name="open_class">Quyết định mở lớp</button>
+      <button class="btn btn-light" name="set_status" value="1" onclick="this.form.new_status.value='CANCELLED'">Hủy lớp</button><input type="hidden" name="new_status"></form>
+  {% elif c.class_status == 'OPEN' %}<form method="post" class="action-bar">{% csrf_token %}<input type="hidden" name="new_status" value="IN_PROGRESS"><button class="btn btn-primary" name="set_status">Bắt đầu học</button></form>
+  {% elif c.class_status == 'IN_PROGRESS' %}<form method="post">{% csrf_token %}<input type="hidden" name="new_status" value="COMPLETED"><button class="btn btn-primary" name="set_status">Kết thúc lớp – hoàn thành khóa học</button></form>
+  {% else %}<p class="text-muted small mb-0">Lớp đã {{ c.get_class_status_display|lower }}.</p>{% endif %}
+</div></div>{% endif %}
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="card section-card"><div class="card-body"><h3>Học viên trong lớp</h3>
+      <div class="table-responsive"><table class="table mb-0"><thead><tr><th>Học viên</th><th>Đăng ký</th><th>Thanh toán</th>{% if is_cskh %}<th></th>{% endif %}</tr></thead><tbody>
+      {% for e in enrollments %}<tr><td><a href="{% url 'students:student_360' e.student_id %}">{{ e.student.full_name }}</a></td><td>{{ e|badge:"enrollment_status" }}</td><td>{{ e|badge:"payment_status" }}</td>
+        {% if is_cskh %}<td class="text-end">{% if e.enrollment_status == 'WAITLISTED' or e.enrollment_status == 'ACTIVE' %}<form method="post">{% csrf_token %}<input type="hidden" name="enrollment_id" value="{{ e.pk }}"><button class="btn btn-sm btn-light" name="unplace" onclick="return confirm('Đưa học viên về danh sách chờ?')">Rút khỏi lớp</button></form>{% endif %}</td>{% endif %}</tr>
+      {% empty %}<tr><td colspan="4" class="text-muted">Chưa có học viên.</td></tr>{% endfor %}</tbody></table></div>
+      {% if is_cskh and waitlist %}<h3 class="mt-4">Danh sách chờ của khóa {{ c.course }} (chưa có lớp)</h3>
+      {% for e in waitlist %}<form method="post" class="d-flex justify-content-between align-items-center border-bottom py-2">{% csrf_token %}<span class="small">{{ e.student.full_name }} · ĐK{{ e.pk }} · {{ e.registration_date|date:"d/m/Y" }} {{ e|badge:"payment_status" }}</span><input type="hidden" name="enrollment_id" value="{{ e.pk }}"><button class="btn btn-sm btn-outline-primary" name="place">Xếp vào lớp</button></form>{% endfor %}{% endif %}
+    </div></div>
+  </div>
+  <div class="col-xl-5"><div class="card section-card"><div class="card-body"><h3>Nhân sự phụ trách</h3>
+    {% for a in staff_rows %}<div class="d-flex justify-content-between align-items-center border-bottom py-2"><span class="small"><b>{{ a.staff.staff_name }}</b> · {{ a.get_assignment_role_display }} {{ a|badge:"assignment_status" }}<br><span class="text-muted">từ {{ a.assigned_at|date:"d/m/Y" }}{% if a.assigned_by %} · phân công bởi {{ a.assigned_by.staff_name }}{% endif %}</span></span>
+      {% if is_mgr and a.assignment_status == 'ACTIVE' %}<form method="post">{% csrf_token %}<input type="hidden" name="class_staff_id" value="{{ a.pk }}"><button class="btn btn-sm btn-light" name="end_staff">Kết thúc</button></form>{% endif %}</div>
+    {% empty %}<p class="text-muted small">Chưa phân công.</p>{% endfor %}
+    {% if is_mgr %}<form method="post" class="mini-form mt-3">{% csrf_token %}{% include "core/_form_fields.html" with form=staff_form %}<button class="btn btn-primary" name="assign_staff">Phân công</button></form>{% endif %}
+  </div></div></div>
+</div>
+<div class="mt-3">
+    <div class="card section-card"><div class="card-body"><div class="card-head"><h3>Lịch buổi học</h3>{% if can_schedule %}<a class="btn btn-sm btn-primary" href="{% url 'training:session_create' c.pk %}">+ Thêm buổi học</a>{% endif %}</div>
+      <div class="table-responsive"><table class="table mb-0 data-table"><thead><tr><th class="col-id">Buổi</th><th class="col-date">Ngày · giờ</th><th>Nội dung bài học</th><th>Phòng học</th><th class="col-status">Trạng thái</th><th class="col-action">Thao tác</th></tr></thead><tbody>
+      {% for s in sessions %}<tr{% if s.session_status == 'CANCELLED' %} class="text-muted"{% endif %}><td class="col-id">{% if s.session_status == 'CANCELLED' %}<span title="Buổi hủy không được tính số buổi">Hủy</span>{% else %}{{ s.session_number }}{% endif %}</td><td class="col-date">{{ s.session_date|date:"D d/m/Y" }}<div class="small text-muted">{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}</div></td>
+        <td>{% if s.lesson %}<a href="{% url 'training:lesson_detail' s.lesson.pk %}"><strong>Bài {{ s.lesson.lesson_number }}. {{ s.lesson.title }}</strong></a>{% else %}<span class="text-muted">Chưa gắn bài học</span>{% endif %}{% if s.lesson_content %}<div class="small text-muted mt-1">{{ s.lesson_content|truncatechars:110 }}</div>{% endif %}{% if s.n_assign %}<div class="small mt-1">{{ s.n_assign }} bài tập</div>{% endif %}{% if s.notes %}<div class="small text-muted">Ghi chú: {{ s.notes|truncatechars:80 }}</div>{% endif %}</td>
+        <td>{% if s.meeting_link %}<a href="{{ s.meeting_link }}" target="_blank" rel="noopener noreferrer">Mở link</a>{% else %}<span class="text-muted">–</span>{% endif %}</td>
+        <td class="col-status">{{ s|badge:"session_status" }}</td>
+        <td class="col-action">{% if can_attend %}<a class="btn btn-sm btn-outline-primary" href="{% url 'training:attendance' s.pk %}">Điểm danh</a>{% endif %} {% if is_class_teacher and s.session_status != 'CANCELLED' %}<a class="btn btn-sm btn-outline-primary" href="{% url 'learning:assignment_create' %}?class={{ c.pk }}&session={{ s.pk }}">+ Bài tập</a>{% endif %} {% if can_schedule %}<a class="btn btn-sm btn-light" href="{% url 'training:session_edit' s.pk %}">Sửa</a>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="6" class="text-muted">Chưa có lịch học.</td></tr>{% endfor %}</tbody></table></div>
+    </div></div>
+</div>
+{% endblock %}

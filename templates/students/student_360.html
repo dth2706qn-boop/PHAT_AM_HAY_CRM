@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ student.full_name }} | Hồ sơ học viên{% endblock %}
+{% block eyebrow %}Hồ sơ học viên{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">{{ student.code }} · Hồ sơ học viên</div><h1>{{ student.full_name }}</h1>
+    <p>{{ student|badge:"student_status" }}{% if can_see_private %} · {{ student.phone }}{% if student.email %} · {{ student.email }}{% endif %}{% endif %} · Tài khoản: {{ student.user.username|default:"chưa cấp" }}</p></div>
+  <div class="action-bar">{% if is_cskh %}<a class="btn btn-outline-primary" href="{% url 'students:student_edit' student.pk %}">Sửa hồ sơ</a>
+    <a class="btn btn-light" href="{% url 'care:ticket_create' %}?student={{ student.pk }}">Tạo yêu cầu hỗ trợ</a>{% endif %}
+    {% if is_teacher_role %}<a class="btn btn-primary" href="{% url 'pronunciation:student_profile' student.pk %}">Hồ sơ phát âm</a>{% endif %}
+    <a class="btn btn-light" href="{% url 'students:student_list' %}">Danh sách</a></div>
+</div>
+<div class="row g-3">
+  <div class="col-xl-4">
+    <div class="card section-card mb-3"><div class="card-body"><h3>Thông tin cá nhân & liên hệ</h3>
+      <dl class="info-list">
+        <div><dt>Họ và tên</dt><dd>{{ student.full_name }}</dd></div>
+        <div><dt>Ngày sinh</dt><dd>{{ student.date_of_birth|date:"d/m/Y"|default:"–" }}</dd></div>
+        {% if can_see_private %}<div><dt>Số điện thoại</dt><dd>{{ student.phone }}</dd></div>
+        <div><dt>Email</dt><dd>{{ student.email|default:"–" }}</dd></div>{% endif %}
+        <div><dt>Kênh liên hệ ưu tiên</dt><dd>{{ student.get_contact_preference_display|default:"–" }}</dd></div>
+        <div><dt>Trạng thái</dt><dd>{{ student|badge:"student_status" }}</dd></div>
+        <div><dt>Nguồn hồ sơ</dt><dd>{% if lead %}{% if is_cskh %}<a href="{% url 'crm:lead_detail' lead.pk %}">Từ Lead {{ lead.lead_id }}</a>{% else %}Chuyển đổi từ Lead{% endif %}{% else %}Tạo trực tiếp{% endif %}</dd></div>
+        <div><dt>Ngày tạo hồ sơ</dt><dd>{{ student.created_at|date:"d/m/Y" }}</dd></div>
+      </dl>
+    </div></div>
+    {% if is_cskh %}<div class="card section-card mb-3" id="tai-khoan"><div class="card-body"><h3>Tài khoản cổng học viên</h3>
+      {% if student.user %}
+        <dl class="info-list mb-3">
+          <div><dt>Tên đăng nhập</dt><dd>{{ student.user.username }}</dd></div>
+          <div><dt>Trạng thái</dt><dd>{% if student.user.is_active %}<span class="status-badge s-green">Đang hoạt động</span>{% else %}<span class="status-badge s-red">Đã khóa</span>{% endif %}</dd></div>
+          <div><dt>Đăng nhập gần nhất</dt><dd>{{ student.user.last_login|date:"d/m/Y H:i"|default:"Chưa đăng nhập" }}</dd></div>
+          <div><dt>Cổng học viên</dt><dd>/hoc-vien/</dd></div>
+        </dl>
+        <form method="post" class="mini-form">{% csrf_token %}{% include "core/_form_fields.html" with form=reset_form %}<button class="btn btn-outline-primary btn-sm mt-2" name="reset_password">Đặt lại mật khẩu</button></form>
+        <form method="post" class="mt-2">{% csrf_token %}{% if student.user.is_active %}<button class="btn btn-light btn-sm text-danger" name="toggle_account" value="lock" onclick="return confirm('Khóa tài khoản cổng học viên? Học viên sẽ không đăng nhập được.')">Khóa tài khoản</button>{% else %}<button class="btn btn-light btn-sm" name="toggle_account" value="unlock">Mở khóa tài khoản</button>{% endif %}</form>
+      {% else %}
+        <p class="form-text">Học viên chưa có tài khoản. Cấp tài khoản để học viên đăng nhập cổng học viên xem lịch học, bài tập và nhận xét.</p>
+        <form method="post" class="mini-form">{% csrf_token %}{% include "core/_form_fields.html" with form=account_form %}<button class="btn btn-primary mt-3" name="provision">Cấp tài khoản</button></form>
+      {% endif %}
+    </div></div>{% endif %}
+    <div class="card section-card mb-3"><div class="card-body"><h3>Lịch học sắp tới</h3>
+      {% for s in upcoming_sessions %}<div class="d-flex gap-2 align-items-start border-bottom py-2"><span class="session-no">B{{ s.session_number }}</span>
+        <div class="small"><b>{{ s.session_date|date:"D d/m/Y" }} · {{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}</b><div class="text-muted">{{ s.class_obj.class_name }}{% if s.lesson %} · {{ s.lesson.title }}{% endif %}</div></div></div>
+      {% empty %}<p class="small text-muted mb-0">Không có buổi học sắp diễn ra.</p>{% endfor %}
+    </div></div>
+    {% if is_cskh %}
+    <div class="card section-card mb-3"><div class="card-body"><h3>Đăng ký khóa học / tái đăng ký</h3>
+      <form method="post" class="mini-form">{% csrf_token %}{% include "core/_form_fields.html" with form=enroll_form %}<button class="btn btn-primary mt-3" name="enroll">Tạo đăng ký</button></form></div></div>
+    {% endif %}
+  </div>
+  <div class="col-xl-8">
+    <div class="card section-card mb-3"><div class="card-body"><h3>Khóa học, lớp học & đăng ký</h3>
+      <div class="table-responsive"><table class="table mb-0 data-table"><thead><tr><th class="col-id">Mã ĐK</th><th>Khóa học</th><th>Lớp</th><th class="col-status">Trạng thái học</th>{% if can_see_private %}<th class="col-status">Thanh toán</th><th class="col-money">Học phí</th>{% endif %}<th class="col-date">Ngày ĐK</th></tr></thead><tbody>
+      {% for e in enrollments %}<tr><td class="col-id">{% if can_see_private %}<a href="{% url 'training:enrollment_detail' e.pk %}">ĐK{{ e.pk }}</a>{% else %}ĐK{{ e.pk }}{% endif %}</td><td>{{ e.course }}</td><td>{% if e.class_obj %}<a href="{% url 'training:class_detail' e.class_obj_id %}">{{ e.class_obj }}</a>{% else %}Chưa xếp lớp{% endif %}</td><td class="col-status">{{ e|badge:"enrollment_status" }}</td>{% if can_see_private %}<td class="col-status">{{ e|badge:"payment_status" }}</td><td class="col-money">{{ e.tuition_fee|vnd }}</td>{% endif %}<td class="col-date">{{ e.registration_date|date:"d/m/Y" }}</td></tr>
+      {% empty %}<tr><td colspan="7" class="text-muted">Chưa phát sinh đăng ký.</td></tr>{% endfor %}</tbody></table></div>
+      {% if attendances %}<h3 class="mt-4">Điểm danh gần đây</h3><div class="d-flex flex-wrap gap-2">{% for a in attendances %}<span class="kv-chip" title="{{ a.session }}">{{ a.session.session_date|date:"d/m" }} {{ a|badge:"attendance_status" }}</span>{% endfor %}</div>{% endif %}
+    </div></div>
+    <div class="card section-card mb-3"><div class="card-body"><h3>Bài tập & kết quả đánh giá</h3>
+      <div class="table-responsive"><table class="table mb-0 data-table"><thead><tr><th>Bài tập</th><th>Lớp / buổi</th><th class="col-date">Hạn nộp</th><th class="col-status">Tình trạng</th><th class="col-status">Đúng hạn</th><th>Điểm</th></tr></thead><tbody>
+      {% for row in assignment_rows %}<tr><td>{{ row.a.title }}</td><td>{{ row.a.class_obj.class_name }}{% if row.a.session %}<div class="small text-muted">Buổi {{ row.a.session.session_number }}</div>{% endif %}</td>
+        <td class="col-date">{{ row.a.due_at|date:"d/m/Y H:i"|default:"–" }}</td>
+        <td class="col-status">{% if row.state.code == 'REVIEWED' %}<span class="status-badge s-green">Đã chấm</span>{% elif row.state.code == 'PENDING_REVIEW' %}<span class="status-badge s-amber">Chờ chấm</span>{% elif row.state.code == 'OVERDUE' %}<span class="status-badge s-red">Chưa nộp – quá hạn</span>{% else %}<span class="status-badge s-gray">Chưa nộp</span>{% endif %}</td>
+        <td class="col-status">{% if row.state.timing == 'LATE' %}<span class="status-badge s-red">Trễ hạn</span>{% elif row.state.timing == 'ON_TIME' %}<span class="status-badge s-green">Đúng hạn</span>{% else %}–{% endif %}</td>
+        <td>{% if row.state.score is not None %}<b>{{ row.state.score }}</b>/10{% else %}–{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="6" class="text-muted">Chưa có bài tập được giao.</td></tr>{% endfor %}</tbody></table></div>
+    </div></div>
+    <div class="row g-3">
+      <div class="col-lg-6"><div class="card section-card h-100"><div class="card-body"><h3>Nhận xét của giáo viên</h3>
+        {% for f in feedbacks %}<div class="border-bottom py-2 small"><b>{{ f.get_feedback_type_display }}</b> {{ f|badge:"feedback_status" }}{% if f.score is not None %} · <b>{{ f.score }}</b>/10{% endif %}{% if f.submission %}<div>Bài tập: {{ f.submission.recipient.assignment.title }}</div>{% endif %}<div>{{ f.content|truncatechars:160 }}</div><div class="text-muted">{{ f.created_by.staff_name }}{% if f.reviewed_by %} · duyệt: {{ f.reviewed_by.staff_name }}{% endif %}</div></div>{% empty %}<p class="text-muted small mb-0">Chưa có nhận xét.</p>{% endfor %}
+      </div></div></div>
+      <div class="col-lg-6"><div class="card section-card h-100"><div class="card-body"><h3>Hồ sơ phát âm</h3>
+        {% if profile %}<p class="small">{{ profile.summary|default:"Chưa có nhận xét tổng quan." }}</p>{% endif %}
+        <table class="mini-table"><thead><tr><th>Lỗi</th><th>Trạng thái</th><th>Ghi nhận</th></tr></thead><tbody>
+        {% for er in pron_errors %}<tr><td>{{ er.pronunciation_error.error_code }} – {{ er.pronunciation_error.error_name }}</td><td class="text-nowrap">{{ er|badge:"current_status" }}</td><td class="text-nowrap">{{ er.identified_at|date:"d/m/Y" }}</td></tr>{% empty %}<tr><td colspan="3" class="text-muted">Chưa ghi nhận lỗi.</td></tr>{% endfor %}</tbody></table>
+      </div></div></div>
+    </div>
+    <div class="card section-card mt-3"><div class="card-body"><h3>Chăm sóc & trao đổi</h3>
+      <div class="row g-3"><div class="col-lg-6"><b class="small">Yêu cầu hỗ trợ</b>{% for t in tickets %}<div class="border-bottom py-2 small">{% if can_open_care %}<a href="{% url 'care:ticket_detail' t.pk %}">CT{{ t.pk }} {{ t.title }}</a>{% else %}CT{{ t.pk }} {{ t.title }}{% endif %} {{ t|badge:"ticket_status" }}<div class="text-muted">{{ t.get_ticket_category_display }} · {{ t.assigned_to.staff_name|default:"chưa phân công" }}</div></div>{% empty %}<p class="text-muted small">Chưa có yêu cầu hỗ trợ.</p>{% endfor %}</div>
+      <div class="col-lg-6"><b class="small">Hội thoại nội bộ</b>{% for c in conversations %}<div class="py-1 small">{% if can_open_care %}<a href="{% url 'care:conversation_detail' c.pk %}">#{{ c.pk }} {{ c.subject|default:"Hội thoại với học viên" }}</a>{% else %}#{{ c.pk }} {{ c.subject|default:"Hội thoại với học viên" }}{% endif %}</div>{% empty %}<p class="text-muted small">Chưa có hội thoại.</p>{% endfor %}</div></div>
+      {% if consultation_logs %}<div class="mt-3"><b class="small">Lịch sử tư vấn trước khi đăng ký</b>{% for log in consultation_logs %}<div class="border-bottom py-2 small">{{ log.interaction_at|date:"d/m/Y H:i" }} · {{ log.get_interaction_type_display }} · {{ log.performed_by.staff_name }}<div>{{ log.content|truncatechars:160 }}</div></div>{% endfor %}</div>{% endif %}
+      {% if facebook_messages %}<div class="mt-3"><b class="small">Tin nhắn Facebook đã liên kết</b>{% for m in facebook_messages %}<div class="border-bottom py-2 small">{{ m.received_at|date:"d/m/Y H:i" }} · {{ m.content|default:"Tệp đính kèm"|truncatechars:140 }}</div>{% endfor %}</div>{% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

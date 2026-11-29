@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ a.code }} | Đánh giá đầu vào{% endblock %}
+{% block eyebrow %}Đánh giá đầu vào{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">Yêu cầu {{ a.code }}</div><h1>{{ a.lead.full_name }}</h1>
+    <p>{{ a|badge:"assessment_status" }} · Giáo viên: <b>{{ a.assigned_teacher.staff_name }}</b> · CSKH gửi: {{ a.requested_by.staff_name }} lúc {{ a.requested_at|date:"d/m/Y H:i" }}</p></div>
+  <div class="action-bar">
+    {% if is_assigned_teacher and a.assessment_status == 'PENDING' %}<form method="post">{% csrf_token %}<button class="btn btn-primary" name="accept">Tiếp nhận yêu cầu</button></form>{% endif %}
+    {% if is_assigned_teacher and a.assessment_status == 'ACCEPTED' %}<form method="post">{% csrf_token %}<button class="btn btn-primary" name="start">Bắt đầu đánh giá</button></form>{% endif %}
+    <a class="btn btn-outline-primary" href="{% url 'crm:lead_detail' a.lead_id %}">Hồ sơ Lead</a>
+    <a class="btn btn-light" href="{% url 'crm:assessment_list' %}">Danh sách yêu cầu</a></div>
+</div>
+<div class="row g-3">
+  <div class="col-xl-6">
+    <div class="card section-card mb-3"><div class="card-body"><h3>Thông tin Lead</h3>
+      <dl class="info-list">
+        <div><dt>Họ và tên</dt><dd>{{ a.lead.full_name }}</dd></div>
+        <div><dt>Số điện thoại</dt><dd>{{ a.lead.phone }}</dd></div>
+        <div><dt>Nguồn</dt><dd>{{ a.lead.get_lead_source_display }}</dd></div>
+        <div><dt>Trạng thái tư vấn</dt><dd>{{ a.lead|badge:"lead_status" }}</dd></div>
+        <div class="wide"><dt>Nhu cầu học tập</dt><dd>{{ a.lead.learning_need|default:"Chưa ghi nhận"|linebreaksbr }}</dd></div>
+      </dl></div></div>
+    <div class="card section-card mb-3"><div class="card-body"><h3>Nội dung cần đánh giá</h3>
+      <p class="small" style="white-space:pre-line">{{ a.request_note }}</p>
+      {% if a.candidate_work %}<h3 class="mt-3">Bài làm (văn bản)</h3><div class="border rounded p-3 small" style="white-space:pre-line;background:#fbfbfc">{{ a.candidate_work }}</div>{% endif %}
+      <h3 class="mt-3">File ghi âm</h3>
+      {% if a.audio_file %}<audio class="assessment-audio" controls preload="none" src="{% url 'crm:assessment_file' a.pk 'audio' %}">{% if audio_mime %}<source src="{% url 'crm:assessment_file' a.pk 'audio' %}" type="{{ audio_mime }}">{% endif %}Trình duyệt không hỗ trợ phát âm thanh.</audio>
+        <div class="small mt-1"><a href="{% url 'crm:assessment_file' a.pk 'audio' %}" target="_blank" rel="noopener">Mở / tải file ghi âm</a></div>{% endif %}
+      {% if a.audio_url %}<div class="small mt-1"><a href="{{ a.audio_url }}" target="_blank" rel="noopener noreferrer">Nghe qua link Drive/Cloud ↗</a></div>{% endif %}
+      {% if not a.has_audio %}<p class="small text-muted mb-0">Không có file ghi âm.</p>{% endif %}
+      <h3 class="mt-3">Tài liệu đính kèm</h3>
+      {% if a.attachment_file %}<a class="small" href="{% url 'crm:assessment_file' a.pk 'attachment' %}">Tải tài liệu đính kèm</a>{% endif %}
+      {% if a.attachment_url %}<div class="small"><a href="{{ a.attachment_url }}" target="_blank" rel="noopener noreferrer">Mở tài liệu qua link ↗</a></div>{% endif %}
+      {% if not a.attachment_file and not a.attachment_url %}<p class="small text-muted mb-0">Không có tài liệu đính kèm.</p>{% endif %}
+    </div></div>
+    <div class="card section-card"><div class="card-body"><h3>Lịch sử xử lý</h3>
+      <ul class="timeline">{% for h in history %}<li><div class="t-head">{{ h.get_action_display }}</div>
+        <div class="t-meta">{{ h.created_at|date:"d/m/Y H:i" }} · {{ h.performed_by.staff_name }} · {% if h.old_status %}{{ h.get_old_status_display }} → {% endif %}{{ h.get_new_status_display }}</div>
+        {% if h.note %}<p>{{ h.note }}</p>{% endif %}
+        {% if h.snapshot %}<details class="small"><summary class="text-muted">Kết quả trước khi mở lại</summary><div class="border rounded p-2 mt-1">
+          Phát âm: {{ h.snapshot.pronunciation_score|default:"–" }} · Tiếng Anh: {{ h.snapshot.english_score|default:"–" }} · Đề xuất: {{ h.snapshot.recommended_level|default:"–" }}<br>{{ h.snapshot.teacher_comment|default:"" }}</div></details>{% endif %}
+      </li>{% endfor %}</ul></div></div>
+  </div>
+  <div class="col-xl-6">
+    <div class="card section-card mb-3"><div class="card-body">
+      <div class="card-head"><h3>Kết quả đánh giá</h3>{% if a.evaluated_at %}<span class="small text-muted">Đánh giá bởi {{ a.evaluated_by.staff_name }} · {{ a.evaluated_at|date:"d/m/Y H:i" }}{% if a.result_sent_at %} · gửi CSKH {{ a.result_sent_at|date:"d/m/Y H:i" }}{% endif %}</span>{% endif %}</div>
+      {% if can_edit_result %}
+        <form method="post" class="mini-form two-col">{% csrf_token %}
+          <datalist id="level-options">{% for l in level_options %}<option value="{{ l }}">{% endfor %}</datalist>
+          {% include "core/_form_fields.html" with form=result_form %}
+          <div class="d-flex gap-2 mt-3 flex-wrap"><button class="btn btn-light" name="save_result" value="draft">Lưu nháp</button>
+            <button class="btn btn-primary" name="save_result" value="send" onclick="return confirm('Gửi kết quả cho CSKH? Sau khi gửi, kết quả sẽ bị khóa.')">Gửi kết quả cho CSKH</button></div>
+        </form>
+      {% elif a.evaluated_at %}
+        <dl class="info-list">
+          <div><dt>Điểm phát âm</dt><dd>{{ a.pronunciation_score|default:"–" }}/10</dd></div>
+          <div><dt>Điểm năng lực tiếng Anh</dt><dd>{{ a.english_score|default:"–" }}/10</dd></div>
+          <div><dt>Trình độ đề xuất</dt><dd>{{ a.recommended_level|default:"–" }}</dd></div>
+          <div><dt>Khóa học đề xuất</dt><dd>{{ a.recommended_course|default:"–" }}</dd></div>
+          <div class="wide"><dt>Nhận xét phát âm</dt><dd>{{ a.pronunciation_result|default:"–"|linebreaksbr }}</dd></div>
+          <div class="wide"><dt>Nhận xét năng lực tiếng Anh</dt><dd>{{ a.english_result|default:"–"|linebreaksbr }}</dd></div>
+          <div class="wide"><dt>Nhận xét chung</dt><dd>{{ a.teacher_comment|default:"–"|linebreaksbr }}</dd></div>
+        </dl>
+        {% if a.assessment_status != 'COMPLETED' %}<p class="small text-muted mt-2 mb-0">Kết quả đang ở bản nháp, chưa gửi CSKH.</p>{% endif %}
+      {% else %}<div class="empty-state"><strong>Chưa có kết quả</strong>{% if is_assigned_teacher %}Bấm “Tiếp nhận yêu cầu” để bắt đầu.{% else %}Giáo viên chưa nhập kết quả.{% endif %}</div>{% endif %}
+    </div></div>
+    {% if a.assessment_status == 'CANCELLED' %}<div class="notice notice-warn mb-3">Yêu cầu đã hủy lúc {{ a.cancelled_at|date:"d/m/Y H:i" }}. Lý do: {{ a.cancel_reason }}</div>{% endif %}
+    {% if is_cskh and a.is_open %}
+    <div class="card section-card mb-3"><div class="card-body"><h3>Điều phối (CSKH)</h3>
+      <form method="post" class="d-flex gap-2 mb-3 flex-wrap">{% csrf_token %}<select class="form-select" name="teacher_id" style="max-width:260px" aria-label="Giáo viên mới"><option value="">Chọn Giáo viên khác…</option>{% for t in teachers %}<option value="{{ t.pk }}">{{ t.staff_name }}</option>{% endfor %}</select><button class="btn btn-outline-primary" name="reassign">Đổi Giáo viên</button></form>
+      <form method="post" class="d-flex gap-2 flex-wrap">{% csrf_token %}<input class="form-control" name="reason" placeholder="Lý do hủy (bắt buộc)" style="max-width:320px" required><button class="btn btn-light" name="cancel" onclick="return confirm('Hủy yêu cầu đánh giá này?')">Hủy yêu cầu</button></form>
+    </div></div>{% endif %}
+    {% if is_admin and a.assessment_status == 'COMPLETED' %}
+    <div class="card section-card"><div class="card-body"><h3>Mở lại kết quả (Quản lý)</h3>
+      <p class="small text-muted">Giáo viên không tự sửa kết quả đã gửi. Quản lý mở lại khi cần điều chỉnh; kết quả cũ được lưu trong lịch sử.</p>
+      <form method="post" class="d-flex gap-2 flex-wrap">{% csrf_token %}<input class="form-control" name="reason" placeholder="Lý do mở lại" style="max-width:320px" required><button class="btn btn-outline-primary" name="reopen">Mở lại</button></form>
+    </div></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

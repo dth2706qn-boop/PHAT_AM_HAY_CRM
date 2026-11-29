@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} | Phát Âm Hay CRM{% endblock %}
+{% block eyebrow %}{{ page_eyebrow }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">{{ page_eyebrow }}</div><h1>{{ page_title }}</h1>{% if page_description %}<p>{{ page_description }}</p>{% endif %}</div>
+  <div class="d-flex gap-2 flex-wrap">
+    {% for url_name, label in extra_links %}<a class="btn btn-light" href="{% url url_name %}">{{ label }}</a>{% endfor %}
+    {% if create_url_name %}<a class="btn btn-primary" href="{% url create_url_name %}"><svg class="btn-icon"><use href="#i-plus"/></svg>{{ create_label }}</a>{% endif %}
+  </div>
+</div>
+{% block before_list %}{% endblock %}
+<div class="card p-3 mb-3 list-toolbar">
+  <form class="row g-2 align-items-center" method="get">
+    {% for k, v in hidden_params %}{% if k != 'per_page' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+    <div class="col-md">
+      <div class="input-group search-group"><span class="input-group-text"><svg><use href="#i-search"/></svg></span>
+      <input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="{{ search_placeholder }}" aria-label="Từ khóa tìm kiếm"></div>
+    </div>
+    {% for param, label, choices, current in filter_controls %}
+    <div class="col-auto"><select class="form-select filter-select" name="{{ param }}" aria-label="{{ label }}" onchange="this.form.submit()">
+      <option value="">{{ label }}: tất cả</option>{% for v, l in choices %}<option value="{{ v }}" {% if current == v|stringformat:"s" %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select></div>
+    {% endfor %}
+    <div class="col-auto"><select class="form-select filter-select" name="per_page" aria-label="Số dòng mỗi trang" onchange="this.form.submit()">
+      {% for n in page_size_choices %}<option value="{{ n }}" {% if n == per_page %}selected{% endif %}>{{ n }} dòng/trang</option>{% endfor %}
+    </select></div>
+    <div class="col-auto"><button class="btn btn-primary" type="submit">Tìm kiếm</button></div>
+    {% if request.GET %}<div class="col-auto"><a class="btn btn-light" href="{{ request.path }}">Xóa lọc</a></div>{% endif %}
+  </form>
+</div>
+{% block list_body %}<div class="card data-card {{ table_class }}"><div class="table-responsive"><table class="table table-hover mb-0 data-table">
+  <thead><tr>{% for h in headers %}<th class="{{ h.css }}">{% if h.sortable %}<a class="sort-link{% if h.active %} active{% endif %}" href="{{ h.url }}" title="Sắp xếp theo {{ h.label|lower }}">{{ h.label }}<span class="sort-arrow">{% if h.active %}{% if h.dir == 'asc' %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a>{% else %}{{ h.label }}{% endif %}</th>{% endfor %}{% if detail_url_name %}<th class="col-action">Thao tác</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>{% for c, cls in row.cells %}<td class="{{ cls }}">{{ c }}</td>{% endfor %}
+      {% if detail_url_name %}<td class="col-action"><a class="btn btn-sm btn-outline-primary" href="{% url detail_url_name row.obj.pk %}">{{ detail_label }}</a></td>{% endif %}</tr>
+  {% empty %}
+    <tr><td colspan="{{ headers|length|add:1 }}"><div class="empty-state m-3"><strong>Chưa có dữ liệu phù hợp</strong>Thử đổi từ khóa/bộ lọc hoặc tạo bản ghi mới nếu bạn có quyền.</div></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>{% endblock %}
+<nav class="list-pagination mt-3" aria-label="Phân trang danh sách">
+  <div class="list-pagination-summary">{% if page_obj.paginator.count %}Hiển thị {{ page_obj.start_index }}–{{ page_obj.end_index }} / <b>{{ page_obj.paginator.count }}</b> bản ghi · Trang {{ page_obj.number }}/{{ page_obj.paginator.num_pages }}{% else %}0 bản ghi{% endif %}</div>
+  {% if is_paginated %}
+  <ul class="pagination pagination-sm mb-0">
+    <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">{% if page_obj.has_previous %}<a class="page-link" href="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page_obj.previous_page_number }}">‹ Trang trước</a>{% else %}<span class="page-link">‹ Trang trước</span>{% endif %}</li>
+    {% for number in page_obj.paginator.page_range %}
+      {% if number == page_obj.number %}<li class="page-item active"><span class="page-link">{{ number }}</span></li>
+      {% elif number == 1 or number == page_obj.paginator.num_pages or number >= page_obj.number|add:"-2" and number <= page_obj.number|add:"2" %}<li class="page-item"><a class="page-link" href="?{% if page_query %}{{ page_query }}&{% endif %}page={{ number }}">{{ number }}</a></li>
+      {% elif number == page_obj.number|add:"-3" or number == page_obj.number|add:"3" %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+    {% endfor %}
+    <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">{% if page_obj.has_next %}<a class="page-link" href="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page_obj.next_page_number }}">Trang sau ›</a>{% else %}<span class="page-link">Trang sau ›</span>{% endif %}</li>
+  </ul>{% endif %}
+</nav>
+{% endblock %}

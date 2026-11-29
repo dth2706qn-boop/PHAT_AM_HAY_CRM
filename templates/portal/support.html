@@ -1,0 +1,46 @@
+{% extends "portal/base.html" %}
+{% block title %}Yêu cầu hỗ trợ | Phát Âm Hay{% endblock %}
+{% block content %}
+<style>
+.student-flow{--red:#d90000;--ink:#292126;--muted:#80757b;--line:#eee5e1;max-width:1100px;margin:auto;color:var(--ink)}
+.sf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.sf-kicker{font-size:12px;font-weight:700;letter-spacing:1.4px;color:var(--red);text-transform:uppercase}
+.sf-head h1{font-size:27px;font-weight:700;margin:5px 0}
+.sf-sub{font-size:13px;color:var(--muted);line-height:1.7}
+.sf-back,.sf-link,.sf-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:12px;border:1px solid #efd8d2;background:#fff;color:var(--red);font-size:13px;font-weight:700;text-decoration:none}
+.sf-btn.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.sf-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:19px;margin:0 0 15px}
+.sf-panel h2{font-size:16px;font-weight:700;margin:0 0 12px}
+.sf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.sf-card{display:block;padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff;text-decoration:none;color:inherit;transition:.2s}
+.sf-card:hover{border-color:#e6b8ae;transform:translateY(-2px);box-shadow:0 8px 20px #3920200d}
+.sf-card small{display:block;color:var(--red);font-size:12px;font-weight:700;margin-bottom:7px}
+.sf-card b{display:block;font-size:14px;font-weight:700}
+.sf-card p{font-size:13px;color:var(--muted);line-height:1.7;margin:7px 0 0}
+.sf-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sf-chip{display:inline-flex;padding:5px 9px;border-radius:20px;background:#f6f1ef;color:#766970;font-size:12px;font-weight:700}
+.sf-empty{padding:22px;text-align:center;background:#fff;border:1px dashed #e6d9d4;border-radius:15px;color:var(--muted);font-size:13px}
+.sf-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.sf-row:last-child{border-bottom:0}
+.sf-row b{font-size:13px}
+.sf-row p{font-size:13px;color:var(--muted);margin:4px 0 0}
+@media(max-width:650px){.sf-head h1{font-size:22px}.sf-panel{padding:14px}}
+</style>
+<div class="student-flow">
+ <header class="sf-head"><div><div class="sf-kicker">Care · Theo dõi xử lý</div><h1>Yêu cầu hỗ trợ</h1><p class="sf-sub">Bạn trao đổi ban đầu với CSKH qua Hội thoại nội bộ. Khi cần theo dõi hoặc chuyển bộ phận, nhân viên sẽ tạo Ticket tại đây.</p></div>
+ <a class="sf-btn primary" href="{% url 'portal:messages' %}">Mở hội thoại nội bộ →</a></header>
+ <section class="sf-panel"><h2>🎫 Ticket của tôi</h2>
+ {% for ticket in tickets %}
+  <article class="sf-card" style="margin-bottom:12px">
+   <div class="sf-head" style="margin-bottom:8px"><div><small>{{ ticket.get_ticket_category_display }}</small><b>{{ ticket.title }}</b><p>{{ ticket.description|linebreaksbr }}</p></div><span class="sf-chip">{{ ticket.get_ticket_status_display }}</span></div>
+   <div class="sf-meta"><span class="sf-chip">Tạo ngày {{ ticket.created_at|date:"d/m/Y H:i" }}</span><span class="sf-chip">Phụ trách: {{ ticket.assigned_to|default:"Đang phân công" }}</span><span class="sf-chip">Ưu tiên: {{ ticket.get_priority_display }}</span></div>
+   <div style="margin-top:14px"><b style="font-size:13px">Lịch sử xử lý</b>
+    {% for item in ticket.history.all %}
+     <div class="sf-row"><div><b>{{ item.get_new_status_display }}</b><p>{{ item.change_note|default:"Cập nhật trạng thái Ticket" }}</p><p>{{ item.changed_by }} · {{ item.changed_at|date:"d/m/Y H:i" }}</p></div></div>
+    {% empty %}<p class="sf-sub" style="margin-top:8px">Ticket đang chờ nhân viên tiếp nhận.</p>{% endfor %}
+   </div>
+  </article>
+ {% empty %}<div class="sf-empty">Bạn chưa có Ticket hỗ trợ nào. Nếu cần giúp đỡ, hãy nhắn tin cho CSKH qua Hội thoại nội bộ.</div>{% endfor %}
+ </section>
+</div>
+{% endblock %}

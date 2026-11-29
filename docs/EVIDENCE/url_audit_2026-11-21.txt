@@ -1,0 +1,96 @@
+URL                                                            demo_admi demo_cskh   demo_gv  demo_gv2   demo_ta   demo_hv     khach
+/                                                                    302       302       302       302       302       302       302
+/accounts/login/                                                     302       302       302       302       302       302       200
+/care/                                                               200       200       403       403       200       403       302
+/care/conversations/                                                 200       200       403       403       200       403       302
+/care/conversations/1/                                               200       200       403       403       200       403       302
+/care/conversations/new/                                             403       302       403       403       403       403       302
+/care/tickets/1/                                                     200       200       403       403       200       403       302
+/care/tickets/new/                                                   403       200       403       403       403       403       302
+/crm/                                                                403       200       302       302       403       403       302
+/crm/1/                                                              403       200       403       403       403       403       302
+/crm/1/assessments/new/                                              403       200       403       403       403       403       302
+/crm/1/edit/                                                         403       200       403       403       403       403       302
+/crm/assessments/                                                    200       200       200       200       403       403       302
+/crm/assessments/1/                                                  200       200       200       404       403       403       302
+/crm/assessments/1/file/audio/                                       404       404       404       404       403       403       302
+/crm/consultations/3/edit/                                           403       200       403       403       403       403       302
+/crm/facebook/                                                       403       200       403       403       403       403       302
+/crm/facebook/1/                                                     403       200       403       403       403       403       302
+/crm/facebook/webhook/                                               403       403       403       403       403       403       403
+/crm/new/                                                            403       200       403       403       403       403       302
+/dashboard/                                                          200       200       200       200       200       302       302
+/dashboard/reports/                                                  200       403       403       403       403       403       302
+/feedback/                                                           200       403       200       200       200       403       302
+/feedback/1/                                                         200       403       200       403       200       403       302
+/feedback/enrollments/1/progress/                                    403       403       200       403       200       403       302
+/feedback/pending/                                                   200       403       200       200       200       403       302
+/feedback/submissions/1/                                             200       403       200       403       200       403       302
+/hoc-vien/                                                           403       403       403       403       403       200       302
+/hoc-vien/bai-hoc/1/                                                 403       403       403       403       403       200       302
+/hoc-vien/bai-tap/                                                   403       403       403       403       403       200       302
+/hoc-vien/bai-tap/5/                                                 403       403       403       403       403       200       302
+/hoc-vien/feedback/                                                  403       403       403       403       403       200       302
+/hoc-vien/feedback/3/da-xem/                                         403       403       403       403       403       405       302
+/hoc-vien/ho-so/                                                     403       403       403       403       403       200       302
+/hoc-vien/ho-so/chinh-sua/                                           403       403       403       403       403       302       302
+/hoc-vien/ho-tro/                                                    403       403       403       403       403       200       302
+/hoc-vien/khoa-hoc/                                                  403       403       403       403       403       200       302
+/hoc-vien/khoa-hoc/1/                                                403       403       403       403       403       200       302
+/hoc-vien/lop-hoc/                                                   403       403       403       403       403       200       302
+/hoc-vien/lop-hoc/1/                                                 403       403       403       403       403       200       302
+/hoc-vien/phat-am/                                                   403       403       403       403       403       200       302
+/hoc-vien/tin-nhan/                                                  403       403       403       403       403       200       302
+/hoc-vien/tin-nhan/1/                                                403       403       403       403       403       302       302
+/hoc-vien/tin-nhan/tao-moi/                                          403       403       403       403       403       302       302
+/learning/                                                           200       403       200       200       200       403       302
+/learning/20/                                                        200       403       200       403       200       403       302
+/learning/20/edit/                                                   403       403       200       403       403       403       302
+/learning/new/                                                       403       403       200       200       403       403       302
+/pronunciation/                                                      200       403       200       200       403       403       302
+/pronunciation/1/edit/                                               200       403       403       403       403       403       302
+/pronunciation/new/                                                  200       403       403       403       403       403       302
+/pronunciation/students/1/                                           200       403       200       403       403       403       302
+/staff/                                                              200       403       403       403       403       403       302
+/staff/1/                                                            200       403       403       403       403       403       302
+/staff/new/                                                          200       403       403       403       403       403       302
+/students/                                                           200       200       200       200       200       403       302
+/students/1/                                                         200       200       200       403       200       403       302
+/students/1/edit/                                                    403       200       403       403       403       403       302
+/students/new/                                                       403       200       403       403       403       403       302
+/training/                                                           200       200       200       200       200       403       302
+/training/1/                                                         200       200       200       403       200       403       302
+/training/1/edit/                                                    200       403       403       403       403       403       302
+/training/1/sessions/new/                                            200       403       200       403       403       403       302
+/training/courses/                                                   200       200       200       200       200       403       302
+/training/courses/1/                                                 200       200       200       200       200       403       302
+/training/courses/1/edit/                                            200       403       403       403       403       403       302
+/training/courses/1/lessons/new/                                     200       403       403       403       403       403       302
+/training/courses/new/                                               200       403       403       403       403       403       302
+/training/enrollments/                                               200       200       403       403       403       403       302
+/training/enrollments/1/                                             200       200       403       403       403       403       302
+/training/lessons/1/                                                 200       200       200       200       200       403       302
+/training/lessons/1/edit/                                            200       403       403       403       403       403       302
+/training/new/                                                       200       403       403       403       403       403       302
+/training/sessions/1/attendance/                                     403       403       403       403       200       403       302
+/training/sessions/1/edit/                                           200       403       200       403       403       403       302
+
+# Kiểm tra truy cập trái quyền / dữ liệu người khác / POST trực tiếp
+demo_hv       GET  /hoc-vien/bai-tap/1/                                 → 404  bài tập của học viên khác
+demo_hv       GET  /hoc-vien/lop-hoc/12/                                → 404  lớp không tham gia
+demo_hv       GET  /students/37/                                        → 403  hồ sơ học viên khác (trang nhân sự)
+demo_hv       GET  /crm/assessments/                                    → 403  khu vực đánh giá đầu vào nội bộ
+demo_gv2      GET  /training/1/                                         → 403  lớp không được phân công
+demo_gv2      GET  /crm/assessments/1/                                  → 404  yêu cầu đánh giá không được giao
+demo_gv2      POST /crm/assessments/1/                                  → 404  POST tiếp nhận yêu cầu không được giao
+demo_ta       POST /training/1/sessions/new/                            → 403  TA POST tạo buổi học
+demo_gv       POST /crm/1/                                              → 403  GV POST sửa Lead
+demo_cskh     GET  /staff/                                              → 403  CSKH vào quản trị nhân sự
+demo_admin    GET  /crm/facebook/                                       → 403  Quản lý vào hộp thư Facebook (tác nghiệp CSKH)
+demo_nghiviec GET  /dashboard/                                          → 302  nhân sự đã nghỉ (INACTIVE) đăng nhập (đăng nhập: bị từ chối)
+khach         GET  /crm/assessments/1/file/audio/                       → 302  khách tải file đánh giá
+khach         POST /crm/facebook/webhook/                               → 403  webhook không có chữ ký
+demo_cskh     GET  /crm/999999/                                         → 404  Lead không tồn tại (404)
+demo_hv       GET  /hoc-vien/lop-hoc/999999/                            → 404  lớp không tồn tại (404)
+
+Tổng số URL pattern (không gồm /admin/): 77 · Lỗi 5xx: 0

@@ -1,0 +1,9 @@
+{% extends "core/skeleton_list.html" %}
+{% block before_list %}
+{% include "crm/_facebook_status.html" with show_check=True %}
+<div class="d-flex gap-2 mb-3 flex-wrap">
+  <a class="btn btn-sm {% if request.GET.pending %}btn-primary{% else %}btn-light{% endif %}" href="?pending=1">Chỉ hội thoại có tin chưa tiếp nhận</a>
+  <a class="btn btn-sm {% if request.GET.verification_status == 'UNVERIFIED' %}btn-primary{% else %}btn-light{% endif %}" href="?verification_status=UNVERIFIED">Khách chưa xác định</a>
+  <a class="btn btn-sm {% if request.GET.verification_status == 'LEAD' %}btn-primary{% else %}btn-light{% endif %}" href="?verification_status=LEAD">Đã liên kết Lead</a>
+</div>
+{% endblock %}

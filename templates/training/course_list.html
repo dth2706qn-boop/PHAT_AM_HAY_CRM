@@ -1,0 +1,20 @@
+{% extends "core/skeleton_list.html" %}
+{% block before_list %}
+<div class="notice notice-info mb-3">Phát Âm Hay đào tạo phát âm và giao tiếp tiếng Anh theo lộ trình từ nền tảng đến lưu loát cho người lớn, và chương trình Cambridge kết hợp phát âm cho thiếu nhi. Mỗi khóa học có chương trình bài học chuẩn; các lớp triển khai theo lịch riêng. Chỉ khóa học đang hoạt động mới được dùng để tạo đăng ký mới.</div>
+{% endblock %}
+{% block list_body %}
+<div class="course-grid">
+{% for row in rows %}{% with c=row.obj %}
+  <article class="card course-card">
+    <div class="course-thumb{% if not c.image_url %} no-image{% endif %}">{% if c.image_url %}<img src="{{ c.image_url }}" alt="{{ c.course_name }}" loading="lazy" onerror="this.parentNode.classList.add('no-image')">{% endif %}<span class="thumb-fallback">{{ c.course_name }}</span></div>
+    <div class="course-body">
+      <div class="d-flex justify-content-between gap-2 align-items-start"><h3>{{ c.course_name }}</h3>{{ c|badge:"course_status" }}</div>
+      <p>{{ c.description|default:"Chưa có mô tả khóa học." }}</p>
+      <div class="course-meta"><span class="kv-chip">{{ c.get_category_display|default:"Chưa phân loại" }}</span><span class="kv-chip">Trình độ <b>{{ c.level|default:"–" }}</b></span><span class="kv-chip"><b>{{ c.duration }}</b> buổi</span></div>
+      <div class="course-foot"><span class="course-fee">{% if c.tuition_fee > 0 %}{{ c.tuition_fee|vnd }}{% else %}Học phí: liên hệ{% endif %}</span>
+        <span class="d-flex gap-1">{% if is_admin_role %}<a class="btn btn-sm btn-light" href="{% url 'training:course_edit' c.pk %}">Sửa</a>{% endif %}<a class="btn btn-sm btn-outline-primary" href="{% url 'training:course_detail' c.pk %}">Xem chi tiết</a></span></div>
+    </div>
+  </article>
+{% endwith %}{% empty %}<div class="empty-state"><strong>Chưa có khóa học phù hợp</strong>Thử đổi từ khóa hoặc bộ lọc.</div>{% endfor %}
+</div>
+{% endblock %}

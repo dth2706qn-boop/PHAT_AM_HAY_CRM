@@ -1,0 +1,11 @@
+{% if form.non_field_errors %}<div class="alert alert-danger py-2">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+<div class="row g-3 shared-form-grid">
+{% for f in form %}{% if f.is_hidden %}{{ f }}{% else %}
+  <div class="{% if f.field.widget.input_type == 'textarea' or f.field.widget.attrs.rows or f.widget_type == 'textarea' %}col-12{% elif f.field.widget.input_type == 'checkbox' %}col-12{% else %}col-md-6{% endif %}">
+    {% if f.field.widget.input_type == 'checkbox' %}<div class="form-check">{{ f }} <label class="form-check-label small fw-semibold" for="{{ f.id_for_label }}">{{ f.label }}</label></div>
+    {% else %}<label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} <span class="text-danger">*</span>{% endif %}</label>{{ f }}{% endif %}
+    {% if f.help_text %}<div class="form-text">{{ f.help_text }}</div>{% endif %}
+    {% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+  </div>{% endif %}
+{% endfor %}
+</div>

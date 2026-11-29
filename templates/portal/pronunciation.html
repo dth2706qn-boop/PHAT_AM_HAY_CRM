@@ -1,0 +1,814 @@
+
+{% extends "portal/base.html" %}
+
+{% block title %}Tiến độ phát âm{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ========================================
+   PHÁT ÂM HAY - PHÁT ÂM V9 TỐI GIẢN
+   ======================================== */
+
+.pah-pron-simple {
+    --red: #DB0000;
+    --ink: #231D20;
+    --muted: #786D72;
+    --line: #EEE5E0;
+
+    width: 100%;
+    min-width: 0;
+    color: var(--ink);
+}
+
+.pah-pron-simple *,
+.pah-pron-simple *::before,
+.pah-pron-simple *::after {
+    box-sizing: border-box;
+}
+
+.pah-pron-simple h1,
+.pah-pron-simple h2,
+.pah-pron-simple h3,
+.pah-pron-simple p {
+    margin: 0;
+}
+
+/* TIÊU ĐỀ */
+
+.pps-header {
+    margin-bottom: 25px;
+}
+
+.pps-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.pps-header p {
+    margin-top: 7px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--muted);
+}
+
+/* ========================================
+   TỔNG QUAN GỌN
+   ======================================== */
+
+.pps-overview {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 25px;
+
+    padding: 22px 25px;
+    margin-bottom: 18px;
+}
+
+/* VÒNG TIẾN ĐỘ */
+
+.pps-ring {
+    --a: 0%;
+    --b: 0%;
+
+    width: 112px;
+    height: 112px;
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    /* Xanh = đã cải thiện · Vàng = đang luyện · Tím = mới ghi nhận · Xám = chưa có lỗi */
+    background: conic-gradient(
+        #2BAA7B 0 var(--a),
+        #EFAA1A var(--a) var(--b),
+        #9878ED var(--b) 100%
+    );
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pps-ring-inner {
+    width: 99px;
+    height: 99px;
+
+    background: #FFFFFF;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.pps-ring-inner strong {
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink);
+}
+
+.pps-ring-inner small {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+/* NỘI DUNG BÊN CẠNH VÒNG */
+
+.pps-overview-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.pps-overview-content h2 {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 9px;
+    line-height: 1.4;
+}
+
+.pps-counts {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+.pps-ring.empty {
+    background: #F1ECEE;
+}
+
+.pps-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 2px 0 0;
+}
+
+.pps-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: #51474D;
+    background: var(--chip-bg);
+}
+
+.pps-legend i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--chip);
+}
+
+.pps-legend b {
+    font-weight: 700;
+}
+
+.pps-legend .new { --chip: #9878ED; --chip-bg: #F3EFFD; }
+.pps-legend .improving { --chip: #EFAA1A; --chip-bg: #FDF4E1; }
+.pps-legend .improved { --chip: #2BAA7B; --chip-bg: #E8F6EF; }
+
+.pps-counts b {
+    color: #51474D;
+    font-weight: 700;
+}
+
+.pps-summary {
+    margin-top: 10px !important;
+    color: #51474D;
+    font-size: 13px;
+    line-height: 1.85;
+}
+
+.pps-summary-author {
+    font-weight: 700;
+    color: #7B6670;
+}
+
+.pps-reviewed {
+    margin-top: 7px !important;
+    color: #9B8C93;
+    font-size: 12px;
+}
+
+/* ========================================
+   DANH SÁCH THẺ LỖI PHÁT ÂM
+   ======================================== */
+
+.pps-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+    /* Mỗi thẻ tự lấy chiều cao theo nội dung, không kéo giãn thẻ cùng hàng. */
+    align-items: start;
+    grid-auto-rows: max-content;
+}
+
+/* THẺ CHUNG */
+
+.pps-card {
+    --accent: #9475EE;
+    --accent-light: #E9E2FD;
+    --card-bg: #FFFEFF;
+
+    background: var(--card-bg);
+    border: 1px solid #F1ECEF;
+    border-radius: 25px;
+
+    padding: 24px;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-self: start;
+    height: fit-content;
+}
+
+/* MỚI GHI NHẬN - TÍM */
+
+.pps-card.new {
+    --accent: #9878ED;
+    --accent-light: #E9E2FC;
+    --card-bg: #FFFDFE;
+}
+
+/* ĐANG CẢI THIỆN - VÀNG */
+
+.pps-card.improving {
+    --accent: #EFAA1A;
+    --accent-light: #FAEAC8;
+    --card-bg: #FFFDFC;
+}
+
+/* ĐÃ CẢI THIỆN - XANH */
+
+.pps-card.improved {
+    --accent: #2BAA7B;
+    --accent-light: #D9F1E5;
+    --card-bg: #FCFFFD;
+}
+
+/* NHÃN TRẠNG THÁI */
+
+.pps-card-status {
+    align-self: flex-start;
+
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+
+    padding: 0;
+    margin-bottom: 15px;
+}
+
+/* TÊN LỖI */
+
+.pps-card h3 {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.45;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
+}
+
+/* THANH TIẾN ĐỘ 3 NẤC */
+
+.pps-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-bottom: 14px;
+}
+
+.pps-step {
+    display: block;
+    height: 9px;
+
+    border-radius: 999px;
+    background: var(--accent-light);
+}
+
+.pps-step.active {
+    background: var(--accent);
+}
+
+/* VÍ DỤ */
+
+.pps-example {
+    color: #89757F;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 15px !important;
+    overflow-wrap: anywhere;
+}
+
+.pps-example b {
+    font-weight: 700;
+}
+
+/* HƯỚNG DẪN LUYỆN */
+
+.pps-correction {
+    background: #F9F7F8;
+    border-radius: 13px;
+    padding: 13px 15px;
+
+    color: #403A3D;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+
+    margin-top: auto;
+}
+
+.pps-card.new .pps-correction {
+    background: #F6F2FE;
+}
+
+.pps-card.improving .pps-correction {
+    background: #FFF4DE;
+}
+
+.pps-card.improved .pps-correction {
+    background: #EAF8F0;
+}
+
+/* GHI CHÚ */
+
+.pps-note {
+    font-size: 13px;
+    color: #6C6066;
+    line-height: 1.8;
+    margin-top: 12px !important;
+    overflow-wrap: anywhere;
+}
+
+/* THÔNG TIN NGÀY */
+
+.pps-evidence{margin:4px 0 0;font-size:13px}.pps-evidence a{color:#DB0000;font-weight:700}
+.pps-card-meta {
+    color: #9C8B92;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 13px !important;
+}
+
+/* ========================================
+   LỊCH SỬ CẢI THIỆN - THU GỌN
+   ======================================== */
+
+.pps-history {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #F0E9E6;
+}
+
+.pps-history summary {
+    color: var(--red);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    padding: 4px 0;
+}
+
+.pps-history summary::-webkit-details-marker {
+    display: none;
+}
+
+.pps-history summary::after {
+    content: " +";
+}
+
+.pps-history[open] summary::after {
+    content: " −";
+}
+
+.pps-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.pps-history-item {
+    background: #F9F6F5;
+    border-radius: 11px;
+    padding: 12px 13px;
+}
+
+.pps-history-item b {
+    display: block;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.pps-history-item small {
+    display: block;
+    color: #91838A;
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.pps-history-item p {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #665B60;
+    line-height: 1.75;
+}
+
+/* ========================================
+   CHƯA CÓ DỮ LIỆU
+   ======================================== */
+
+.pps-empty {
+    grid-column: 1 / -1;
+    padding: 40px 20px;
+
+    background: #FFFFFF;
+    border: 1px dashed #E8DAD5;
+    border-radius: 23px;
+    text-align: center;
+}
+
+.pps-empty h3 {
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.pps-empty p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+
+@media (max-width: 950px) {
+    .pps-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .pps-header h1 {
+        font-size: 24px;
+    }
+
+    .pps-overview {
+        gap: 15px;
+        padding: 17px;
+        border-radius: 20px;
+    }
+
+    .pps-ring {
+        width: 87px;
+        height: 87px;
+    }
+
+    .pps-ring-inner {
+        width: 76px;
+        height: 76px;
+    }
+
+    .pps-ring-inner strong {
+        font-size: 21px;
+    }
+
+    .pps-ring-inner small {
+        font-size: 12px;
+    }
+
+    .pps-overview-content h2 {
+        font-size: 16px;
+    }
+
+    .pps-card {
+        padding: 19px;
+        border-radius: 21px;
+    }
+
+    .pps-card h3 {
+        font-size: 18px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="pah-pron-simple">
+
+    <!-- TIÊU ĐỀ -->
+    <header class="pps-header">
+
+        <h1>Tiến độ phát âm</h1>
+
+        <p>
+            Theo dõi những lỗi phát âm đã được
+            giáo viên xác nhận và hướng dẫn cải thiện.
+        </p>
+
+    </header>
+
+
+    <!-- ====================================
+         TỔNG QUAN GỌN GIỐNG DEMO
+         ==================================== -->
+
+    <section class="pps-overview">
+
+        <!-- VÒNG PHẦN TRĂM -->
+        <div
+            class="pps-ring{% if not total %} empty{% endif %}"
+            style="--a:{{ seg_improved|stringformat:'s' }}%;--b:{{ seg_improving|stringformat:'s' }}%;"
+            role="progressbar"
+            aria-label="Tiến độ cải thiện phát âm: {{ counts.IMPROVED }} đã cải thiện, {{ counts.IMPROVING }} đang luyện, {{ counts.NEW }} mới ghi nhận"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="{{ progress|default:0 }}">
+
+            <div class="pps-ring-inner">
+
+                <strong>
+                    {{ progress|default:0 }}%
+                </strong>
+
+                <small>Tiến độ cải thiện</small>
+
+            </div>
+
+        </div>
+
+
+        <!-- THÔNG TIN BÊN CẠNH -->
+        <div class="pps-overview-content">
+
+            <h2>
+                Hành trình cải thiện phát âm
+            </h2>
+
+            <!-- CHÚ THÍCH MÀU CỦA VÒNG: ĐỦ 3 TRẠNG THÁI -->
+            <p class="pps-legend">
+                <span class="new"><i></i>Mới ghi nhận <b>{{ counts.NEW|default:0 }}</b></span>
+                <span class="improving"><i></i>Đang luyện <b>{{ counts.IMPROVING|default:0 }}</b></span>
+                <span class="improved"><i></i>Đã cải thiện <b>{{ counts.IMPROVED|default:0 }}</b></span>
+            </p>
+            <p class="pps-counts">
+                {% if total %}Mỗi lỗi đi qua 3 nấc: Mới ghi nhận → Đang luyện → Đã cải thiện. Tiến độ tính theo số nấc bạn đã vượt qua.{% else %}Chưa có lỗi phát âm nào được ghi nhận.{% endif %}
+            </p>
+
+
+            <!-- NHẬN XÉT GIÁO VIÊN -->
+            {% if profile.summary and profile.confirmed_by %}
+
+                <p class="pps-summary">
+
+                    “{{ profile.summary|linebreaksbr }}”
+
+                    <span class="pps-summary-author">
+                        — {{ profile.confirmed_by.staff_name }}
+                    </span>
+
+                </p>
+
+                {% if profile.confirmed_at %}
+
+                    <p class="pps-reviewed">
+
+                        Cập nhật:
+                        {{ profile.confirmed_at|date:"d/m/Y" }}
+
+                    </p>
+
+                {% endif %}
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- ====================================
+         DANH SÁCH LỖI PHÁT ÂM
+         ==================================== -->
+
+    <div class="pps-grid">
+
+        {% for e in errors %}
+
+            <article
+                class="pps-card {{ e.current_status|lower }}">
+
+                <!-- TRẠNG THÁI -->
+                <span class="pps-card-status">
+
+                    {% if e.current_status == "IMPROVING" %}
+
+                        Đang luyện
+
+                    {% else %}
+
+                        {{ e.get_current_status_display }}
+
+                    {% endif %}
+
+                </span>
+
+
+                <!-- TÊN LỖI -->
+                <h3>
+                    {{ e.pronunciation_error.error_name }}
+                </h3>
+
+
+                <!-- THANH TIẾN ĐỘ -->
+                <div
+                    class="pps-steps"
+                    aria-label="Tiến độ cải thiện">
+
+                    <!-- NẤC 1 -->
+                    <span class="pps-step active"></span>
+
+                    <!-- NẤC 2 -->
+                    <span
+                        class="pps-step
+                        {% if e.current_status == 'IMPROVING' or e.current_status == 'IMPROVED' %}
+                            active
+                        {% endif %}">
+                    </span>
+
+                    <!-- NẤC 3 -->
+                    <span
+                        class="pps-step
+                        {% if e.current_status == 'IMPROVED' %}
+                            active
+                        {% endif %}">
+                    </span>
+
+                </div>
+
+
+                <!-- VÍ DỤ -->
+                {% if e.pronunciation_error.example %}
+
+                    <p class="pps-example">
+
+                        <b>Ví dụ:</b>
+
+                        {{ e.pronunciation_error.example }}
+
+                    </p>
+
+                {% endif %}
+
+
+                <!-- CÁCH LUYỆN -->
+                {% if e.pronunciation_error.suggested_correction %}
+
+                    <div class="pps-correction">
+
+                        {{ e.pronunciation_error.suggested_correction|linebreaksbr }}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- GHI CHÚ RIÊNG -->
+                {% if e.note %}
+
+                    <p class="pps-note">
+
+                        <b>Giáo viên lưu ý:</b>
+                        {{ e.note|linebreaksbr }}
+
+                    </p>
+
+                {% endif %}
+
+
+                <!-- NGÀY GHI NHẬN -->
+                <p class="pps-card-meta">
+
+                    Ghi nhận:
+                    {{ e.identified_at|date:"d/m/Y" }}
+
+                    {% if e.last_reviewed_at %}
+
+                        · Đánh giá:
+                        {{ e.last_reviewed_at|date:"d/m/Y" }}
+
+                    {% endif %}
+
+                </p>
+
+
+                <!-- LỊCH SỬ CHỈ HIỆN KHI CÓ -->
+                {% if e.history.all %}
+
+                    <details class="pps-history">
+
+                        <summary>
+                            Lịch sử cải thiện
+                        </summary>
+
+                        <div class="pps-history-list">
+
+                            {% for h in e.history.all %}
+
+                                <div class="pps-history-item">
+
+                                    <b>
+
+                                        {% if h.old_status %}
+
+                                            {{ h.get_old_status_display }}
+                                            →
+
+                                        {% endif %}
+
+                                        {{ h.get_new_status_display }}
+
+                                    </b>
+
+                                    <small>
+
+                                        {{ h.updated_at|date:"d/m/Y H:i" }}
+
+                                        {% if h.updated_by %}
+
+                                            · {{ h.updated_by.staff_name }}
+
+                                        {% endif %}
+
+                                    </small>
+
+                                    {% if h.note %}
+
+                                        <p>
+                                            {{ h.note|linebreaksbr }}
+                                        </p>
+
+                                    {% endif %}
+
+                                    {% if h.evidence_submission %}
+                                        <p class="pps-evidence">
+                                            Căn cứ:
+                                            <a href="{% url 'portal:assignment_detail' h.evidence_submission.recipient_id %}">
+                                                {{ h.evidence_submission.recipient.assignment.title }}
+                                                – bài nộp {{ h.evidence_submission.submitted_at|date:"d/m/Y H:i" }}
+                                            </a>
+                                        </p>
+                                    {% endif %}
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </details>
+
+                {% endif %}
+
+            </article>
+
+
+        {% empty %}
+
+            <!-- CHƯA CÓ LỖI -->
+            <div class="pps-empty">
+
+                <h3>
+                    Chưa có lỗi phát âm nào được ghi nhận
+                </h3>
+
+                <p>
+                    Giáo viên sẽ cập nhật hồ sơ
+                    sau khi đánh giá phát âm của bạn.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

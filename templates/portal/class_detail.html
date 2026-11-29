@@ -1,0 +1,82 @@
+{% extends "portal/base.html" %}
+{% load pah_tags %}
+{% block title %}{{ class_obj.class_name }} | Lớp học{% endblock %}
+{% block content %}
+<style>
+.student-flow{--red:#d90000;--ink:#292126;--muted:#80757b;--line:#eee5e1;max-width:1100px;margin:auto;color:var(--ink)}
+.sf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.sf-kicker{font-size:12px;font-weight:700;letter-spacing:1.4px;color:var(--red);text-transform:uppercase}
+.sf-head h1{font-size:27px;font-weight:700;margin:5px 0}
+.sf-sub{font-size:13px;color:var(--muted);line-height:1.7}
+.sf-back,.sf-link,.sf-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:12px;border:1px solid #efd8d2;background:#fff;color:var(--red);font-size:13px;font-weight:700;text-decoration:none}
+.sf-btn.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.sf-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:19px;margin:0 0 15px}
+.sf-panel h2{font-size:16px;font-weight:700;margin:0 0 12px}
+.sf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.sf-card{display:block;padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff;text-decoration:none;color:inherit;transition:.2s}
+.sf-card:hover{border-color:#e6b8ae;transform:translateY(-2px);box-shadow:0 8px 20px #3920200d}
+.sf-card small{display:block;color:var(--red);font-size:12px;font-weight:700;margin-bottom:7px}
+.sf-card b{display:block;font-size:14px;font-weight:700}
+.sf-card p{font-size:13px;color:var(--muted);line-height:1.7;margin:7px 0 0}
+.sf-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sf-chip{display:inline-flex;padding:5px 9px;border-radius:20px;background:#f6f1ef;color:#766970;font-size:12px;font-weight:700}
+.sf-empty{padding:22px;text-align:center;background:#fff;border:1px dashed #e6d9d4;border-radius:15px;color:var(--muted);font-size:13px}
+.sf-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.sf-row:last-child{border-bottom:0}
+.sf-row b{font-size:13px}
+.sf-row p{font-size:13px;color:var(--muted);margin:4px 0 0}
+.sf-session-link{margin-top:10px!important}
+.sf-session-link .sf-btn{display:inline-flex}
+.student-flow .status-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid transparent;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.student-flow .status-badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.student-flow .status-badge.s-green{background:#e5f7ed;border-color:#c7ecd8;color:#117847}
+.student-flow .status-badge.s-red{background:#fff0f0;border-color:#ffd2d5;color:#bd1424}
+.student-flow .status-badge.s-amber{background:#fff5df;border-color:#f7e1ad;color:#956000}
+.student-flow .status-badge.s-blue{background:#eaf2ff;border-color:#d3e2ff;color:#2456b5}
+.student-flow .status-badge.s-gray{background:#f1f3f6;border-color:#e1e5eb;color:#5e6673}
+@media(max-width:650px){.sf-head h1{font-size:22px}.sf-panel{padding:14px}}
+.sf-acc{border:1px solid var(--line);border-radius:15px;background:#fff;margin-bottom:10px;overflow:hidden}
+.sf-acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;font-size:14px;font-weight:700}
+.sf-acc summary::-webkit-details-marker{display:none}
+.sf-acc summary:after{content:"+";margin-left:auto;font-size:18px;color:var(--red);font-weight:700}
+.sf-acc[open] summary:after{content:"−"}
+.sf-acc[open] summary{background:#fff7f5;border-bottom:1px solid var(--line)}
+.sf-acc.next{border-color:#f0b9ae;box-shadow:0 6px 16px #d9000010}
+.sf-no{min-width:58px;height:30px;display:inline-grid;place-items:center;border-radius:10px;background:#fff0ec;color:var(--red);font-size:13px;font-weight:700}
+.sf-sum-meta{font-size:13px;color:var(--muted);font-weight:700}
+.sf-body{padding:16px 18px;font-size:13px;line-height:1.7}
+.sf-body h3{font-size:13px;font-weight:700;margin:14px 0 6px;color:#3a2f34}
+.sf-body h3:first-child{margin-top:0}
+.sf-asg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;flex-wrap:wrap}
+.sf-asg b{font-size:13px}.sf-asg small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.sf-video{position:relative;aspect-ratio:16/9;max-width:560px;border-radius:12px;overflow:hidden;background:#000}
+.sf-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+</style>
+<div class="student-flow">
+ <header class="sf-head"><div><div class="sf-kicker">{{ class_obj.course.course_name }}</div><h1>{{ class_obj.class_name }}</h1>
+   <p class="sf-sub">{{ class_obj|badge:"class_status" }} · {{ rows|length }} buổi học{% if next_session %} · Buổi tới: <b>Buổi {{ next_session.session_number }} – {{ next_session.session_date|date:"d/m/Y" }} {{ next_session.start_time|time:"H:i" }}</b>{% endif %}</p></div>
+ <a class="sf-back" href="{% url 'portal:classes' %}">← Lớp của tôi</a></header>
+ {% for row in rows %}{% with s=row.s %}
+ <details class="sf-acc{% if row.is_next %} next{% endif %}" {% if row.is_next %}open{% endif %} id="buoi-{{ s.session_number }}">
+  <summary><span class="sf-no">{% if s.session_status == 'CANCELLED' %}Hủy{% else %}Buổi {{ s.session_number }}{% endif %}</span><span>{% if s.lesson %}{{ s.lesson.title }}{% elif s.session_status == 'CANCELLED' %}Buổi học bị hủy{% else %}Buổi học {{ s.session_number }}{% endif %}
+    <div class="sf-sum-meta">{{ s.session_date|date:"D d/m/Y" }} · {{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }} · {{ s|badge:"session_status" }}{% if row.assignments %} · {{ row.assignments|length }} bài tập{% endif %}{% if row.attendance %} · Điểm danh: {{ row.attendance.get_attendance_status_display }}{% endif %}</div></span></summary>
+  <div class="sf-body">
+   {% if s.meeting_link and s.session_status != 'CANCELLED' %}<h3>Link phòng học</h3><p><a class="sf-btn primary" href="{{ s.meeting_link }}" target="_blank" rel="noopener noreferrer">Vào phòng học buổi {{ s.session_number }} ↗</a></p>{% elif s.session_status == 'CANCELLED' %}<p class="sf-sub">Buổi học đã hủy.</p>{% endif %}
+   <h3>Nội dung giảng dạy</h3>
+   {% if s.lesson_content %}<p>{{ s.lesson_content|linebreaksbr }}</p>{% endif %}
+   {% if s.lesson %}{% if s.lesson.objectives %}<p><b>Mục tiêu:</b> {{ s.lesson.objectives|linebreaksbr }}</p>{% endif %}{% if s.lesson.content %}<p>{{ s.lesson.content|linebreaksbr }}</p>{% endif %}{% if s.lesson.preparation %}<p><b>Cần chuẩn bị:</b> {{ s.lesson.preparation|linebreaksbr }}</p>{% endif %}{% endif %}
+   {% if not s.lesson_content and not s.lesson %}<p class="sf-sub">Giáo viên chưa cập nhật nội dung cho buổi này.</p>{% endif %}
+   {% if row.video_embed %}<h3>Video</h3><div class="sf-video"><iframe referrerpolicy="strict-origin-when-cross-origin" src="{{ row.video_embed }}" title="Video bài {{ s.session_number }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p class="mt-1"><a class="sf-link" href="{{ row.material_url }}" target="_blank" rel="noopener noreferrer">Mở trên YouTube ↗</a></p>
+   {% elif row.material_url %}<h3>Tài liệu</h3><p><a class="sf-link" href="{{ row.material_url }}" target="_blank" rel="noopener noreferrer">Mở tài liệu học tập ↗</a></p>{% endif %}
+   {% if s.notes %}<h3>Ghi chú</h3><p>{{ s.notes|linebreaksbr }}</p>{% endif %}
+   <h3>Bài tập</h3>
+   {% for it in row.assignments %}<div class="sf-asg"><div><b>{{ it.a.title }}</b><small>Hạn nộp: {{ it.a.due_at|date:"d/m/Y H:i"|default:"không giới hạn" }}</small></div>
+     <div class="d-flex gap-2 align-items-center flex-wrap">{% include "portal/_submission_state.html" with state=it.state %}<a class="sf-btn" href="{% url 'portal:assignment_detail' it.r.pk %}">{% if it.final %}Xem bài{% else %}Làm bài{% endif %} →</a></div></div>
+   {% empty %}<p class="sf-sub">Không có bài tập cho buổi này.</p>{% endfor %}
+  </div>
+ </details>
+ {% endwith %}{% empty %}<div class="sf-empty">Lớp chưa có lịch học.</div>{% endfor %}
+ {% if unplaced_assignments %}<section class="sf-panel mt-3"><h2>Bài tập khác của lớp</h2>
+  {% for it in unplaced_assignments %}<div class="sf-asg"><div><b>{{ it.a.title }}</b><small>Hạn nộp: {{ it.a.due_at|date:"d/m/Y H:i"|default:"không giới hạn" }}</small></div><div class="d-flex gap-2 align-items-center">{% include "portal/_submission_state.html" with state=it.state %}<a class="sf-btn" href="{% url 'portal:assignment_detail' it.r.pk %}">Mở →</a></div></div>{% endfor %}</section>{% endif %}
+</div>
+{% endblock %}

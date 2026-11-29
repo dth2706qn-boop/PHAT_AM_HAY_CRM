@@ -1,0 +1,201 @@
+$ python manage.py check
+System check identified no issues (0 silenced).
+
+$ python manage.py test -v 2
+Found 136 test(s).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Operations to perform:
+  Synchronize unmigrated apps: core, dashboard, messages, portal, staticfiles
+  Apply all migrations: accounts, admin, auth, care, contenttypes, crm, feedback, learning, pronunciation, sessions, students, training
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying accounts.0001_initial... OK
+  Applying accounts.0002_seed_groups... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying care.0001_initial... OK
+  Applying crm.0001_initial... OK
+  Applying students.0001_initial... OK
+  Applying care.0002_initial... OK
+  Applying care.0003_conversation_routing_read_cursors... OK
+  Applying care.0004_care_activity_conversation_link... OK
+  Applying care.0005_careticket_due_at... OK
+  Applying training.0001_initial... OK
+  Applying training.0002_session_lesson_content... OK
+  Applying training.0003_course_category_and_more... OK
+  Applying training.0004_alter_session_lesson_content_lesson_session_lesson_and_more... OK
+  Applying training.0005_class_capacity_5_to_10... OK
+  Applying training.0006_session_labels_and_capacity_cleanup... OK
+  Applying crm.0002_initial... OK
+  Applying crm.0003_assessment_facebook_outbound_log_revision... OK
+  Applying learning.0001_initial... OK
+  Applying learning.0002_assignment_instructions... OK
+  Applying learning.0003_assignment_expected_output_and_more... OK
+  Applying learning.0004_assignment_session... OK
+  Applying feedback.0001_initial... OK
+  Applying feedback.0002_feedback_student_read_at... OK
+  Applying feedback.0003_feedback_score... OK
+  Applying pronunciation.0001_initial... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+test_business_actor_fields_reference_staff (apps.accounts.tests.SchemaTests.test_business_actor_fields_reference_staff)
+Các trường người thực hiện/phụ trách/duyệt tham chiếu STAFF (DB-27). ... ok
+test_business_tables_match_erd_with_pk (apps.accounts.tests.SchemaTests.test_business_tables_match_erd_with_pk) ... ok
+test_groups_seeded (apps.accounts.tests.SchemaTests.test_groups_seeded) ... ok
+test_no_legacy_role_tables (apps.accounts.tests.SchemaTests.test_no_legacy_role_tables) ... ok
+test_locked_account_vs_staff_status_independent (apps.accounts.tests.StaffAccountTests.test_locked_account_vs_staff_status_independent) ... ok
+test_one_account_per_student (apps.accounts.tests.StaffAccountTests.test_one_account_per_student) ... ok
+test_one_staff_per_account_and_unique_code (apps.accounts.tests.StaffAccountTests.test_one_staff_per_account_and_unique_code) ... ok
+test_roles_from_groups (apps.accounts.tests.StaffAccountTests.test_roles_from_groups) ... ok
+test_conversation_is_persistent_without_accept_or_close (apps.care.tests.ConversationTests.test_conversation_is_persistent_without_accept_or_close) ... ok
+test_read_cursor_is_per_user (apps.care.tests.ConversationTests.test_read_cursor_is_per_user) ... ok
+test_staff_conversation_detail_renders_for_cskh_and_ta_after_ticket_assignment (apps.care.tests.ConversationTests.test_staff_conversation_detail_renders_for_cskh_and_ta_after_ticket_assignment) ... ok
+test_student_only_sees_own_conversation (apps.care.tests.ConversationTests.test_student_only_sees_own_conversation) ... ok
+test_ta_cannot_open_unassigned_student_conversation (apps.care.tests.ConversationTests.test_ta_cannot_open_unassigned_student_conversation) ... ok
+test_ta_cannot_view_until_learning_ticket_is_assigned_then_can_chat (apps.care.tests.ConversationTests.test_ta_cannot_view_until_learning_ticket_is_assigned_then_can_chat) ... ok
+test_ticket_conversation_same_student (apps.care.tests.CrossStudentTests.test_ticket_conversation_same_student) ... ok
+test_ticket_create_view_accepts_conversation_source (apps.care.tests.CrossStudentTests.test_ticket_create_view_accepts_conversation_source) ... ok
+test_ticket_created_from_conversation_keeps_source_link (apps.care.tests.CrossStudentTests.test_ticket_created_from_conversation_keeps_source_link) ... ok
+test_care_activity_journal_routes_are_removed (apps.care.tests.TicketTests.test_care_activity_journal_routes_are_removed) ... ok
+test_manager_can_update_ticket_status (apps.care.tests.TicketTests.test_manager_can_update_ticket_status) ... ok
+test_only_cskh_creates_ticket_for_handover (apps.care.tests.TicketTests.test_only_cskh_creates_ticket_for_handover) ... ok
+test_scope_routing_learning_to_ta_service_to_cskh (apps.care.tests.TicketTests.test_scope_routing_learning_to_ta_service_to_cskh) ... ok
+test_status_transitions_and_resolve_note (apps.care.tests.TicketTests.test_status_transitions_and_resolve_note) ... ok
+test_student_cannot_create_ticket_directly (apps.care.tests.TicketTests.test_student_cannot_create_ticket_directly) ... ok
+test_A_consulting_and_placement_assessment (apps.core.tests_scenarios.BusinessScenarioTests.test_A_consulting_and_placement_assessment) ... ok
+test_B_facebook_receive_and_reply (apps.core.tests_scenarios.BusinessScenarioTests.test_B_facebook_receive_and_reply) ... ok
+test_C_class_session_assignment_grading (apps.core.tests_scenarios.BusinessScenarioTests.test_C_class_session_assignment_grading) ... ok
+test_D_care_conversation_to_closed_ticket (apps.core.tests_scenarios.BusinessScenarioTests.test_D_care_conversation_to_closed_ticket) ... ok
+test_cannot_link_both_lead_and_student (apps.crm.tests.FacebookTests.test_cannot_link_both_lead_and_student) ... ok
+test_inbound_stored_once_echo_ignored_bad_signature_rejected (apps.crm.tests.FacebookTests.test_inbound_stored_once_echo_ignored_bad_signature_rejected) ... ok
+test_messages_from_same_psid_are_one_inbox_thread_and_share_identity (apps.crm.tests.FacebookTests.test_messages_from_same_psid_are_one_inbox_thread_and_share_identity) ... ok
+test_new_lead_needs_phone_not_just_facebook_name (apps.crm.tests.FacebookTests.test_new_lead_needs_phone_not_just_facebook_name) ... ok
+test_student_link_conversation_must_match (apps.crm.tests.FacebookTests.test_student_link_conversation_must_match) ... ok
+test_student_verification_is_propagated_to_all_messages_from_psid (apps.crm.tests.FacebookTests.test_student_verification_is_propagated_to_all_messages_from_psid) ... ok
+test_verify_handshake (apps.crm.tests.FacebookTests.test_verify_handshake) ... ok
+test_cannot_set_registered_by_hand (apps.crm.tests.LeadFlowTests.test_cannot_set_registered_by_hand) ... ok
+test_conversion_rolls_back_on_error (apps.crm.tests.LeadFlowTests.test_conversion_rolls_back_on_error) ... ok
+test_convert_requires_registered (apps.crm.tests.LeadFlowTests.test_convert_requires_registered) ... ok
+test_full_conversion_creates_student_and_waitlisted_paid_enrollment (apps.crm.tests.LeadFlowTests.test_full_conversion_creates_student_and_waitlisted_paid_enrollment) ... ok
+test_link_existing_student_does_not_set_converted_from (apps.crm.tests.LeadFlowTests.test_link_existing_student_does_not_set_converted_from) ... ok
+test_log_moves_new_to_consulting (apps.crm.tests.LeadFlowTests.test_log_moves_new_to_consulting) ... ok
+test_one_lead_max_one_student (apps.crm.tests.LeadFlowTests.test_one_lead_max_one_student) ... ok
+test_phone_normalized_duplicate_warning (apps.crm.tests.LeadFlowTests.test_phone_normalized_duplicate_warning) ... ok
+test_registered_requires_payment_confirmation (apps.crm.tests.LeadFlowTests.test_registered_requires_payment_confirmation) ... ok
+test_teacher_records_assessment_but_cannot_convert (apps.crm.tests.LeadFlowTests.test_teacher_records_assessment_but_cannot_convert) ... ok
+test_cannot_edit_payment_proof_or_by_teacher (apps.crm.tests_features.ConsultationEditTests.test_cannot_edit_payment_proof_or_by_teacher) ... ok
+test_edit_keeps_revision_history (apps.crm.tests_features.ConsultationEditTests.test_edit_keeps_revision_history) ... ok
+test_demo_thread_and_non_cskh_cannot_send (apps.crm.tests_features.FacebookIntegrationTests.test_demo_thread_and_non_cskh_cannot_send) ... ok
+test_failed_api_is_not_marked_sent (apps.crm.tests_features.FacebookIntegrationTests.test_failed_api_is_not_marked_sent) ... ok
+test_graph_error_mapping (apps.crm.tests_features.FacebookIntegrationTests.test_graph_error_mapping) ... ok
+test_linked_lead_opens_profile_and_unlinked_is_unverified (apps.crm.tests_features.FacebookIntegrationTests.test_linked_lead_opens_profile_and_unlinked_is_unverified) ... ok
+test_many_messages_and_image_attachment (apps.crm.tests_features.FacebookIntegrationTests.test_many_messages_and_image_attachment) ... ok
+test_missing_token_reports_not_configured (apps.crm.tests_features.FacebookIntegrationTests.test_missing_token_reports_not_configured) ... ok
+test_outside_24h_window_is_blocked_without_api_call (apps.crm.tests_features.FacebookIntegrationTests.test_outside_24h_window_is_blocked_without_api_call) ... ok
+test_resent_webhook_is_not_stored_twice (apps.crm.tests_features.FacebookIntegrationTests.test_resent_webhook_is_not_stored_twice) ... ok
+test_send_reply_success_records_message_id_and_receipts (apps.crm.tests_features.FacebookIntegrationTests.test_send_reply_success_records_message_id_and_receipts) ... ok
+test_cancel_requires_reason_and_blocks_duplicate_open_request (apps.crm.tests_features.PlacementAssessmentTests.test_cancel_requires_reason_and_blocks_duplicate_open_request) ... ok
+test_full_flow_cskh_to_teacher_and_back (apps.crm.tests_features.PlacementAssessmentTests.test_full_flow_cskh_to_teacher_and_back) ... ok
+test_only_assigned_teacher_can_process_and_view (apps.crm.tests_features.PlacementAssessmentTests.test_only_assigned_teacher_can_process_and_view) ... ok
+test_reassign_moves_access_and_student_has_no_access (apps.crm.tests_features.PlacementAssessmentTests.test_reassign_moves_access_and_student_has_no_access) ... ok
+test_upload_validation_and_protected_download (apps.crm.tests_features.PlacementAssessmentTests.test_upload_validation_and_protected_download) ... ok
+test_cskh_cannot_create_feedback (apps.feedback.tests.FeedbackTests.test_cskh_cannot_create_feedback) ... ok
+test_reject_then_edit (apps.feedback.tests.FeedbackTests.test_reject_then_edit) ... ok
+test_student_portal_shows_approved_only (apps.feedback.tests.FeedbackTests.test_student_portal_shows_approved_only) ... ok
+test_submission_must_match_enrollment (apps.feedback.tests.FeedbackTests.test_submission_must_match_enrollment) ... ok
+test_ta_draft_review_teacher_approve (apps.feedback.tests.FeedbackTests.test_ta_draft_review_teacher_approve) ... ok
+test_teacher_sees_structured_assignment_fields (apps.learning.tests.AssignmentDetailDisplayTests.test_teacher_sees_structured_assignment_fields) ... ok
+test_lesson_field_is_required (apps.learning.tests.AssignmentLessonFormTests.test_lesson_field_is_required) ... ok
+test_teacher_only_sees_lessons_for_assigned_course (apps.learning.tests.AssignmentLessonFormTests.test_teacher_only_sees_lessons_for_assigned_course) ... ok
+test_assignment_can_be_linked_to_lesson_of_class_course (apps.learning.tests.AssignmentTests.test_assignment_can_be_linked_to_lesson_of_class_course) ... ok
+test_assignment_keeps_short_requirement_and_detailed_instructions (apps.learning.tests.AssignmentTests.test_assignment_keeps_short_requirement_and_detailed_instructions) ... ok
+test_assignment_rejects_lesson_from_another_course (apps.learning.tests.AssignmentTests.test_assignment_rejects_lesson_from_another_course) ... ok
+test_assignment_requires_a_specific_lesson (apps.learning.tests.AssignmentTests.test_assignment_requires_a_specific_lesson) ... ok
+test_late_submission_marked_late (apps.learning.tests.AssignmentTests.test_late_submission_marked_late) ... ok
+test_no_resubmission_when_not_allowed (apps.learning.tests.AssignmentTests.test_no_resubmission_when_not_allowed) ... ok
+test_only_assigned_teacher_creates (apps.learning.tests.AssignmentTests.test_only_assigned_teacher_creates) ... ok
+test_publish_creates_recipient_per_active_enrollment (apps.learning.tests.AssignmentTests.test_publish_creates_recipient_per_active_enrollment) ... ok
+test_resubmission_limits_and_single_final (apps.learning.tests.AssignmentTests.test_resubmission_limits_and_single_final) ... ok
+test_submit_own_only_and_file_host_check (apps.learning.tests.AssignmentTests.test_submit_own_only_and_file_host_check) ... ok
+test_anonymous_redirected_to_login (apps.portal.tests.AccessTests.test_anonymous_redirected_to_login) ... ok
+test_course_progress_is_independent_from_attendance (apps.portal.tests.AccessTests.test_course_progress_is_independent_from_attendance)
+Có điểm danh không đồng nghĩa buổi học đã hoàn thành/tiến độ khóa học tăng. ... ok
+test_role_based_staff_pages (apps.portal.tests.AccessTests.test_role_based_staff_pages) ... ok
+test_staff_cannot_use_portal (apps.portal.tests.AccessTests.test_staff_cannot_use_portal) ... ok
+test_student_blocked_from_staff_ui (apps.portal.tests.AccessTests.test_student_blocked_from_staff_ui) ... ok
+test_student_cannot_create_ticket_directly_anymore (apps.portal.tests.AccessTests.test_student_cannot_create_ticket_directly_anymore) ... ok
+test_student_chat_has_no_new_conversation_button_or_subject (apps.portal.tests.AccessTests.test_student_chat_has_no_new_conversation_button_or_subject) ... ok
+test_student_portal_pages_render (apps.portal.tests.AccessTests.test_student_portal_pages_render) ... ok
+test_student_starts_persistent_center_conversation_from_inbox (apps.portal.tests.AccessTests.test_student_starts_persistent_center_conversation_from_inbox) ... ok
+test_legacy_course_without_category_is_not_guessed (apps.portal.tests.CourseCategoryV9Tests.test_legacy_course_without_category_is_not_guessed) ... ok
+test_v9_filter_uses_category_not_course_name (apps.portal.tests.CourseCategoryV9Tests.test_v9_filter_uses_category_not_course_name) ... ok
+test_student_can_view_course_lesson_outline (apps.portal.tests.CourseLessonPortalTests.test_student_can_view_course_lesson_outline) ... ok
+test_student_sees_expected_output_and_grading_criteria (apps.portal.tests.StructuredAssignmentPortalTests.test_student_sees_expected_output_and_grading_criteria) ... ok
+test_course_class_lesson_assignment_navigation_is_scoped_to_student (apps.portal.tests.StudentLearningHierarchyTests.test_course_class_lesson_assignment_navigation_is_scoped_to_student) ... ok
+test_catalog_admin_only_code_upper (apps.pronunciation.tests.PronunciationTests.test_catalog_admin_only_code_upper) ... ok
+test_invalid_transition_rejected_by_db (apps.pronunciation.tests.PronunciationTests.test_invalid_transition_rejected_by_db) ... ok
+test_record_no_duplicate_open_error_and_history (apps.pronunciation.tests.PronunciationTests.test_record_no_duplicate_open_error_and_history) ... ok
+test_status_flow_new_improving_improved (apps.pronunciation.tests.PronunciationTests.test_status_flow_new_improving_improved) ... ok
+test_ta_and_cskh_cannot_record (apps.pronunciation.tests.PronunciationTests.test_ta_and_cskh_cannot_record) ... ok
+test_reports_admin_with_real_counts (apps.students.tests.ReportTests.test_reports_admin_with_real_counts) ... ok
+test_cskh_sees_360 (apps.students.tests.Student360Tests.test_cskh_sees_360) ... ok
+test_duplicate_phone_blocked_on_create (apps.students.tests.Student360Tests.test_duplicate_phone_blocked_on_create) ... ok
+test_manager_can_view_all_students (apps.students.tests.Student360Tests.test_manager_can_view_all_students) ... ok
+test_manager_cannot_create_student_from_student360 (apps.students.tests.Student360Tests.test_manager_cannot_create_student_from_student360) ... ok
+test_teacher_limited_to_assigned_classes (apps.students.tests.Student360Tests.test_teacher_limited_to_assigned_classes) ... ok
+test_ta_can_view_course_list_and_detail (apps.training.tests.CourseAccessTests.test_ta_can_view_course_list_and_detail) ... ok
+test_teacher_can_view_course_list_and_detail (apps.training.tests.CourseAccessTests.test_teacher_can_view_course_list_and_detail) ... ok
+test_teacher_cannot_create_or_edit_course (apps.training.tests.CourseAccessTests.test_teacher_cannot_create_or_edit_course) ... ok
+test_create_course_requires_category_and_saves_selected_value (apps.training.tests.CourseCategoryFormTests.test_create_course_requires_category_and_saves_selected_value) ... ok
+test_edit_course_updates_category (apps.training.tests.CourseCategoryFormTests.test_edit_course_updates_category) ... ok
+test_lesson_detail_has_separate_learning_sections (apps.training.tests.CourseLessonTests.test_lesson_detail_has_separate_learning_sections) ... ok
+test_lesson_order_is_unique_within_course (apps.training.tests.CourseLessonTests.test_lesson_order_is_unique_within_course) ... ok
+test_only_manager_can_manage_course_lessons (apps.training.tests.CourseLessonTests.test_only_manager_can_manage_course_lessons) ... ok
+test_session_can_link_lesson_from_its_course (apps.training.tests.CourseLessonTests.test_session_can_link_lesson_from_its_course) ... ok
+test_session_rejects_lesson_from_another_course (apps.training.tests.CourseLessonTests.test_session_rejects_lesson_from_another_course) ... ok
+test_cancel_class_returns_to_waitlist_and_complete (apps.training.tests.EnrollmentTests.test_cancel_class_returns_to_waitlist_and_complete) ... ok
+test_capacity_max_rejected (apps.training.tests.EnrollmentTests.test_capacity_max_rejected) ... ok
+test_class_capacity_must_stay_within_dfd_range (apps.training.tests.EnrollmentTests.test_class_capacity_must_stay_within_dfd_range) ... ok
+test_course_must_match_class (apps.training.tests.EnrollmentTests.test_course_must_match_class) ... ok
+test_cskh_cannot_open_class_from_detail_post (apps.training.tests.EnrollmentTests.test_cskh_cannot_open_class_from_detail_post) ... ok
+test_one_active_enrollment_per_student (apps.training.tests.EnrollmentTests.test_one_active_enrollment_per_student) ... ok
+test_payment_and_enrollment_status_are_separate (apps.training.tests.EnrollmentTests.test_payment_and_enrollment_status_are_separate) ... ok
+test_pending_unpaid_cannot_be_confirmed (apps.training.tests.EnrollmentTests.test_pending_unpaid_cannot_be_confirmed) ... ok
+test_teacher_cannot_create_enrollment (apps.training.tests.EnrollmentTests.test_teacher_cannot_create_enrollment) ... ok
+test_waitlist_reserve_then_open_activates (apps.training.tests.EnrollmentTests.test_waitlist_reserve_then_open_activates) ... ok
+test_assign_role_must_match_staff_type (apps.training.tests.StaffAndAttendanceTests.test_assign_role_must_match_staff_type) ... ok
+test_attendance_enrollment_must_belong_to_class (apps.training.tests.StaffAndAttendanceTests.test_attendance_enrollment_must_belong_to_class) ... ok
+test_duplicate_active_assignment_rejected (apps.training.tests.StaffAndAttendanceTests.test_duplicate_active_assignment_rejected) ... ok
+test_manager_cannot_record_attendance (apps.training.tests.StaffAndAttendanceTests.test_manager_cannot_record_attendance) ... ok
+test_session_time_and_number (apps.training.tests.StaffAndAttendanceTests.test_session_time_and_number) ... ok
+test_ta_records_attendance_once_per_session (apps.training.tests.StaffAndAttendanceTests.test_ta_records_attendance_once_per_session) ... ok
+test_unassigned_staff_cannot_record (apps.training.tests.StaffAndAttendanceTests.test_unassigned_staff_cannot_record) ... ok
+test_default_id_ascending_and_ten_per_page (apps.training.tests_features.ListSortingPaginationTests.test_default_id_ascending_and_ten_per_page) ... ok
+test_sort_desc_from_queryset_and_filters_kept_on_paging (apps.training.tests_features.ListSortingPaginationTests.test_sort_desc_from_queryset_and_filters_kept_on_paging) ... ok
+test_assigned_teacher_can_add_session_others_cannot (apps.training.tests_features.SessionAndAssignmentTests.test_assigned_teacher_can_add_session_others_cannot) ... ok
+test_assignment_must_use_session_of_same_class (apps.training.tests_features.SessionAndAssignmentTests.test_assignment_must_use_session_of_same_class) ... ok
+test_course_image_matches_by_name_not_id (apps.training.tests_features.SessionAndAssignmentTests.test_course_image_matches_by_name_not_id) ... ok
+test_submission_state_on_time_late_and_overdue (apps.training.tests_features.SessionAndAssignmentTests.test_submission_state_on_time_late_and_overdue) ... ok
+
+----------------------------------------------------------------------
+Ran 136 tests in 139.482s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...

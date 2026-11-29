@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ staff.staff_name }} | Nhân sự{% endblock %}
+{% block eyebrow %}STAFF{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Hồ sơ nhân sự · {{ staff.staff_code }}</div><h1>{{ staff.staff_name }}</h1>
+  <p>{{ staff.get_staff_type_display }} · Tài khoản <b>{{ staff.user.username }}</b> · {{ staff|badge:"staff_status" }} {% if not staff.user.is_active %}<span class="status-badge s-red">Tài khoản đang khóa</span>{% endif %}</p></div>
+  <a class="btn btn-light" href="{% url 'accounts:staff_list' %}">Danh sách nhân sự</a></div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card section-card"><div class="card-body"><h3>Cập nhật hồ sơ & quyền</h3>
+    <form method="post">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3">{% for f in form %}<div class="col-12">{% if f.field.widget.input_type == 'checkbox' %}<div class="form-check">{{ f }} <label class="form-check-label small fw-semibold" for="{{ f.id_for_label }}">{{ f.label }}</label></div>{% else %}<label class="form-label">{{ f.label }}</label>{{ f }}{% endif %}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}</div>
+    <p class="form-text mt-2">Trạng thái nhân sự (STAFF.staff_status) và quyền đăng nhập (User.is_active) được quản lý độc lập.</p>
+    <button class="btn btn-primary mt-2">Lưu thay đổi</button></form></div></div></div>
+  <div class="col-lg-6"><div class="card section-card"><div class="card-body"><h3>Phân công lớp</h3>
+    <div class="table-responsive"><table class="table mb-0"><thead><tr><th>Lớp</th><th>Vai trò</th><th>Trạng thái</th><th>Từ</th></tr></thead><tbody>
+    {% for a in assignments %}<tr><td><a href="{% url 'training:class_detail' a.class_obj_id %}">{{ a.class_obj }}</a></td><td>{{ a.get_assignment_role_display }}</td><td>{{ a|badge:"assignment_status" }}</td><td>{{ a.assigned_at|date:"d/m/Y" }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="text-muted">Chưa có phân công.</td></tr>{% endfor %}</tbody></table></div></div></div></div>
+</div>
+{% endblock %}

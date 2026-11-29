@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Hồ sơ phát âm | {{ student.full_name }}{% endblock %}
+{% block eyebrow %}HỒ SƠ PHÁT ÂM{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">{{ student.code }} · Hồ sơ phát âm</div><h1>Hồ sơ phát âm – {{ student.full_name }}</h1>
+  <p>{% if profile and profile.confirmed_by %}Xác nhận bởi {{ profile.confirmed_by.staff_name }} lúc {{ profile.confirmed_at|date:"d/m/Y H:i" }}{% else %}Chưa có nhận xét tổng quan được xác nhận{% endif %}{% if profile.last_reviewed_at %} · đánh giá gần nhất {{ profile.last_reviewed_at|date:"d/m/Y" }}{% endif %}</p></div>
+  <a class="btn btn-light" href="{% url 'students:student_360' student.pk %}">Student 360°</a></div>
+<div class="row g-3">
+  <div class="col-xl-8"><div class="card section-card"><div class="card-body"><h3>Lỗi phát âm của học viên (mỗi lỗi một bản ghi)</h3>
+    {% for er in errors %}<div class="border rounded-3 p-3 mb-3">
+      <div class="d-flex justify-content-between flex-wrap gap-2"><div><b>{{ er.pronunciation_error.error_code }} – {{ er.pronunciation_error.error_name }}</b> {{ er|badge:"current_status" }}
+        <div class="small text-muted">Ghi nhận {{ er.identified_at|date:"d/m/Y" }} bởi {{ er.identified_by.staff_name }}{% if er.source_submission %} · căn cứ: {{ er.source_submission.recipient.assignment.title }}{% endif %}</div></div>
+      {% if can_edit and er.current_status != 'IMPROVED' %}<form method="post" class="d-flex gap-2 align-items-center mini-form">{% csrf_token %}<input type="hidden" name="error_id" value="{{ er.pk }}">
+        <input type="hidden" name="new_status" value="{% if er.current_status == 'NEW' %}IMPROVING{% else %}IMPROVED{% endif %}"><input class="form-control" name="note" placeholder="Nhận xét">
+        <button class="btn btn-sm btn-primary text-nowrap" name="change_status">→ {% if er.current_status == 'NEW' %}Đang cải thiện{% else %}Đã cải thiện{% endif %}</button></form>{% endif %}</div>
+      {% if er.note %}<p class="small mt-2 mb-2" style="white-space:pre-line">{{ er.note }}</p>{% endif %}
+      <ul class="timeline mt-2">{% for h in er.history.all %}<li><div class="t-head">{{ h.get_old_status_display|default:"∅" }} → {{ h.get_new_status_display }}</div><div class="t-meta">{{ h.updated_at|date:"d/m/Y H:i" }} · {{ h.updated_by.staff_name }}{% if h.evidence_submission %} · căn cứ: <a href="{% url 'feedback:submission_review' h.evidence_submission.pk %}">{{ h.evidence_submission.recipient.assignment.title }} ({{ h.evidence_submission.submitted_at|date:"d/m H:i" }})</a>{% endif %}</div>{% if h.note %}<p>{{ h.note }}</p>{% endif %}</li>{% endfor %}</ul>
+    </div>{% empty %}<div class="empty-state"><strong>Chưa ghi nhận lỗi</strong>Lỗi sẽ hiển thị sau khi giáo viên xác nhận.</div>{% endfor %}
+  </div></div></div>
+  <div class="col-xl-4">{% if can_edit %}
+    <div class="card section-card mb-3"><div class="card-body"><h3>Ghi nhận lỗi (không gắn bài nộp)</h3><form method="post" class="mini-form">{% csrf_token %}{% include "core/_form_fields.html" with form=add_form %}<button class="btn btn-primary" name="add_error">Ghi nhận</button></form></div></div>
+    <div class="card section-card"><div class="card-body"><h3>Nhận xét tổng quan</h3><form method="post" class="mini-form">{% csrf_token %}{% include "core/_form_fields.html" with form=summary_form %}<button class="btn btn-primary" name="confirm_summary">Xác nhận</button></form></div></div>
+  {% else %}<div class="card section-card"><div class="card-body"><h3>Nhận xét tổng quan</h3><p class="small">{{ profile.summary|default:"–" }}</p></div></div>{% endif %}</div>
+</div>
+{% endblock %}

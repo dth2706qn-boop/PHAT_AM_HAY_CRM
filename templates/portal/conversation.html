@@ -1,0 +1,92 @@
+{% extends "portal/base.html" %}
+{% block title %}Hội thoại nội bộ{% endblock %}
+{% block content %}
+<style>
+.pah-chat{--red:#DB0000;--ink:#241D21;--muted:#7C7076;--line:#EEE4DF;width:100%;min-width:0;color:var(--ink)}
+.pah-chat *{box-sizing:border-box}.pah-chat h1,.pah-chat p{margin:0}
+.pc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.pc-head h1{font-size:22px;font-weight:700}.pc-head p{font-size:13px;color:var(--muted);margin-top:3px}
+.pc-back{color:var(--red);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.pc-box{overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:18px}
+.pc-box-head{display:flex;align-items:center;gap:10px;padding:12px 15px;border-bottom:1px solid var(--line)}
+.pc-avatar{width:38px;height:38px;flex:none;border-radius:13px;background:#FFEAE6;color:#C92D2D;display:grid;place-items:center;font-size:13px;font-weight:700}
+.pc-person b{display:block;font-size:13px;font-weight:700}.pc-person small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.pc-messages{height:clamp(260px,42vh,390px);min-height:260px;display:flex;flex-direction:column;gap:11px;overflow-y:auto;overscroll-behavior:contain;padding:15px;background:#FFFCFA;scroll-behavior:smooth}
+.pc-message{max-width:82%;display:flex;flex-direction:column;align-items:flex-start;align-self:flex-start;min-width:0}.pc-message.mine{align-self:flex-end;align-items:flex-end}
+.pc-sender{font-size:12px;font-weight:700;color:#8F7F87;margin-bottom:4px;padding:0 4px}
+.pc-bubble{max-width:100%;padding:10px 13px;border:1px solid #EDE4E0;border-radius:15px 15px 15px 4px;background:#fff;color:#51474D;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.pc-message.mine .pc-bubble{background:#FFE9E5;border-color:#FFE9E5;color:#69292D;border-radius:15px 15px 4px 15px}
+.pc-meta{margin-top:4px;padding:0 4px;color:#A09198;font-size:12px}
+.pc-attachment{display:inline-block;margin-top:7px;color:#3D6AA3;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.pc-empty{margin:auto;text-align:center;color:var(--muted);font-size:13px;padding:20px}
+.pc-compose{padding:11px 13px;border-top:1px solid var(--line);background:#fff}
+.pc-compose-row{display:flex;align-items:flex-end;gap:8px}
+.pc-compose textarea{width:100%;min-height:42px;max-height:100px;resize:vertical;border:1px solid #E9DDD8;border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;outline:none}
+.pc-compose textarea:focus{border-color:var(--red);box-shadow:0 0 0 2px #DB000014}
+.pc-send{height:42px;padding:0 17px;border:0;border-radius:999px;background:var(--red);color:white;font-size:13px;font-weight:700;cursor:pointer}
+.pc-compose-tip{margin-top:5px!important;color:#968890;font-size:12px}
+@media(max-width:650px){.pc-head h1{font-size:20px}.pc-messages{height:330px;min-height:240px;padding:12px}.pc-message{max-width:90%}}
+</style>
+<div class="pah-chat">
+  <header class="pc-head">
+    <div><h1>Hội thoại nội bộ</h1><p>Trao đổi trực tiếp với trung tâm Phát Âm Hay.</p></div>
+    <span class="pc-back">Kênh trao đổi chính thức</span>
+  </header>
+  <section class="pc-box">
+    <div class="pc-box-head">
+      <div class="pc-avatar">PAH</div>
+      <div class="pc-person"><b>Trung tâm Phát Âm Hay</b><small>Kênh trao đổi lâu dài</small></div>
+    </div>
+    <div class="pc-messages" id="pahChatMessages" role="log" aria-label="Lịch sử tin nhắn">
+      {% for m in msgs %}
+        <div class="pc-message {% if m.sender_id == request.user.pk %}mine{% endif %}">
+          <div class="pc-sender">{% if m.sender_id == request.user.pk %}Bạn{% else %}{{ m.sender.staff_profile.staff_name|default:m.sender.username }}{% if m.sender.staff_profile %} · {{ m.sender.staff_profile.get_staff_type_display }}{% endif %}{% endif %}</div>
+          <div class="pc-bubble">
+            {% if m.content %}{{ m.content|linebreaksbr }}{% endif %}
+            {% if m.attachment_url %}<a class="pc-attachment" href="{{ m.attachment_url }}" target="_blank" rel="noopener noreferrer">Xem tệp đính kèm</a>{% endif %}
+          </div>
+          <div class="pc-meta">{{ m.sent_at|date:"d/m/Y H:i" }}</div>
+        </div>
+      {% empty %}
+        <div class="pc-empty">{% if c %}Chưa có tin nhắn. Hãy bắt đầu trao đổi với trung tâm.{% else %}Bạn chưa có hội thoại. Hãy gửi tin nhắn đầu tiên để bắt đầu trao đổi.{% endif %}</div>
+      {% endfor %}
+    </div>
+    <form method="post" class="pc-compose" id="pahChatForm">
+      {% csrf_token %}
+      {% if not c and first_message_form.first_message.errors %}
+        <div style="color:#C62828;font-size:13px;margin-bottom:8px">{{ first_message_form.first_message.errors }}</div>
+      {% endif %}
+      <div class="pc-compose-row">
+        {% if c %}
+          <textarea name="content" id="pahMessageContent" rows="1" placeholder="Nhập tin nhắn..." aria-label="Nội dung tin nhắn"></textarea>
+        {% else %}
+          <textarea name="first_message" id="pahMessageContent" rows="1" placeholder="Nhập tin nhắn đầu tiên..." aria-label="Nội dung tin nhắn"></textarea>
+        {% endif %}
+        <button type="submit" class="pc-send" id="pahChatSend">Gửi</button>
+      </div>
+      <details style="margin-top:7px">
+        <summary style="font-size:12px;color:#786B70;cursor:pointer">Đính kèm link tệp (không bắt buộc)</summary>
+        <input type="url" name="attachment_url" placeholder="https://..." style="width:100%;margin-top:6px;border:1px solid #E9DDD8;border-radius:10px;padding:8px 10px;font-size:13px">
+      </details>
+      <p class="pc-compose-tip">Enter để gửi · Shift + Enter để xuống dòng</p>
+    </form>
+  </section>
+</div>
+<script>
+(function(){
+  const box=document.getElementById("pahChatMessages");
+  if(box) box.scrollTop=box.scrollHeight;
+  const form=document.getElementById("pahChatForm");
+  const input=document.getElementById("pahMessageContent");
+  const button=document.getElementById("pahChatSend");
+  if(!form||!input||!button)return;
+  form.addEventListener("submit",function(e){
+    if(!input.value.trim()){e.preventDefault();input.focus();return;}
+    button.disabled=true;button.textContent="Đang gửi...";
+  });
+  input.addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit();}
+  });
+})();
+</script>
+{% endblock %}

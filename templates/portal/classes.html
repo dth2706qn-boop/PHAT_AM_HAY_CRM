@@ -1,0 +1,1280 @@
+
+{% extends "portal/base.html" %}
+
+{% block title %}Lớp học của tôi{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ================================================
+   PHÁT ÂM HAY - LỚP HỌC CỦA TÔI V9
+   Header ngang + lịch pastel + bảng buổi học
+   ================================================ */
+
+.pah-class-v9 {
+    --red: #DB0000;
+    --red-dark: #B70000;
+    --red-light: #FFF0EC;
+    --ink: #211B1D;
+    --muted: #776B71;
+    --border: #EEE4DF;
+    color: var(--ink);
+}
+
+.pah-class-v9 * {
+    box-sizing: border-box;
+}
+
+.pah-class-v9 h1,
+.pah-class-v9 h2,
+.pah-class-v9 h3,
+.pah-class-v9 p {
+    margin: 0;
+}
+
+.pah-class-v9 a {
+    text-decoration: none;
+}
+
+/* TIÊU ĐỀ */
+.pah-class-title {
+    font-size: 29px;
+    font-weight: 700;
+    margin-bottom: 6px !important;
+}
+
+.pah-class-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 24px !important;
+    line-height: 1.7;
+}
+
+/* BỐ CỤC CHÍNH */
+.pah-class-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 315px;
+    gap: 22px;
+    align-items: start;
+    margin-bottom: 28px;
+}
+
+.pah-class-main {
+    min-width: 0;
+}
+
+/* THẺ THÔNG TIN LỚP */
+.pah-class-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 25px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.pah-class-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.pah-class-chip {
+    display: inline-flex;
+    background: var(--red-light);
+    color: #B90000;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.pah-class-name {
+    font-size: 22px;
+    line-height: 1.35;
+    font-weight: 700;
+    margin-bottom: 7px !important;
+}
+
+.pah-class-meta {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.pah-class-status {
+    display: inline-flex;
+    background: #E4F5EC;
+    color: #137A56;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pah-class-status.waiting {
+    background: #FFF2D8;
+    color: #92620E;
+}
+
+.pah-class-status.finished {
+    background: #EEEAF9;
+    color: #7052AE;
+}
+
+/* BA Ô THỐNG KÊ */
+.pah-class-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px;
+    margin-top: 21px;
+}
+
+.pah-class-stat {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 17px 15px;
+    min-width: 0;
+}
+
+.pah-class-stat strong {
+    display: block;
+    font-size: 25px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.pah-class-stat small {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* KHUNG LỊCH SỬ ĐIỂM DANH */
+.pah-class-attendance {
+    background: #FFFFFF;
+    border: 1px solid #F0DCD6;
+    border-left: 4px solid var(--red);
+    border-radius: 22px;
+    margin-bottom: 23px;
+    overflow: hidden;
+}
+
+.pah-class-attendance summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 20px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.pah-class-attendance summary::-webkit-details-marker {
+    display: none;
+}
+
+.pah-attendance-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.pah-attendance-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    background: #FFF0EB;
+    color: var(--red);
+    display: grid;
+    place-items: center;
+    flex: none;
+}
+
+.pah-attendance-icon svg {
+    width: 25px;
+    height: 25px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pah-attendance-title h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 3px;
+}
+
+.pah-attendance-title b {
+    display: block;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 3px;
+}
+
+.pah-attendance-title p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.pah-attendance-toggle {
+    background: #FFF0EC;
+    border: 1px solid #F1D3CD;
+    color: var(--red);
+    border-radius: 13px;
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pah-attendance-toggle .when-open {
+    display: none;
+}
+
+.pah-class-attendance[open]
+.pah-attendance-toggle .when-closed {
+    display: none;
+}
+
+.pah-class-attendance[open]
+.pah-attendance-toggle .when-open {
+    display: inline;
+}
+
+.pah-attendance-body {
+    padding: 0 20px 20px;
+}
+
+.pah-attendance-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 15px;
+}
+
+.pah-attendance-summary span {
+    background: #F7F5F2;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.pah-attendance-summary .present {
+    background: #E4F5EC;
+    color: #177E59;
+}
+
+/* TIÊU ĐỀ BẢNG */
+.pah-class-section-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 13px !important;
+}
+
+.pah-class-section-title::before {
+    content: "";
+    display: block;
+    width: 5px;
+    height: 22px;
+    border-radius: 7px;
+    background: var(--red);
+}
+
+/* BẢNG LỊCH HỌC TỪNG BUỔI */
+.pah-class-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 19px;
+}
+
+.pah-class-table {
+    width: 100%;
+    min-width: 690px;
+    border-collapse: collapse;
+    background: #FFFFFF;
+    margin: 0;
+}
+
+.pah-class-table th {
+    background: #FFF8F5;
+    padding: 14px 13px;
+    font-size: 13px;
+    color: #796D72;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+}
+
+.pah-class-table td {
+    padding: 16px 13px;
+    font-size: 13px;
+    vertical-align: middle;
+    border-bottom: 1px solid #F2EBE7;
+    color: var(--ink);
+}
+
+.pah-class-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.pah-class-table tbody tr:hover td {
+    background: #FFFCFA;
+}
+
+.pah-class-table td b {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.pah-class-table td small {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.5;
+}
+
+/* NHÃN TRẠNG THÁI BUỔI HỌC */
+.pah-session-state {
+    display: inline-flex;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: #F2F0EE;
+    color: #766D70;
+}
+
+.pah-session-state.completed {
+    background: #EEEAF9;
+    color: #7252B5;
+}
+
+.pah-session-state.upcoming {
+    background: #E4F5EC;
+    color: #137D5B;
+}
+
+.pah-session-state.cancelled {
+    background: #FFEAE6;
+    color: #B93035;
+}
+
+/* NHÃN ĐIỂM DANH */
+.pah-attendance-badge {
+    display: inline-flex;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #F5F2EF;
+    color: #736B70;
+}
+
+.pah-attendance-badge.PRESENT {
+    background: #E4F5EC;
+    color: #157D5B;
+}
+
+.pah-attendance-badge.LATE {
+    background: #FFF0D5;
+    color: #94610C;
+}
+
+.pah-attendance-badge.ABSENT {
+    background: #FFE9E5;
+    color: #B82B31;
+}
+
+.pah-attendance-badge.EXCUSED {
+    background: #EEE9FB;
+    color: #7356B2;
+}
+
+/* NÚT ĐỎ */
+.pah-class-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 15px;
+    background: var(--red);
+    color: #FFFFFF !important;
+    border: 1px solid var(--red);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.pah-class-button:hover {
+    background: var(--red-dark);
+    color: #FFFFFF !important;
+}
+
+.pah-class-button.outline {
+    background: #FFFFFF;
+    border-color: #F0C4BE;
+    color: var(--red) !important;
+}
+
+.pah-class-button.outline:hover {
+    background: #FFF0EC;
+}
+
+/* GHI CHÚ DƯỚI BẢNG */
+.pah-class-hint {
+    margin-top: 12px !important;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+/* CỘT BÊN PHẢI */
+.pah-class-sidebar {
+    background: #F7F4F1;
+    border-radius: 24px;
+    padding: 19px;
+    min-width: 0;
+}
+
+.pah-class-sidebar-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 15px !important;
+}
+
+.pah-class-sidebar-title::before {
+    content: "";
+    display: block;
+    background: var(--red);
+    width: 5px;
+    height: 23px;
+    border-radius: 8px;
+}
+
+.pah-sidebar-subtitle {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 22px 0 12px !important;
+}
+
+/* THẺ LỊCH PASTEL */
+.pah-side-card {
+    padding: 18px 16px;
+    border-radius: 21px;
+    margin-bottom: 13px;
+    border: 1px solid transparent;
+}
+
+.pah-side-card.fixed {
+    background: #FFFFFF;
+    border-color: #F0E4DD;
+    border-left: 3px solid var(--red);
+}
+
+.pah-side-card.blue {
+    background: #DEECFB;
+    border-color: #D5E6F7;
+}
+
+.pah-side-card.violet {
+    background: #EBE7FA;
+    border-color: #E4DEF6;
+}
+
+.pah-side-card.yellow {
+    background: #FFF0D1;
+    border-color: #F5E6C4;
+}
+
+.pah-side-card.mint {
+    background: #E5F4ED;
+    border-color: #D8ECDF;
+}
+
+.pah-side-card small {
+    display: block;
+    font-size: 12px;
+    color: #776B70;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.pah-side-card b {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.pah-side-card p {
+    font-size: 13px;
+    line-height: 1.65;
+    color: #71666A;
+    margin-top: 6px;
+}
+
+.pah-side-card .pah-class-button {
+    margin-top: 12px;
+}
+
+/* CHỈ HIỆN 2 BUỔI SẮP TỚI BÊN PHẢI */
+.pah-sidebar-upcoming
+.pah-upcoming-item:nth-child(n+3) {
+    display: none;
+}
+
+/* KHUNG TRỐNG */
+.pah-class-empty {
+    background: #FFFFFF;
+    border: 1px dashed #E6D8D2;
+    border-radius: 19px;
+    padding: 22px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1050px) {
+    .pah-class-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .pah-class-sidebar {
+        margin-top: 5px;
+    }
+}
+
+@media (max-width: 650px) {
+    .pah-class-title {
+        font-size: 24px;
+    }
+
+    .pah-class-card {
+        padding: 17px;
+    }
+
+    .pah-class-name {
+        font-size: 19px;
+    }
+
+    .pah-class-stats {
+        gap: 7px;
+    }
+
+    .pah-class-stat {
+        padding: 12px 10px;
+    }
+
+    .pah-class-stat strong {
+        font-size: 20px;
+    }
+
+    .pah-class-stat small {
+        font-size: 12px;
+    }
+
+    .pah-class-attendance summary {
+        flex-wrap: wrap;
+        padding: 16px;
+    }
+
+    .pah-attendance-toggle {
+        width: 100%;
+        text-align: center;
+    }
+
+    .pah-attendance-body {
+        padding: 0 12px 14px;
+    }
+
+    .pah-class-table {
+        min-width: 620px;
+    }
+
+    .pah-class-sidebar {
+        padding: 15px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="pah-class-v9">
+
+    <!-- TIÊU ĐỀ -->
+    <h1 class="pah-class-title">
+        Lớp học của tôi
+    </h1>
+
+    <p class="pah-class-sub">
+        Theo dõi lớp đã ghi danh, lịch học từng buổi
+        và kết quả điểm danh của chính bạn.
+    </p>
+
+
+    {% for row in rows %}
+    {% with e=row.e %}
+
+    <div class="pah-class-layout">
+
+        <!-- ===================================
+             CỘT TRÁI
+             =================================== -->
+        <div class="pah-class-main">
+
+            <!-- THÔNG TIN KHÓA HỌC -->
+            <section class="pah-class-card">
+
+                <div class="pah-class-top">
+
+                    <div>
+
+                        <span class="pah-class-chip">
+                            KHÓA HỌC CỦA TÔI
+                        </span>
+
+                        <h2 class="pah-class-name">
+                            {{ e.course.course_name }}
+                        </h2>
+                        {% if e.class_obj %}
+                            <a class="pah-class-button" href="{% url 'portal:class_detail' e.class_obj.pk %}">
+                                Mở không gian lớp học →
+                            </a>
+                        {% endif %}
+
+                        <p class="pah-class-meta">
+
+                            {% if e.class_obj %}
+
+                                Mã lớp:
+                                <b>{{ e.class_obj.class_name }}</b>
+
+                                ·
+                                {{ e.class_obj.get_class_status_display }}
+
+                                {% if e.class_obj.start_date %}
+                                    <br>
+                                    Bắt đầu:
+                                    {{ e.class_obj.start_date|date:"d/m/Y" }}
+                                {% endif %}
+
+                                {% if e.class_obj.end_date %}
+                                    · Dự kiến kết thúc:
+                                    {{ e.class_obj.end_date|date:"d/m/Y" }}
+                                {% endif %}
+
+                            {% else %}
+
+                                Đang chờ trung tâm xếp lớp
+
+                            {% endif %}
+
+                        </p>
+
+                    </div>
+
+                    <span class="pah-class-status
+                        {% if e.enrollment_status == 'WAITLISTED' or e.enrollment_status == 'PENDING' %}
+                            waiting
+                        {% elif e.enrollment_status == 'COMPLETED' %}
+                            finished
+                        {% endif %}">
+
+                        {{ e.get_enrollment_status_display }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- 3 Ô THỐNG KÊ -->
+                <div class="pah-class-stats">
+
+                    <div class="pah-class-stat">
+
+                        <strong>
+                            {{ e.course.duration }}
+                        </strong>
+
+                        <small>
+                            Tổng số buổi của khóa
+                        </small>
+
+                    </div>
+
+                    <div class="pah-class-stat">
+
+                        <strong>
+                            {{ row.sessions|length }}
+                        </strong>
+
+                        <small>
+                            Buổi đã xếp lịch
+                        </small>
+
+                    </div>
+
+                    <div class="pah-class-stat">
+
+                        <strong>
+                            {{ row.recorded }}
+                        </strong>
+
+                        <small>
+                            Buổi đã điểm danh
+                            · {{ row.present }} có mặt/đi muộn
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            {% if row.sessions %}
+
+            <!-- ===================================
+                 KHUNG LỊCH SỬ ĐIỂM DANH
+                 =================================== -->
+
+            <details class="pah-class-attendance">
+
+                <summary>
+
+                    <div class="pah-attendance-title">
+
+                        <div class="pah-attendance-icon">
+
+                            <svg viewBox="0 0 24 24"
+                                 aria-hidden="true">
+
+                                <rect x="3" y="5"
+                                      width="18" height="16"
+                                      rx="3"/>
+
+                                <path d="M8 3v4M16 3v4M3 10h18"/>
+
+                            </svg>
+
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                Lịch lớp
+                                {{ e.class_obj.class_name }}
+                            </h3>
+
+                            <b>
+                                Lịch học theo từng buổi
+                            </b>
+
+                            <p>
+                                Ngày và giờ do trung tâm cập nhật
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <span class="pah-attendance-toggle">
+
+                        <span class="when-closed">
+                            Xem lịch sử điểm danh ↓
+                        </span>
+
+                        <span class="when-open">
+                            Thu gọn lịch sử điểm danh ↑
+                        </span>
+
+                    </span>
+
+                </summary>
+
+
+                <!-- MỞ RA MỚI HIỆN ĐIỂM DANH -->
+                <div class="pah-attendance-body">
+
+                    <div class="pah-attendance-summary">
+
+                        <span>
+                            {{ row.recorded }}
+                            buổi đã điểm danh
+                        </span>
+
+                        <span class="present">
+                            {{ row.present }}
+                            có mặt hoặc đi muộn
+                        </span>
+
+                    </div>
+
+
+                    <div class="pah-class-table-wrap">
+
+                        <table class="pah-class-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Buổi</th>
+                                    <th>Ngày học</th>
+                                    <th>Điểm danh</th>
+                                    <th>Ghi chú</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                            {% for s, a in row.sessions %}
+
+                                {% if a %}
+
+                                <tr>
+
+                                    <td>
+                                        <b>
+                                            Buổi
+                                            {{ s.session_number }}
+                                        </b>
+                                    </td>
+
+                                    <td>
+                                        {{ s.session_date|date:"d/m/Y" }}
+                                    </td>
+
+                                    <td>
+
+                                        <span class="pah-attendance-badge {{ a.attendance_status }}">
+
+                                            {{ a.get_attendance_status_display }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+                                        {{ a.notes|default:"—" }}
+                                    </td>
+
+                                </tr>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+
+                    {% if not row.recorded %}
+
+                    <p class="pah-class-hint">
+                        Lớp này chưa có dữ liệu điểm danh.
+                    </p>
+
+                    {% endif %}
+
+                </div>
+
+            </details>
+
+
+            <!-- ===================================
+                 BẢNG LỊCH HỌC TỪNG BUỔI
+                 LUÔN HIỂN THỊ
+                 =================================== -->
+
+            <h2 class="pah-class-section-title">
+                Lịch học từng buổi
+            </h2>
+
+
+            <div class="pah-class-table-wrap">
+
+                <table class="pah-class-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Buổi</th>
+                            <th>Ngày &amp; giờ</th>
+                            <th>Nội dung học</th>
+                            <th>Trạng thái</th>
+                            <th>Phòng học</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                    {% for s, a in row.sessions %}
+
+                        <tr>
+
+                            <!-- SỐ BUỔI -->
+                            <td>
+                                <b>
+                                    {% if s.session_status == 'CANCELLED' %}Hủy{% else %}#{{ s.session_number }}{% endif %}
+                                </b>
+                            </td>
+
+
+                            <!-- NGÀY VÀ GIỜ -->
+                            <td>
+
+                                <b>
+                                    {{ s.session_date|date:"d/m/Y" }}
+                                </b>
+
+                                <small>
+                                    {{ s.start_time|time:"H:i" }}
+                                    –
+                                    {{ s.end_time|time:"H:i" }}
+                                </small>
+
+                            </td>
+
+
+                            <!-- NỘI DUNG -->
+                            <td>
+
+                                {% if s.lesson %}
+                                    <strong>{{ s.lesson.lesson_number }}. {{ s.lesson.title }}</strong>
+                                    {% if s.lesson.objectives %}<div class="small mt-1">{{ s.lesson.objectives|truncatechars:130 }}</div>{% endif %}
+                                    {% if s.lesson_content %}<details class="mt-1"><summary>Ghi chú riêng của buổi học</summary><div class="mt-2" style="white-space:pre-line">{{ s.lesson_content }}</div></details>{% endif %}
+                                {% elif s.lesson_content %}
+                                    <details><summary>{{ s.lesson_content|truncatechars:100 }}</summary><div class="mt-2" style="white-space:pre-line">{{ s.lesson_content }}</div></details>
+                                {% else %}
+                                    <span class="pah-class-meta">Chờ cập nhật nội dung</span>
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- TRẠNG THÁI -->
+                            <td>
+
+                                {% if s.session_status == 'COMPLETED' %}
+
+                                    <span class="pah-session-state completed">
+                                        {{ s.get_session_status_display }}
+                                    </span>
+
+                                {% elif s.session_status == 'CANCELLED' %}
+
+                                    <span class="pah-session-state cancelled">
+                                        {{ s.get_session_status_display }}
+                                    </span>
+
+                                {% elif s.session_status == 'SCHEDULED' and s.session_date >= today %}
+
+                                    <span class="pah-session-state upcoming">
+                                        Sắp tới
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="pah-session-state">
+                                        {{ s.get_session_status_display }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- VÀO LỚP -->
+                            <td>
+
+                                {% if s.meeting_link and s.session_status == 'SCHEDULED' and s.session_date >= today %}
+
+                                    <a class="pah-class-button"
+                                       href="{{ s.meeting_link }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+
+                                        Vào lớp ↗
+
+                                    </a>
+
+                                {% else %}
+
+                                    <span class="pah-class-meta">
+                                        —
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <p class="pah-class-hint">
+                Ngày, giờ và nội dung được lấy từ từng buổi học
+                trong hệ thống. Nếu trung tâm có thay đổi lịch
+                hoặc học bù, thông tin sẽ được cập nhật tại đây.
+            </p>
+
+
+            {% else %}
+
+            <!-- CHƯA CÓ BUỔI HỌC -->
+            <div class="pah-class-empty">
+
+                {% if e.enrollment_status == 'WAITLISTED' or e.enrollment_status == 'PENDING' %}
+
+                    Bạn đang trong danh sách chờ hoặc
+                    chờ trung tâm xác nhận lịch học.
+
+                {% else %}
+
+                    Lớp này chưa có buổi học nào
+                    được tạo trong hệ thống.
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- ===================================
+             CỘT PHẢI – LỊCH PASTEL
+             =================================== -->
+
+        <aside class="pah-class-sidebar">
+
+            <h2 class="pah-class-sidebar-title">
+                Lịch của tôi
+            </h2>
+
+
+            <!-- THÔNG TIN LỚP -->
+            <div class="pah-side-card fixed">
+
+                <small>
+                    THÔNG TIN LỚP
+                </small>
+
+                <b>
+
+                    {% if e.class_obj %}
+
+                        {{ e.class_obj.class_name }}
+
+                    {% else %}
+
+                        Chờ xếp lớp
+
+                    {% endif %}
+
+                </b>
+
+                <p>
+
+                    {% if e.class_obj %}
+
+                        {{ e.class_obj.get_class_status_display }}
+                        · {{ row.sessions|length }}
+                        buổi đã xếp lịch
+
+                    {% else %}
+
+                        Trung tâm sẽ thông báo khi
+                        có lớp phù hợp.
+
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+
+            <!-- CHỈ Ở BÊN PHẢI MỚI CÓ BUỔI SẮP TỚI -->
+            <h3 class="pah-sidebar-subtitle">
+                • Buổi học tiếp theo
+            </h3>
+
+
+            <div class="pah-sidebar-upcoming">
+
+                {% for s, a in row.sessions %}
+
+                    {% if s.session_status == 'SCHEDULED' and s.session_date >= today %}
+
+                    <article class="pah-side-card pah-upcoming-item {% cycle 'blue' 'violet' %}">
+
+                        <small>
+                            BUỔI {{ s.session_number }}
+                            · {{ s.session_date|date:"d/m" }}
+                        </small>
+
+
+                        <b>
+
+                            {% if s.lesson %}
+                                Bài {{ s.lesson.lesson_number }}: {{ s.lesson.title|truncatechars:70 }}
+                            {% elif s.lesson_content %}
+                                {{ s.lesson_content|truncatechars:70 }}
+                            {% else %}
+                                Nội dung đang được cập nhật
+                            {% endif %}
+
+                        </b>
+
+
+                        <p>
+
+                            {{ s.session_date|date:"d/m/Y" }}
+                            ·
+                            {{ s.start_time|time:"H:i" }}
+                            –
+                            {{ s.end_time|time:"H:i" }}
+
+                        </p>
+
+
+                        {% if s.meeting_link %}
+
+                            <a class="pah-class-button outline"
+                               href="{{ s.meeting_link }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                Vào lớp ↗
+
+                            </a>
+
+                        {% endif %}
+
+                    </article>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- VIỆC CẦN NHỚ -->
+            <h3 class="pah-sidebar-subtitle">
+                • Việc cần nhớ
+            </h3>
+
+
+            <div class="pah-side-card yellow">
+
+                <small>
+                    TRƯỚC GIỜ HỌC
+                </small>
+
+                <b>
+                    Chuẩn bị bài và tai nghe
+                </b>
+
+                <p>
+                    Kiểm tra tài liệu, micro
+                    và kết nối mạng trước giờ học.
+                </p>
+
+            </div>
+
+
+            <div class="pah-side-card mint">
+
+                <small>
+                    ĐIỂM DANH
+                </small>
+
+                <b>
+                    {{ row.recorded }}
+                    buổi đã được ghi nhận
+                </b>
+
+                <p>
+                    {{ row.present }}
+                    buổi có mặt hoặc đi muộn.
+                    Xem chi tiết ở khung lịch sử
+                    điểm danh bên trái.
+                </p>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+
+    {% endwith %}
+
+    {% empty %}
+
+    <!-- HỌC VIÊN CHƯA CÓ ĐĂNG KÝ -->
+    <div class="pah-class-empty">
+
+        <b>
+            Bạn chưa có lớp học nào.
+        </b>
+
+        <p style="margin-top:8px">
+            Vui lòng liên hệ CSKH để được
+            tư vấn khóa học và xếp lớp phù hợp.
+        </p>
+
+        <a class="pah-class-button"
+           href="{% url 'portal:support' %}"
+           style="margin-top:14px">
+
+            Gửi yêu cầu hỗ trợ
+
+        </a>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

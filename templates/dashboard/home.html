@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Tổng quan | Phát Âm Hay CRM{% endblock %}
+{% block eyebrow %}Tổng quan{% endblock %}
+{% block content %}
+<!-- [UI-REDESIGN] Dashboard được rút gọn: lời chào, KPI có ý nghĩa, việc cần làm và lịch liên quan. -->
+<section class="hero-panel mb-4">
+  <div class="hero-content">
+    <div class="hero-kicker">PHÁT ÂM HAY · CRM WORKSPACE</div>
+    <h1 class="hero-title">Xin chào, {{ display_name }}.</h1>
+    <p class="hero-copy">{{ user_role_labels|join:" · "|default:"Tài khoản chưa được phân vai trò" }}{% if current_staff %} · {{ current_staff.staff_code }}{% endif %}</p>
+    <div class="hero-actions">
+      {% if is_admin_role %}<a class="btn btn-hero" href="{% url 'dashboard:reports' %}">Xem báo cáo quản trị →</a>
+      {% elif is_cskh_role %}<a class="btn btn-hero" href="{% url 'crm:lead_create' %}">+ Tạo Lead mới</a>
+      {% elif is_teacher_role %}<a class="btn btn-hero" href="{% url 'feedback:review_queue' %}">Mở hàng chờ đánh giá →</a>
+      {% elif is_ta_role %}<a class="btn btn-hero" href="{% url 'training:class_list' %}">Xem lớp được phân công →</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% if not current_staff and not user.is_superuser %}<div class="alert alert-warning">Tài khoản chưa có hồ sơ nhân sự (STAFF) đang hoạt động. Vui lòng liên hệ Quản lý.</div>{% endif %}
+
+{% if is_management_dashboard %}
+<!-- [UI-REDESIGN] Quản lý chỉ xem chỉ số P1/P2; không có bài tập, bài nộp, ticket hay hội thoại. -->
+<section class="mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div><div class="eyebrow">Tổng quan trung tâm</div><h2 class="h5 fw-bold mb-1">Tình hình trung tâm</h2><p class="text-muted small mb-0">Tóm tắt tuyển sinh và đào tạo; xem chi tiết trong Báo cáo.</p></div>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'dashboard:reports' %}">Báo cáo chi tiết →</a>
+  </div>
+  <div class="kpi-grid">{% for label,value,url_name,qs,icon in management_kpis %}
+    <a href="{% url url_name %}{{ qs }}" class="card kpi-card text-decoration-none"><div class="kpi-top"><span class="kpi-label">{{ label }}</span><span class="kpi-icon"><svg><use href="#{{ icon }}"/></svg></span></div><div class="kpi-value">{{ value }}</div><div class="kpi-foot">Xem dữ liệu liên quan ↗</div><span class="kpi-accent"></span></a>
+  {% endfor %}</div>
+</section>
+{% endif %}
+
+{% if not is_management_dashboard %}<section class="mb-4">
+  <div class="d-flex justify-content-between align-items-end mb-3"><div><div class="eyebrow">{% if is_management_dashboard %}Cần chú ý{% else %}Việc của tôi{% endif %}</div><h2 class="h5 fw-bold mb-0">{% if is_management_dashboard %}Điểm cần theo dõi{% else %}Công việc cần xử lý{% endif %}</h2></div></div>
+  <div class="kpi-grid">{% for label,value,url_name,qs,icon in cards %}
+    <a href="{% url url_name %}{{ qs }}" class="card kpi-card text-decoration-none"><div class="kpi-top"><span class="kpi-label">{{ label }}</span><span class="kpi-icon"><svg><use href="#{{ icon }}"/></svg></span></div><div class="kpi-value">{{ value }}</div><div class="kpi-foot">Mở danh sách ↗</div><span class="kpi-accent"></span></a>
+  {% empty %}<div class="empty-state"><strong>Chưa có công việc cần xử lý</strong>Không có mục nào đang chờ trong phạm vi vai trò hoặc phân công của bạn.</div>{% endfor %}</div>
+</section>{% endif %}
+
+<div class="dashboard-grid">
+  <section class="card panel">
+    <div class="panel-heading"><div><h3>Truy cập nhanh</h3><small>Chức năng thường dùng theo vai trò</small></div></div>
+    <div class="quick-grid">
+      {% if is_admin_role %}
+        <a class="quick-link" href="{% url 'dashboard:reports' %}"><span class="quick-icon"><svg><use href="#i-users"/></svg></span><span><b>Báo cáo tuyển sinh</b><small>Theo dõi nguồn Lead và chuyển đổi</small></span></a>
+        <a class="quick-link" href="{% url 'dashboard:reports' %}"><span class="quick-icon"><svg><use href="#i-user"/></svg></span><span><b>Báo cáo đào tạo</b><small>Học viên, đăng ký và tình hình lớp</small></span></a>
+        <a class="quick-link" href="{% url 'training:course_list' %}"><span class="quick-icon"><svg><use href="#i-book"/></svg></span><span><b>Khóa học</b><small>Quản lý danh mục khóa học</small></span></a>
+        <a class="quick-link" href="{% url 'training:class_list' %}"><span class="quick-icon"><svg><use href="#i-calendar"/></svg></span><span><b>Lớp học & lịch</b><small>Vận hành và phân công</small></span></a>
+        <a class="quick-link" href="{% url 'accounts:staff_list' %}"><span class="quick-icon"><svg><use href="#i-settings"/></svg></span><span><b>Nhân sự</b><small>Tài khoản và phân quyền</small></span></a>
+        <a class="quick-link" href="{% url 'dashboard:reports' %}"><span class="quick-icon"><svg><use href="#i-chart"/></svg></span><span><b>Báo cáo quản trị</b><small>Tuyển sinh và đào tạo</small></span></a>
+      {% elif is_cskh_role %}
+        <a class="quick-link" href="{% url 'crm:lead_list' %}"><span class="quick-icon"><svg><use href="#i-users"/></svg></span><span><b>Lead & tư vấn</b><small>Tiếp nhận và chuyển đổi khách hàng</small></span></a>
+        <a class="quick-link" href="{% url 'crm:facebook_inbox' %}"><span class="quick-icon"><svg><use href="#i-chat"/></svg></span><span><b>Tin nhắn Facebook</b><small>Nhận và trả lời tin nhắn Fanpage</small></span></a>
+        <a class="quick-link" href="{% url 'crm:assessment_list' %}"><span class="quick-icon"><svg><use href="#i-clipboard"/></svg></span><span><b>Đánh giá đầu vào</b><small>Gửi và theo dõi kết quả</small></span></a>
+        <a class="quick-link" href="{% url 'training:enrollment_list' %}"><span class="quick-icon"><svg><use href="#i-list"/></svg></span><span><b>Đăng ký & xếp lớp</b><small>Xác nhận đăng ký và xếp lớp</small></span></a>
+        <a class="quick-link" href="{% url 'care:ticket_list' %}"><span class="quick-icon"><svg><use href="#i-heart"/></svg></span><span><b>Yêu cầu hỗ trợ</b><small>Tiếp nhận và xử lý dịch vụ</small></span></a>
+      {% elif is_teacher_role %}
+        <a class="quick-link" href="{% url 'training:class_list' %}"><span class="quick-icon"><svg><use href="#i-calendar"/></svg></span><span><b>Lớp được phân công</b><small>Lịch dạy và học viên trong lớp</small></span></a>
+        <a class="quick-link" href="{% url 'learning:assignment_list' %}"><span class="quick-icon"><svg><use href="#i-clipboard"/></svg></span><span><b>Bài tập</b><small>Soạn và giao bài</small></span></a>
+        <a class="quick-link" href="{% url 'crm:assessment_list' %}"><span class="quick-icon"><svg><use href="#i-users"/></svg></span><span><b>Đánh giá đầu vào</b><small>Yêu cầu được CSKH phân công</small></span></a>
+        <a class="quick-link" href="{% url 'feedback:review_queue' %}"><span class="quick-icon"><svg><use href="#i-headphones"/></svg></span><span><b>Chấm bài & feedback</b><small>Đánh giá và duyệt feedback</small></span></a>
+        <a class="quick-link" href="{% url 'pronunciation:catalog' %}"><span class="quick-icon"><svg><use href="#i-audio"/></svg></span><span><b>Hồ sơ phát âm</b><small>Ghi nhận và theo dõi lỗi phát âm</small></span></a>
+      {% elif is_ta_role %}
+        <a class="quick-link" href="{% url 'training:class_list' %}"><span class="quick-icon"><svg><use href="#i-calendar"/></svg></span><span><b>Lớp được phân công</b><small>Hỗ trợ buổi học và điểm danh</small></span></a>
+        <a class="quick-link" href="{% url 'learning:assignment_list' %}"><span class="quick-icon"><svg><use href="#i-clipboard"/></svg></span><span><b>Theo dõi bài nộp</b><small>Kiểm tra tình trạng nộp bài</small></span></a>
+        <a class="quick-link" href="{% url 'feedback:review_queue' %}"><span class="quick-icon"><svg><use href="#i-headphones"/></svg></span><span><b>Feedback nháp</b><small>Soạn nhận xét gửi giáo viên duyệt</small></span></a>
+        <a class="quick-link" href="{% url 'care:ticket_list' %}"><span class="quick-icon"><svg><use href="#i-heart"/></svg></span><span><b>Hỗ trợ học tập</b><small>Yêu cầu thuộc lớp phụ trách</small></span></a>
+      {% endif %}
+    </div>
+  </section>
+  <section class="card panel">
+    <div class="panel-heading"><div><h3>Lịch học sắp tới</h3><small>{% if is_management_dashboard or is_cskh_dashboard %}Lịch toàn trung tâm{% else %}Các lớp được phân công{% endif %}</small></div></div>
+    {% for session in upcoming %}
+      <a class="quick-link mb-2" href="{% if is_ta_role and not is_teacher_role and not is_management_dashboard and not is_cskh_dashboard %}{% url 'training:attendance' session.pk %}{% else %}{% url 'training:class_detail' session.class_obj.pk %}{% endif %}"><span class="quick-icon"><svg><use href="#i-calendar"/></svg></span><span><b>{{ session.class_obj.class_name }} · Buổi {{ session.session_number }}</b><small>{{ session.session_date|date:"D d/m/Y" }} · {{ session.start_time|time:"H:i" }}–{{ session.end_time|time:"H:i" }}</small></span></a>
+    {% empty %}<div class="empty-state"><strong>Chưa có buổi học sắp tới</strong>Lịch sẽ hiển thị tại đây khi có buổi học được lên kế hoạch.</div>{% endfor %}
+  </section>
+</div>
+{% endblock %}

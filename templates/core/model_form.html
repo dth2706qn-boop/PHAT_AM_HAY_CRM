@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} | Phát Âm Hay CRM{% endblock %}
+{% block eyebrow %}Cập nhật dữ liệu{% endblock %}
+{% block content %}
+<div class="model-form-page">
+  <div class="page-heading"><div><div class="eyebrow">Cập nhật dữ liệu</div><h1>{{ page_title }}</h1>{% if subtitle %}<p>{{ subtitle }}</p>{% endif %}</div>
+    <a class="btn btn-light" href="{{ back_url|default:'javascript:history.back()' }}">Quay lại</a></div>
+  <div class="card model-form-card"><div class="card-body">
+    <form method="post" novalidate {% if multipart or form.is_multipart %}enctype="multipart/form-data"{% endif %}>{% csrf_token %}
+      {% include "core/_form_fields.html" %}
+      <div class="form-actions"><button class="btn btn-primary" type="submit">{{ submit_label|default:"Lưu" }}</button><a class="btn btn-light" href="{{ back_url|default:'javascript:history.back()' }}">Hủy</a></div>
+    </form>
+  </div></div>
+  {% if revisions %}
+  <div class="card section-card mt-3"><div class="card-body"><h3>Lịch sử chỉnh sửa</h3>
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0 data-table">
+      <thead><tr><th class="col-date">Thời điểm</th><th>Người sửa</th><th>Trước khi sửa</th><th>Sau khi sửa</th><th>Lý do</th></tr></thead>
+      <tbody>{% for r in revisions %}<tr><td class="col-date">{{ r.edited_at|date:"d/m/Y H:i" }}</td><td>{{ r.edited_by.staff_name }}</td>
+        <td><div class="small">{{ r.old_content|linebreaksbr }}</div>{% if r.old_result %}<div class="small text-muted">Kết quả: {{ r.old_result }}</div>{% endif %}</td>
+        <td><div class="small">{{ r.new_content|linebreaksbr }}</div>{% if r.new_result %}<div class="small text-muted">Kết quả: {{ r.new_result }}</div>{% endif %}</td>
+        <td class="small">{{ r.edit_reason|default:"–" }}</td></tr>{% endfor %}</tbody></table></div>
+  </div></div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ a.title }} | Bài tập{% endblock %}
+{% block content %}
+<style>
+.student-assignment{--sa-red:#d71920;--sa-ink:#292329;--sa-muted:#766e74;--sa-line:#eee7e4;color:var(--sa-ink);max-width:1180px;margin:auto}
+.student-assignment .sa-card{background:#fff;border:1px solid var(--sa-line);border-radius:18px;padding:22px;margin-bottom:16px}
+.student-assignment .sa-kicker{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--sa-red);font-weight:700}
+.student-assignment .sa-copy{white-space:pre-line;line-height:1.8;color:#504950;font-size:14px;overflow-wrap:anywhere}
+.student-assignment .sa-info{background:#faf8f7;border:1px solid #f0eae7;border-radius:13px;padding:13px;min-height:84px}.student-assignment .sa-info small{display:block;color:var(--sa-muted);margin-bottom:6px}.student-assignment .sa-info strong{font-size:14px;line-height:1.45;display:block}
+.student-assignment .sa-field{margin-bottom:15px}.student-assignment .sa-field label{font-size:14px;font-weight:700;display:block;margin-bottom:7px}.student-assignment .sa-field input,.student-assignment .sa-field textarea{width:100%;border:1px solid #e8dfdb;border-radius:12px;padding:12px;font:inherit;font-size:14px;background:#fff}.student-assignment .sa-field textarea{min-height:95px}.student-assignment .sa-submit{background:var(--sa-red);color:#fff;border:0;border-radius:11px;padding:12px 20px;font-weight:700}.student-assignment .sa-submit:hover{background:#b90000}.student-assignment .sa-history{border-top:1px solid var(--sa-line);padding:15px 0}.student-assignment .sa-history:first-of-type{border-top:0}.student-assignment .sa-muted{color:var(--sa-muted)}
+.student-assignment .sa-shadow-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.student-assignment .sa-step{border:1px solid #f0e4df;background:#fffaf8;border-radius:13px;padding:13px}.student-assignment .sa-step b{display:block;color:#c91e25;font-size:13px;margin-bottom:5px}.student-assignment .sa-step span{font-size:14px;line-height:1.6;color:#554b50}.student-assignment .sa-callout{background:#fff6e8;border:1px solid #f4e3c5;border-radius:13px;padding:14px;color:#6f5a3d;font-size:14px;line-height:1.7}
+.student-assignment .sa-resource{display:inline-flex;align-items:center;gap:8px;background:#fff1ee;color:#bf171d;border:1px solid #f2d2cb;border-radius:10px;padding:10px 13px;font-weight:700;text-decoration:none;font-size:14px}.student-assignment .sa-resource:hover{background:#ffe7e2}
+@media(max-width:767px){.student-assignment .sa-card{padding:17px}.student-assignment .sa-shadow-steps{grid-template-columns:1fr}.student-assignment header h1{font-size:23px!important}}
+</style>
+<div class="student-assignment">
+    {% if a.session %}
+<a href="{% url 'portal:class_detail' a.class_obj_id %}#buoi-{{ a.session.session_number }}" class="d-inline-block mb-3" style="color:var(--sa-red);font-weight:700;text-decoration:none">← Quay lại buổi {{ a.session.session_number }} của lớp</a>
+{% elif a.lesson %}
+<a href="{% url 'portal:lesson_detail' a.lesson_id %}" class="d-inline-block mb-3" style="color:var(--sa-red);font-weight:700;text-decoration:none">← Quay lại bài học {{ a.lesson.lesson_number }}</a>
+{% else %}
+<a href="{% url 'portal:assignments' %}" class="d-inline-block mb-3" style="color:var(--sa-red);font-weight:700;text-decoration:none">← Quay lại danh sách bài tập</a>
+{% endif %}
+    <header class="mb-4">
+        <div class="sa-kicker">{{ a.class_obj.course.course_name }} · {{ a.class_obj.class_name }}</div>
+        <h1 class="mt-2 mb-2" style="font-size:29px;font-weight:700">{{ a.title }}</h1>
+        <p class="sa-muted mb-0">{% if a.session %}Buổi {{ a.session.session_number }} ({{ a.session.session_date|date:"d/m/Y" }}) · {% endif %}{% if a.lesson %}Bài {{ a.lesson.lesson_number }} · {{ a.lesson.title }} · {% endif %}Hạn nộp: {{ a.due_at|date:"d/m/Y H:i"|default:"Không giới hạn" }}</p>
+    </header>
+    <div class="row g-3 mb-1">
+        <div class="col-6 col-lg"><div class="sa-info"><small>Hạn nộp</small><strong>{{ a.due_at|date:"d/m/Y H:i"|default:"Không giới hạn" }}</strong></div></div>
+        <div class="col-6 col-lg"><div class="sa-info"><small>Trạng thái bài tập</small><strong>{% include "portal/_submission_state.html" with state=state %}</strong></div></div>
+        <div class="col-6 col-lg"><div class="sa-info"><small>Thời gian đã nộp</small><strong>{{ final.submitted_at|date:"d/m/Y H:i"|default:"Chưa nộp" }}</strong></div></div>
+        <div class="col-6 col-lg"><div class="sa-info"><small>Điểm số</small><strong>{% if state.score is not None %}{{ state.score }}/10{% elif state.code == 'PENDING_REVIEW' %}Chờ chấm{% else %}–{% endif %}</strong></div></div>
+        <div class="col-6 col-lg"><div class="sa-info"><small>Số lần nộp còn lại</small><strong>{% if not can_submit %}Đã đóng nhận bài{% elif remaining is None %}Không giới hạn{% else %}{{ remaining }} lần{% endif %}</strong></div></div>
+    </div>
+    <div class="row g-3 mt-1">
+        <div class="col-lg-7">
+            <section class="sa-card">
+                <div class="sa-kicker">01 · Nhiệm vụ</div>
+                <h2 class="h5 fw-bold mt-1">Bạn cần hoàn thành điều gì?</h2>
+                <div class="sa-copy mt-3">{{ a.description|default:"Hoàn thành phần luyện nói theo nội dung bài học." }}</div>
+                {% with title_lower=a.title|lower description_lower=a.description|lower %}
+                {% if "shadow" in title_lower or "shadow" in description_lower %}
+                    <div class="sa-shadow-video mt-3">
+                        <div class="sa-kicker mb-2">Video hướng dẫn bài tập Shadowing</div>
+                        <div class="video-embed" style="position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000"><iframe referrerpolicy="strict-origin-when-cross-origin" src="{{ shadowing_video_embed }}" title="Video hướng dẫn bài tập Shadowing" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+                        <a class="small d-inline-block mt-2" href="{{ shadowing_video_url }}" target="_blank" rel="noopener noreferrer">Không xem được? Mở video trên YouTube ↗</a>
+                    </div>
+                    <div class="sa-shadow-steps">
+                        <div class="sa-step"><b>BƯỚC 1 · NGHE MẪU</b><span>Nghe kỹ đoạn mẫu hoặc video giáo viên cung cấp, chú ý cách phát âm và ngữ điệu.</span></div>
+                        <div class="sa-step"><b>BƯỚC 2 · NÓI THEO</b><span>Nghe từng câu và nói nhại theo (shadowing), cố gắng bắt chước tốc độ, trọng âm và nối âm.</span></div>
+                        <div class="sa-step"><b>BƯỚC 3 · TỰ LUYỆN</b><span>Luyện nhiều lần, sau đó tự nói lại cả đoạn mà không dừng giữa câu.</span></div>
+                        <div class="sa-step"><b>BƯỚC 4 · GHI HÌNH / GHI ÂM</b><span>Quay video hoặc ghi âm phần nói của chính bạn để giáo viên nghe và nhận xét.</span></div>
+                    </div>
+                {% else %}
+                    <hr>
+                    <div class="sa-kicker">02 · Cách thực hiện</div>
+                    <h2 class="h6 fw-bold mt-1">Hướng dẫn chi tiết</h2>
+                    <div class="sa-copy mt-3">{{ a.instructions|default:"Xem lại bài học, luyện tập theo hướng dẫn của giáo viên và ghi âm hoặc quay video phần thực hành." }}</div>
+                {% endif %}
+                {% endwith %}
+                {% if a.attachment_url %}<a href="{{ a.attachment_url }}" target="_blank" rel="noopener noreferrer" class="sa-resource mt-3">▶ Mở audio / video mẫu và tài liệu hướng dẫn</a>{% else %}<div class="sa-callout mt-3">Chưa có đường dẫn audio/video mẫu đính kèm. Nếu bài yêu cầu shadowing theo một đoạn mẫu cụ thể, bạn hãy xem thông báo của giáo viên hoặc nhắn tin để xin tài liệu trước khi luyện.</div>{% endif %}
+            </section>
+            <section class="sa-card">
+                <div class="sa-kicker">03 · Sản phẩm cần nộp</div>
+                <h2 class="h5 fw-bold mt-1">Bạn cần gửi sản phẩm nào?</h2>
+                <div class="sa-copy mt-3">{{ a.expected_output|default:"Một video hoặc file ghi âm phần nói của bạn. Ưu tiên ghi âm/video liền mạch, nghe rõ giọng và không dùng bản thu của người khác." }}</div>
+                <hr>
+                <div class="sa-kicker">04 · Tiêu chí đánh giá</div>
+                <div class="sa-copy mt-2">{{ a.grading_criteria|default:"Mức độ hoàn thành; độ rõ và chính xác của âm; trọng âm, nối âm, ngữ điệu; sự lưu loát và mức độ bám sát bài mẫu." }}</div>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="sa-card">
+                <div class="sa-kicker">Nộp bài</div>
+                <h2 class="h5 fw-bold mt-1">Gửi video / bản ghi âm của bạn</h2>
+                <p class="sa-muted small">Tải video hoặc file ghi âm lên Google Drive, bật quyền truy cập bằng đường liên kết rồi dán link vào đây. Phần ghi chú chỉ dùng để nhắn thêm cho giáo viên.</p>
+                {% if can_submit %}
+                <form method="post" novalidate>{% csrf_token %}
+                    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                    <div class="sa-field"><label for="{{ form.file_url.id_for_label }}">Link video / file ghi âm <span class="text-danger">*</span></label>{{ form.file_url }}{% for e in form.file_url.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}<small class="sa-muted">Ví dụ: link Google Drive chứa video bạn đọc/nói shadowing.</small></div>
+                    <div class="sa-field"><label for="{{ form.submission_content.id_for_label }}">Ghi chú cho giáo viên (không bắt buộc)</label>{{ form.submission_content }}{% for e in form.submission_content.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+                    <button class="sa-submit" type="submit">Gửi bài cho giáo viên</button>
+                </form>
+                {% else %}<div class="alert alert-secondary mb-0">Bài tập hiện không nhận bài mới. Nếu bạn cần nộp lại, hãy liên hệ giáo viên.</div>{% endif %}
+            </section>
+            <section class="sa-card">
+                <div class="sa-kicker">Lịch sử nộp bài</div><h2 class="h5 fw-bold mt-1">Các lần bạn đã gửi</h2>
+                {% for sub, fb in subs %}
+                <div class="sa-history"><div class="d-flex justify-content-between gap-2"><strong>Lần {{ forloop.counter }}</strong><span class="small sa-muted">{{ sub.submitted_at|date:"d/m/Y H:i" }}</span></div><div class="small mt-1">{{ sub|badge:"submission_status" }}{% if sub.is_final %} · Lần nộp hiện tại{% endif %}</div>{% if sub.file_url %}<a class="d-inline-block small mt-2" href="{{ sub.file_url }}" target="_blank" rel="noopener noreferrer">Mở video / bản ghi âm đã nộp ↗</a>{% endif %}{% if sub.submission_content %}<p class="sa-copy mt-2 mb-0">{{ sub.submission_content }}</p>{% endif %}{% if sub.recipient.assignment.due_at %}<div class="small mt-1">{% if sub.submitted_at > sub.recipient.assignment.due_at %}<span class="status-badge s-red">Trễ hạn</span>{% else %}<span class="status-badge s-green">Đúng hạn</span>{% endif %}</div>{% endif %}{% if fb %}<div class="alert alert-success mt-3 mb-0"><strong>Nhận xét của giáo viên{% if fb.score is not None %} · Điểm {{ fb.score }}/10{% endif %}</strong><div class="small mt-1">{{ fb.content|default:"Giáo viên đã gửi phản hồi." }}</div></div>{% endif %}</div>
+                {% empty %}<p class="sa-muted small mb-0 mt-3">Bạn chưa nộp bài tập này.</p>{% endfor %}
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

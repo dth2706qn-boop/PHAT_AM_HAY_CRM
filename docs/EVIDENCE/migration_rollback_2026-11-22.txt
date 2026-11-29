@@ -1,0 +1,28 @@
+$ python manage.py migrate learning 0003
+  Rendering model states... DONE
+  Unapplying feedback.0003_feedback_score... OK
+  Unapplying learning.0004_assignment_session... OK
+$ python manage.py migrate feedback 0002
+  Target specific migration: 0002_feedback_student_read_at, from feedback
+Running migrations:
+  No migrations to apply.
+$ python manage.py migrate crm 0002
+Running migrations:
+  Rendering model states... DONE
+  Unapplying crm.0003_assessment_facebook_outbound_log_revision... OK
+$ python manage.py migrate care 0004
+Running migrations:
+  Rendering model states... DONE
+  Unapplying care.0005_careticket_due_at... OK
+$ python manage.py migrate training 0005
+Running migrations:
+  Rendering model states... DONE
+  Unapplying training.0006_session_labels_and_capacity_cleanup... OK
+$ python manage.py migrate
+  Apply all migrations: accounts, admin, auth, care, contenttypes, crm, feedback, learning, pronunciation, sessions, students, training
+Running migrations:
+  Applying care.0005_careticket_due_at... OK
+  Applying training.0006_session_labels_and_capacity_cleanup... OK
+  Applying crm.0003_assessment_facebook_outbound_log_revision... OK
+  Applying learning.0004_assignment_session... OK
+  Applying feedback.0003_feedback_score... OK

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}CT{{ t.pk }} | Yêu cầu hỗ trợ{% endblock %}
+{% block eyebrow %}Yêu cầu hỗ trợ{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">Mã yêu cầu CT{{ t.pk }} · {{ t.scope_label }}</div><h1>{{ t.title }}</h1>
+  <p>{{ t|badge:"ticket_status" }} {{ t|badge:"priority" }} · Học viên <a href="{% url 'students:student_360' t.student_id %}">{{ t.student.full_name }}</a></p></div>
+  <div class="action-bar">{% if t.conversation %}<a class="btn btn-outline-primary" href="{% url 'care:conversation_detail' t.conversation_id %}">Mở hội thoại liên quan</a>{% endif %}<a class="btn btn-light" href="{% url 'care:ticket_list' %}">Danh sách</a></div></div>
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="card section-card mb-3"><div class="card-body"><h3>Thông tin yêu cầu</h3>
+      <dl class="info-list">
+        <div><dt>Mã yêu cầu</dt><dd>CT{{ t.pk }}</dd></div>
+        <div><dt>Học viên</dt><dd><a href="{% url 'students:student_360' t.student_id %}">{{ t.student.full_name }}</a></dd></div>
+        <div><dt>Nhóm yêu cầu</dt><dd>{{ t.get_ticket_category_display }}</dd></div>
+        <div><dt>Nhân viên phụ trách</dt><dd>{{ t.assigned_to.staff_name|default:"Chưa phân công" }}</dd></div>
+        <div><dt>Mức độ ưu tiên</dt><dd>{{ t|badge:"priority" }}</dd></div>
+        <div><dt>Trạng thái</dt><dd>{{ t|badge:"ticket_status" }}</dd></div>
+        <div><dt>Thời điểm tạo</dt><dd>{{ t.created_at|date:"d/m/Y H:i" }}</dd></div>
+        <div><dt>Hạn xử lý</dt><dd>{% if t.due_at %}{{ t.due_at|date:"d/m/Y H:i" }}{% if t.is_overdue %} <span class="status-badge s-red">Quá hạn</span>{% endif %}{% else %}Không đặt{% endif %}</dd></div>
+        {% if t.resolved_at %}<div><dt>Hoàn tất lúc</dt><dd>{{ t.resolved_at|date:"d/m/Y H:i" }}</dd></div>{% endif %}
+        <div class="wide"><dt>Nội dung yêu cầu</dt><dd style="white-space:pre-line">{{ t.description }}</dd></div>
+      </dl></div></div>
+    <div class="card section-card"><div class="card-body"><h3>Lịch sử xử lý & phản hồi</h3>
+      <ul class="timeline">{% for h in history %}<li><div class="t-head">{% if h.old_status and h.old_status != h.new_status %}{{ h.get_old_status_display }} → {% endif %}{{ h.get_new_status_display }}</div><div class="t-meta">{{ h.changed_at|date:"d/m/Y H:i" }} · {{ h.changed_by.staff_name }}{% if h.new_assigned_to %} · Phụ trách: {{ h.old_assigned_to.staff_name|default:"chưa có" }} → {{ h.new_assigned_to.staff_name }}{% endif %}</div>{% if h.change_note %}<p>{{ h.change_note }}</p>{% endif %}</li>{% empty %}<li><div class="t-meta">Chưa có cập nhật.</div></li>{% endfor %}</ul></div></div>
+  </div>
+  <div class="col-xl-5">
+    {% if can_update and next_statuses %}<div class="card section-card mb-3"><div class="card-body"><h3>Cập nhật tiến độ</h3>
+      <form method="post" class="mini-form">{% csrf_token %}<label class="form-label" for="ns">Trạng thái mới</label><select class="form-select mb-2" name="new_status" id="ns">{% for v, l in next_statuses %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+      <label class="form-label" for="nt">Ghi chú / kết quả xử lý</label><textarea class="form-control mb-2" id="nt" name="note" rows="2" placeholder="Bắt buộc khi chọn Đã giải quyết"></textarea><button class="btn btn-primary">Cập nhật</button></form></div></div>{% endif %}
+    {% if is_cskh and t.ticket_status != 'CLOSED' and t.ticket_status != 'RESOLVED' %}<div class="card section-card mb-3"><div class="card-body"><h3>Hạn xử lý</h3>
+      <form method="post" class="d-flex gap-2 flex-wrap">{% csrf_token %}<input type="datetime-local" class="form-control" name="due_at" style="max-width:240px" value="{{ t.due_at|date:'Y-m-d\TH:i' }}" aria-label="Hạn xử lý"><button class="btn btn-outline-primary" name="set_due">Lưu hạn</button></form></div></div>{% endif %}
+    {% if is_cskh and t.ticket_status != 'CLOSED' %}<div class="card section-card mb-3"><div class="card-body"><h3>Phân loại & phân công</h3>
+      <p class="form-text">Yêu cầu học tập giao cho Trợ giảng của lớp học viên; yêu cầu dịch vụ giao cho CSKH. Sau khi được giao, Trợ giảng có thể trao đổi trong hội thoại liên quan.</p>
+      <form method="post" class="mini-form">{% csrf_token %}{% include "core/_form_fields.html" with form=assign_form %}<button class="btn btn-primary mt-3" name="assign">Phân công</button></form></div></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

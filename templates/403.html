@@ -1,0 +1,9 @@
+{% extends is_student_only|yesno:"portal/base.html,base.html" %}
+{% block title %}Không có quyền truy cập{% endblock %}
+{% block content %}
+<div class="card mx-auto my-5" style="max-width:560px"><div class="card-body text-center p-5">
+  <div style="font-size:42px">🔒</div><h1 class="h4 fw-bold mt-2">Bạn không có quyền truy cập</h1>
+  <p class="text-muted">{{ exception|default:"Chức năng này không thuộc phạm vi vai trò của bạn. Vui lòng liên hệ Quản lý nếu cần được cấp quyền." }}</p>
+  <a class="btn btn-primary" href="{% url 'home' %}">Về trang chính</a>
+</div></div>
+{% endblock %}

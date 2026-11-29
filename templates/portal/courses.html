@@ -1,0 +1,870 @@
+
+{% extends "portal/base.html" %}
+{% block title %}Khóa học{% endblock %}
+
+{% block extra_css %}
+<style>
+/* PHÁT ÂM HAY — DANH MỤC KHÓA HỌC V9 */
+.pah-courses-v9 {
+    --red: #DB0000;
+    --red-dark: #B70000;
+    --ink: #241D20;
+    --muted: #796C72;
+    --line: #ECE3DF;
+    color: var(--ink);
+}
+.pah-courses-v9 * {
+    box-sizing: border-box;
+}
+.pah-courses-v9 h1,
+.pah-courses-v9 h2,
+.pah-courses-v9 h3,
+.pah-courses-v9 p {
+    margin: 0;
+}
+.pah-courses-v9 a {
+    text-decoration: none;
+}
+
+/* ĐẦU TRANG */
+.pc9-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 21px;
+}
+.pc9-title {
+    font-size: 29px;
+    font-weight: 700;
+}
+.pc9-sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 7px !important;
+    line-height: 1.7;
+}
+.pc9-total {
+    border-radius: 999px;
+    padding: 8px 13px;
+    background: #FFF0EC;
+    color: var(--red);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* KHÓA ĐANG HỌC */
+.pc9-current {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 17px;
+    flex-wrap: wrap;
+    padding: 19px 21px;
+    border: 1px solid #D9EDE1;
+    border-radius: 21px;
+    background: #E9F6EE;
+    margin-bottom: 20px;
+}
+.pc9-current small {
+    display: block;
+    font-weight: 700;
+    color: #198160;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+.pc9-current b {
+    font-size: 15px;
+    font-weight: 700;
+}
+.pc9-current p {
+    font-size: 13px;
+    color: #5F746B;
+    margin-top: 5px;
+}
+
+/* LƯU Ý QUY TẮC */
+.pc9-rule {
+    border-radius: 18px;
+    border: 1px solid #F1DEC8;
+    background: #FFF6E6;
+    padding: 15px 17px;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 23px;
+    color: #65574A;
+}
+
+/* BỘ LỌC */
+.pc9-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+.pc9-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.pc9-filter {
+    display: inline-flex;
+    padding: 9px 15px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #73696E;
+    font-weight: 700;
+    font-size: 13px;
+}
+.pc9-filter:hover {
+    background: #FFF2EF;
+    color: var(--red);
+}
+.pc9-filter.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: #FFFFFF;
+}
+.pc9-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.pc9-search input {
+    width: min(260px, 100%);
+    padding: 10px 13px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    outline: none;
+    font: inherit;
+    font-size: 13px;
+}
+.pc9-search input:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px #DB000018;
+}
+
+/* NÚT */
+.pc9-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 15px;
+    border: 1px solid var(--red);
+    border-radius: 999px;
+    background: var(--red);
+    color: #FFFFFF !important;
+    font: 800 11px/1.4 inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+}
+.pc9-btn:hover {
+    background: var(--red-dark);
+    border-color: var(--red-dark);
+    color: #FFFFFF !important;
+}
+.pc9-btn.outline {
+    background: #FFFFFF;
+    border-color: #EEC5C0;
+    color: var(--red) !important;
+}
+.pc9-btn.outline:hover {
+    background: #FFF1EE;
+}
+.pc9-btn:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+/* LƯỚI THẺ KHÓA HỌC */
+.pc9-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+.pc9-card {
+    background: #FFFFFF;
+    border-radius: 24px;
+    border: 1px solid var(--line);
+    padding: 21px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    box-shadow: 0 5px 18px rgba(40,20,20,.035);
+}
+.pc9-card:hover {
+    border-color: #EED4CC;
+    box-shadow: 0 9px 22px rgba(40,20,20,.055);
+}
+.pc9-card.current {
+    border-color: #D0E9D9;
+}
+.pc9-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 9px;
+}
+.pc9-course-icon {
+    display: grid;
+    place-items: center;
+    width: 51px;
+    height: 51px;
+    flex: none;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: 700;
+    background: #FFF0EB;
+    color: var(--red);
+}
+.pc9-course-icon.kids {
+    background: #FFF0D9;
+    color: #A86C0D;
+}
+.pc9-course-icon.video {
+    background: #EDE9FA;
+    color: #7759C2;
+}
+.pc9-status {
+    display: inline-flex;
+    border-radius: 999px;
+    padding: 6px 10px;
+    background: #F3F0EE;
+    color: #766B70;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.pc9-status.green {
+    background: #E6F5ED;
+    color: #15805D;
+}
+.pc9-status.amber {
+    background: #FFF0D5;
+    color: #9A6912;
+}
+.pc9-card h2 {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.45;
+    min-height: 49px;
+}
+.pc9-description {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+    min-height: 40px;
+}
+.pc9-meta {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+.pc9-meta span {
+    border-radius: 9px;
+    background: #F7F5F3;
+    padding: 6px 9px;
+    font-size: 12px;
+    color: #72696C;
+    font-weight: 700;
+}
+.pc9-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+}
+
+/* CHI TIẾT KHÓA HỌC */
+.pc9-details {
+    border-top: 1px solid var(--line);
+    padding-top: 13px;
+}
+.pc9-details summary {
+    list-style: none;
+    cursor: pointer;
+    color: var(--red);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 3px 0;
+}
+.pc9-details summary::-webkit-details-marker {
+    display: none;
+}
+.pc9-details summary::after {
+    content: " +";
+}
+.pc9-details[open] summary::after {
+    content: " −";
+}
+.pc9-detail-body {
+    padding-top: 14px;
+}
+.pc9-detail-body h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+.pc9-class {
+    padding: 12px 13px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #FFFCFA;
+    margin-bottom: 9px;
+}
+.pc9-class-top {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.pc9-class b {
+    font-size: 13px;
+}
+.pc9-class p {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--muted);
+}
+.pc9-form {
+    border-radius: 16px;
+    background: #FFF6F3;
+    border: 1px solid #F3DED7;
+    padding: 15px;
+    margin-top: 14px;
+}
+.pc9-form label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+.pc9-form select,
+.pc9-form textarea {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #EAD9D4;
+    background: #FFFFFF;
+    border-radius: 11px;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+.pc9-form textarea {
+    resize: vertical;
+    min-height: 66px;
+}
+.pc9-note {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+.pc9-empty {
+    border: 1px dashed #E5D8D2;
+    border-radius: 17px;
+    padding: 23px;
+    background: #FFFFFF;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    text-align: center;
+}
+.pc9-footer {
+    margin-top: 23px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* HÌNH MINH HỌA */
+.pc9-thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    margin: -21px -21px 2px;
+    border-radius: 24px 24px 0 0;
+    overflow: hidden;
+    background: linear-gradient(135deg, #FFF1EE, #FFE3DC);
+}
+.pc9-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.pc9-thumb-fallback {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-items: center;
+    padding: 14px;
+    text-align: center;
+    color: var(--red);
+    font-weight: 700;
+    font-size: 15px;
+}
+.pc9-thumb.no-image img { display: none; }
+.pc9-thumb.no-image .pc9-thumb-fallback { display: grid; }
+
+/* RESPONSIVE */
+@media (max-width: 800px) {
+    .pc9-grid {
+        grid-template-columns: 1fr;
+    }
+    .pc9-toolbar {
+        align-items: stretch;
+    }
+    .pc9-search {
+        width: 100%;
+    }
+    .pc9-search input {
+        width: 100%;
+        min-width: 0;
+        flex: 1;
+    }
+}
+@media (max-width: 600px) {
+    .pc9-thumb {
+        margin: -16px -16px 2px;
+        border-radius: 19px 19px 0 0;
+    }
+    .pc9-title {
+        font-size: 24px;
+    }
+    .pc9-card {
+        padding: 16px;
+        border-radius: 19px;
+    }
+    .pc9-card h2 {
+        min-height: 0;
+    }
+    .pc9-description {
+        min-height: 0;
+    }
+    .pc9-current {
+        padding: 15px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="pah-courses-v9">
+
+    <!-- TIÊU ĐỀ -->
+    <div class="pc9-heading">
+        <div>
+            <h1 class="pc9-title">
+                Khám phá khóa học
+            </h1>
+            <p class="pc9-sub">
+                Khám phá chương trình học tại Phát Âm Hay
+                và đăng ký lộ trình tiếp theo.
+            </p>
+        </div>
+
+        <span class="pc9-total">
+            {{ course_rows|length }} khóa học
+        </span>
+    </div>
+
+    <!-- KHÓA HỌC ĐANG HỌC -->
+    {% if active_enrollment %}
+    <section class="pc9-current">
+        <div>
+            <small>● KHÓA HỌC ĐANG THAM GIA</small>
+            <b>
+                {{ active_enrollment.course.course_name }}
+            </b>
+
+            <p>
+                {% if active_enrollment.class_obj %}
+                    Lớp
+                    {{ active_enrollment.class_obj.class_name }}
+                {% else %}
+                    Chờ cập nhật lớp
+                {% endif %}
+            </p>
+        </div>
+
+        <a href="{% url 'portal:classes' %}"
+           class="pc9-btn outline">
+            Xem lớp của tôi
+        </a>
+    </section>
+    {% endif %}
+
+    <!-- QUY TẮC ĐĂNG KÝ -->
+    <div class="pc9-rule">
+        <b>Lộ trình học tập:</b>
+        Bạn có thể đăng ký trước nhiều khóa học.
+        Tuy nhiên, mỗi học viên chỉ được
+        <b>đang học một khóa tại một thời điểm</b>.
+        Yêu cầu mới sẽ do CSKH tư vấn, xác nhận
+        và xếp lớp; chưa tự động trở thành khóa đang học.
+    </div>
+
+    <!-- BỘ LỌC -->
+    <div class="pc9-toolbar">
+
+        <nav class="pc9-filters"
+             aria-label="Lọc nhóm khóa học">
+
+            <a href="?nhom=ALL{% if keyword %}&amp;q={{ keyword|urlencode }}{% endif %}"
+               class="pc9-filter {% if selected_category == 'ALL' %}active{% endif %}">
+                Tất cả
+            </a>
+
+            <a href="?nhom=ADULT{% if keyword %}&amp;q={{ keyword|urlencode }}{% endif %}"
+               class="pc9-filter {% if selected_category == 'ADULT' %}active{% endif %}">
+                Người lớn
+            </a>
+
+            <a href="?nhom=CHILDREN{% if keyword %}&amp;q={{ keyword|urlencode }}{% endif %}"
+               class="pc9-filter {% if selected_category == 'CHILDREN' %}active{% endif %}">
+                Thiếu nhi
+            </a>
+
+        </nav>
+
+        <form method="get" class="pc9-search">
+            <input type="hidden"
+                   name="nhom"
+                   value="{{ selected_category }}">
+
+            <input type="search"
+                   name="q"
+                   value="{{ keyword }}"
+                   placeholder="Tìm tên khóa học..."
+                   aria-label="Tìm khóa học">
+
+            <button type="submit" class="pc9-btn">
+                Tìm kiếm
+            </button>
+        </form>
+
+    </div>
+
+    <!-- DANH MỤC KHÓA HỌC -->
+    <div class="pc9-grid">
+
+        {% for row in course_rows %}
+        {% with c=row.course %}
+
+        <article class="pc9-card
+            {% if row.registration.enrollment_status == 'ACTIVE' %}
+                current
+            {% endif %}">
+
+            <!-- HÌNH MINH HỌA KHÓA HỌC (đối chiếu theo tên khóa học, có ảnh dự phòng) -->
+            <div class="pc9-thumb{% if not c.image_url %} no-image{% endif %}">
+                {% if c.image_url %}<img src="{{ c.image_url }}" alt="{{ c.course_name }}" loading="lazy" onerror="this.parentNode.classList.add('no-image')">{% endif %}
+                <span class="pc9-thumb-fallback">{{ c.course_name }}</span>
+            </div>
+
+            <!-- ICON VÀ TRẠNG THÁI -->
+            <div class="pc9-card-head">
+
+                <span class="pc9-course-icon
+                    {% if row.category == 'CHILDREN' %}kids{% endif %}">
+
+                    {% if row.category == "CHILDREN" %}
+                        KID
+                    {% elif row.category == "ADULT" %}
+                        IPA
+                    {% else %}
+                        PAH
+                    {% endif %}
+                </span>
+
+                {% if row.registration %}
+
+                    {% if row.registration.enrollment_status == "ACTIVE" %}
+
+                        <span class="pc9-status green">
+                            Đang học
+                        </span>
+
+                    {% else %}
+
+                        <span class="pc9-status amber">
+                            {{ row.registration.get_enrollment_status_display }}
+                        </span>
+
+                    {% endif %}
+
+                {% elif row.has_request %}
+
+                    <span class="pc9-status amber">
+                        Đã gửi yêu cầu
+                    </span>
+
+                {% else %}
+
+                    <span class="pc9-status">
+                        Chưa đăng ký
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            <!-- TÊN KHÓA -->
+            <div>
+                <h2>{{ c.course_name }}</h2>
+
+                <p class="pc9-description">
+                    {% if c.description %}
+                        {{ c.description|truncatechars:145 }}
+                    {% else %}
+                        Chương trình học phát âm và
+                        giao tiếp tiếng Anh tại Phát Âm Hay.
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- THÔNG TIN -->
+            <div class="pc9-meta">
+                <span>{{ row.category_label }}</span>
+
+                {% if c.level %}
+                    <span>{{ c.level }}</span>
+                {% endif %}
+
+                <span>
+                    {{ c.duration }}
+                    buổi học dự kiến
+                </span>
+
+                <span>
+                    {{ row.classes|length }} lớp
+                </span>
+            </div>
+
+            <!-- NÚT -->
+            <div class="pc9-actions">
+                <a href="{% url 'portal:course_detail' c.pk %}" class="pc9-btn">
+                    Xem khóa học
+                </a>
+
+                {% if row.registration.enrollment_status == "ACTIVE" %}
+
+                    <a href="{% url 'portal:classes' %}"
+                       class="pc9-btn">
+                        Lớp của tôi
+                    </a>
+
+                {% elif row.registration or row.has_request %}
+
+                    <a href="{% url 'portal:profile' %}"
+                       class="pc9-btn outline">
+                        Xem trạng thái
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            <!-- CHI TIẾT -->
+            <details class="pc9-details">
+
+                <summary>
+                    Xem chi tiết khóa học
+                </summary>
+
+                <div class="pc9-detail-body">
+
+                    <h3>Thông tin chương trình</h3>
+
+                    <p class="pc9-note">
+                        {{ c.description|default:"Thông tin chương trình sẽ được trung tâm cập nhật."|linebreaksbr }}
+                    </p>
+
+                    {% if c.level %}
+                        <p class="pc9-note">
+                            Trình độ: <b>{{ c.level }}</b>
+                        </p>
+                    {% endif %}
+
+                    <p class="pc9-note">
+                        Thời lượng theo hệ thống:
+                        <b>{{ c.duration }}</b>
+                    </p>
+
+                    <!-- LỘ TRÌNH BÀI HỌC -->
+                    <h3 style="margin-top:17px">Lộ trình bài học</h3>
+                    {% for lesson in row.lessons %}
+                        <div class="pc9-class">
+                            <div class="pc9-class-top"><b>Bài {{ lesson.lesson_number }}. {{ lesson.title }}</b>{% if lesson.estimated_minutes %}<span class="pc9-status">{{ lesson.estimated_minutes }} phút</span>{% endif %}</div>
+                            {% if lesson.objectives %}<p><b>Mục tiêu:</b> {{ lesson.objectives|linebreaksbr }}</p>{% endif %}
+                            {% if lesson.content %}<p>{{ lesson.content|linebreaksbr }}</p>{% endif %}
+                            {% if lesson.preparation %}<p><b>Cần chuẩn bị:</b> {{ lesson.preparation|linebreaksbr }}</p>{% endif %}
+                            {% if lesson.material_url %}<p><a href="{{ lesson.material_url }}" target="_blank" rel="noopener noreferrer">Mở tài liệu bài học ↗</a></p>{% endif %}
+                        </div>
+                    {% empty %}
+                        <div class="pc9-empty">Chương trình bài học đang được trung tâm cập nhật.</div>
+                    {% endfor %}
+
+                    <!-- DANH SÁCH LỚP -->
+                    <h3 style="margin-top:17px">
+                            Các lớp thuộc khóa học
+                        </h3>
+
+                        {% for cls in row.classes %}
+
+                            <div class="pc9-class">
+
+                                <div class="pc9-class-top">
+
+                                    <b>{{ cls.class_name }}</b>
+
+                                    <span class="pc9-status
+                                        {% if cls.class_status == 'WAITING' %}
+                                            amber
+                                        {% elif cls.class_status == 'IN_PROGRESS' %}
+                                            green
+                                        {% endif %}">
+
+                                        {{ cls.get_class_status_display }}
+
+                                    </span>
+
+                                </div>
+
+                                <p>
+                                    Ngày bắt đầu:
+                                    {{ cls.start_date|date:"d/m/Y"|default:"Chờ cập nhật" }}
+                                </p>
+
+                                <p>
+                                    Sĩ số:
+                                    {{ cls.headcount }}/{{ cls.max_capacity }}
+                                    học viên
+                                    · Tối thiểu {{ cls.min_capacity }}
+                                    để đủ điều kiện mở lớp
+                                </p>
+
+                                {% if cls.headcount < cls.min_capacity %}
+
+                                    <p style="color:#94650E">
+                                        Lớp chưa đủ sĩ số tối thiểu.
+                                    </p>
+
+                                {% endif %}
+
+                            </div>
+
+                        {% empty %}
+
+                            <div class="pc9-empty">
+                                Chưa có lớp được cập nhật
+                                cho khóa học này.
+                                CSKH sẽ tư vấn lịch phù hợp.
+                            </div>
+
+                        {% endfor %}
+
+                    <!-- ĐĂNG KÝ HỌC TIẾP -->
+                    {% if row.can_request %}
+
+                    <form method="post"
+                          action="{% url 'portal:courses' %}"
+                          class="pc9-form">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="course_id"
+                               value="{{ c.pk }}">
+
+                        <h3>
+                            Gửi yêu cầu đăng ký học tiếp
+                        </h3>
+
+                        <label>
+                            Lớp mong muốn
+                        </label>
+
+                        <select name="class_id">
+
+                            <option value="">
+                                Để CSKH tư vấn
+                            </option>
+
+                            {% for cls in row.classes %}
+
+                                <option value="{{ cls.pk }}">
+                                    {{ cls.class_name }}
+                                    —
+                                    {{ cls.get_class_status_display }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <label>
+                            Ghi chú cho CSKH
+                        </label>
+
+                        <textarea name="ghi_chu"
+                                  maxlength="1000"
+                                  placeholder="Ví dụ: Em muốn học buổi tối sau khi hoàn thành khóa hiện tại..."></textarea>
+
+                        <p class="pc9-note"
+                           style="margin-bottom:12px">
+                            Sau khi gửi, yêu cầu sẽ được
+                            chuyển cho CSKH.
+                            Chưa tự xác nhận đăng ký
+                            hay bắt đầu học.
+                        </p>
+
+                        <button type="submit"
+                                class="pc9-btn">
+                            Gửi yêu cầu đăng ký
+                        </button>
+
+                    </form>
+
+                    {% endif %}
+
+                </div>
+
+            </details>
+
+        </article>
+
+        {% endwith %}
+
+        {% empty %}
+
+        <div class="pc9-empty">
+            Không có khóa học phù hợp
+            với bộ lọc hiện tại.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="pc9-footer">
+        Thông tin khóa học, lớp và trạng thái được lấy
+        từ dữ liệu CRM. Lịch học và việc ghi danh
+        phải được trung tâm xác nhận.
+    </div>
+
+</div>
+{% endblock %}

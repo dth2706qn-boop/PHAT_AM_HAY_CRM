@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Hội thoại #{{ c.pk }} | Phát Âm Hay CRM{% endblock %}
+{% block eyebrow %}Hội thoại nội bộ{% endblock %}
+{% block content %}
+<style>
+/* Hội thoại kiểu Messenger: học viên bên trái (bong bóng xám + avatar), trung tâm bên phải (bong bóng đỏ).
+   Đặt ngay trong trang để không phụ thuộc app.css / bộ nhớ đệm trình duyệt. */
+.chat-scroll .fbm-row{display:flex;align-items:flex-end;gap:8px;width:100%;margin:2px 0}
+.chat-scroll .fbm-row.in{justify-content:flex-start}
+.chat-scroll .fbm-row.out{justify-content:flex-end}
+.chat-scroll .fbm-col{display:flex;flex-direction:column;max-width:65%;min-width:0}
+.chat-scroll .fbm-row.in .fbm-col{align-items:flex-start}
+.chat-scroll .fbm-row.out .fbm-col{align-items:flex-end}
+.chat-scroll .fbm-avatar{flex:none;width:30px;height:30px;border-radius:50%;background:#e4e6eb;color:#4b4f56;display:grid;place-items:center;font-size:13px;font-weight:700;margin-bottom:18px}
+.chat-scroll .fbm-who{font-size:13px;color:#8a8d91;margin:0 12px 3px;line-height:1.3}
+.chat-scroll .fbm-bubble{padding:8px 13px;border-radius:18px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;white-space:normal}
+.chat-scroll .fbm-row.in .fbm-bubble{background:#f0f2f5;color:#050505;border-bottom-left-radius:5px}
+.chat-scroll .fbm-row.out .fbm-bubble{background:#d70f1d;color:#fff;border-bottom-right-radius:5px}
+.chat-scroll .fbm-row.out .fbm-bubble a{color:#fff;text-decoration:underline}
+.chat-scroll .fbm-time{font-size:12px;color:#a0a3a8;margin:3px 12px 0}
+.chat-scroll{background:#fff}
+</style>
+<div class="page-heading"><div><div class="eyebrow">Hội thoại #{{ c.pk }} · {{ c.get_conversation_type_display }}</div><h1>{{ c.student.full_name }}</h1><p>Bắt đầu {{ c.started_at|date:"d/m/Y H:i" }} · {{ msgs|length }} tin nhắn{% if unread_count %} · <span class="chat-new-badge">{{ unread_count }} tin mới</span>{% endif %}</p></div>
+<div class="action-bar">{% if can_create_ticket %}<a class="btn btn-primary" href="{% url 'care:ticket_create' %}?student={{ c.student_id }}&conversation={{ c.pk }}">Tạo yêu cầu hỗ trợ từ hội thoại</a>{% endif %}<a class="btn btn-light" href="{% url 'care:conversation_list' %}">Danh sách hội thoại</a></div></div>
+<div class="chat-layout">
+  <div class="card"><div class="card-body chat-panel">
+    <div class="chat-scroll" id="chatScroll" aria-label="Lịch sử tin nhắn">
+      {% for m in msgs %}{% ifchanged m.sent_at.date %}<div class="chat-day">{{ m.sent_at|date:"d/m/Y" }}</div>{% endifchanged %}
+        {% if m.message_id > first_unread_after and m.sender_id != user.id %}{% ifchanged %}<div class="chat-day" id="firstNew" style="background:#ffe8ea;color:#b90010">Tin nhắn mới</div>{% endifchanged %}{% endif %}
+        {% if m.sender_id == c.student.user_id %}
+        {# Học viên: bên trái, có avatar – giống Messenger #}
+        <div class="fbm-row in">
+          <span class="fbm-avatar" title="{{ c.student.full_name }}">{{ c.student.full_name|slice:":1"|upper }}</span>
+          <div class="fbm-col">
+            <span class="fbm-who">{{ c.student.full_name }} · Học viên</span>
+            <div class="fbm-bubble">{{ m.content|default:""|linebreaksbr }}{% if m.attachment_url %}<div><a href="{{ m.attachment_url }}" target="_blank" rel="noopener noreferrer">Tệp đính kèm ↗</a></div>{% endif %}</div>
+            <span class="fbm-time">{{ m.sent_at|date:"H:i" }}</span>
+          </div>
+        </div>
+        {% else %}
+        {# Trung tâm (CSKH, Trợ giảng, Giáo viên, Quản lý): bên phải #}
+        <div class="fbm-row out">
+          <div class="fbm-col">
+            <span class="fbm-who">{{ m.sender.staff_profile.staff_name|default:m.sender.get_full_name|default:m.sender.username }}{% if m.sender.staff_profile %} · {{ m.sender.staff_profile.get_staff_type_display }}{% endif %}{% if m.sender_id == user.id %} (bạn){% endif %}</span>
+            <div class="fbm-bubble">{{ m.content|default:""|linebreaksbr }}{% if m.attachment_url %}<div><a href="{{ m.attachment_url }}" target="_blank" rel="noopener noreferrer">Tệp đính kèm ↗</a></div>{% endif %}</div>
+            <span class="fbm-time">{{ m.sent_at|date:"H:i" }}</span>
+          </div>
+        </div>
+        {% endif %}
+      {% empty %}<div class="empty-state">Chưa có tin nhắn.</div>{% endfor %}
+    </div>
+    {% if c.channel == 'CRM_CHAT' %}<form method="post" class="chat-compose">{% csrf_token %}
+      <textarea class="form-control" name="content" rows="2" placeholder="Nhập nội dung tin nhắn..." aria-label="Nội dung tin nhắn"></textarea>
+      <div class="d-flex flex-column gap-2"><input class="form-control form-control-sm" style="width:220px" name="attachment_url" placeholder="Link tệp đính kèm (nếu có)" aria-label="Link tệp đính kèm"><button class="btn btn-primary">Gửi tin nhắn</button></div></form>{% endif %}
+  </div></div>
+  <div>
+    <div class="card section-card mb-3"><div class="card-body"><h3>Học viên</h3>
+      <p class="mb-1"><strong>{{ c.student.full_name }}</strong> · {{ c.student.code }}</p>
+      {% if can_see_contact %}<p class="small text-muted mb-2">{{ c.student.phone }}{% if c.student.email %} · {{ c.student.email }}{% endif %}</p>{% endif %}
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'students:student_360' c.student_id %}">Mở hồ sơ học viên</a></div></div>
+    <div class="card section-card mb-3"><div class="card-body"><h3>Yêu cầu hỗ trợ liên quan</h3>{% for t in tickets %}<div class="small py-1 border-bottom"><a href="{% url 'care:ticket_detail' t.pk %}">CT{{ t.pk }} {{ t.title }}</a> {{ t|badge:"ticket_status" }}{% if t.assigned_to %}<div class="text-muted">Phụ trách: {{ t.assigned_to.staff_name }}</div>{% endif %}</div>{% empty %}<p class="text-muted small mb-0">Chưa có yêu cầu hỗ trợ. Chỉ tạo khi vấn đề cần theo dõi và xử lý có trách nhiệm.</p>{% endfor %}</div></div>
+    {% if fb_messages %}<div class="card section-card"><div class="card-body"><h3>Tin nhắn Facebook đã liên kết</h3>{% for f in fb_messages %}<div class="small border-bottom py-1">{{ f.received_at|date:"d/m H:i" }} – {{ f.content|default:"(tệp)" }}</div>{% endfor %}</div></div>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script>(()=>{const c=document.getElementById('chatScroll'),n=document.getElementById('firstNew');if(!c)return;if(n){c.scrollTop=n.offsetTop-c.offsetTop-20;}else{c.scrollTop=c.scrollHeight;}})();</script>{% endblock %}

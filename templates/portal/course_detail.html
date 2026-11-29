@@ -1,0 +1,57 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ course.course_name }} | Khóa học{% endblock %}
+{% block content %}
+<style>
+.student-flow{--red:#d90000;--ink:#292126;--muted:#80757b;--line:#eee5e1;max-width:1100px;margin:auto;color:var(--ink)}
+.sf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.sf-kicker{font-size:12px;font-weight:700;letter-spacing:1.4px;color:var(--red);text-transform:uppercase}
+.sf-head h1{font-size:27px;font-weight:700;margin:5px 0}
+.sf-sub{font-size:13px;color:var(--muted);line-height:1.7}
+.sf-back,.sf-link,.sf-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:12px;border:1px solid #efd8d2;background:#fff;color:var(--red);font-size:13px;font-weight:700;text-decoration:none}
+.sf-btn.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.sf-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:19px;margin:0 0 15px}
+.sf-panel h2{font-size:16px;font-weight:700;margin:0 0 12px}
+.sf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.sf-card{display:block;padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff;text-decoration:none;color:inherit;transition:.2s}
+.sf-card:hover{border-color:#e6b8ae;transform:translateY(-2px);box-shadow:0 8px 20px #3920200d}
+.sf-card small{display:block;color:var(--red);font-size:12px;font-weight:700;margin-bottom:7px}
+.sf-card b{display:block;font-size:14px;font-weight:700}
+.sf-card p{font-size:13px;color:var(--muted);line-height:1.7;margin:7px 0 0}
+.sf-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sf-chip{display:inline-flex;padding:5px 9px;border-radius:20px;background:#f6f1ef;color:#766970;font-size:12px;font-weight:700}
+.sf-empty{padding:22px;text-align:center;background:#fff;border:1px dashed #e6d9d4;border-radius:15px;color:var(--muted);font-size:13px}
+.sf-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.sf-row:last-child{border-bottom:0}
+.sf-row b{font-size:13px}
+.sf-row p{font-size:13px;color:var(--muted);margin:4px 0 0}
+@media(max-width:650px){.sf-head h1{font-size:22px}.sf-panel{padding:14px}}
+</style>
+<div class="student-flow">
+ <header class="sf-head">
+  <div><div class="sf-kicker">Chương trình học</div><h1>{{ course.course_name }}</h1>
+   <p class="sf-sub">{{ course.description|default:"Thông tin và lộ trình của khóa học."|linebreaksbr }}</p>
+   <div class="sf-meta"><span class="sf-chip">{{ course.get_category_display|default:"Chưa phân loại" }}</span><span class="sf-chip">{{ course.duration }} buổi</span>{% if course.level %}<span class="sf-chip">{{ course.level }}</span>{% endif %}</div>
+  </div><a class="sf-back" href="{% url 'portal:courses' %}">← Danh sách khóa học</a>
+ </header>
+ <section class="sf-panel"><h2>🏫 Lớp học của bạn</h2>
+  <div class="sf-grid">
+  {% for e in enrollments %}
+   {% if e.class_obj %}
+    <a class="sf-card" href="{% url 'portal:class_detail' e.class_obj.pk %}">
+     <small>{{ e.get_enrollment_status_display }}</small><b>{{ e.class_obj.class_name }}</b>
+     <p>{{ e.class_obj.start_date|date:"d/m/Y"|default:"Chưa xác định ngày bắt đầu" }}{% if e.class_obj.end_date %} – {{ e.class_obj.end_date|date:"d/m/Y" }}{% endif %}</p>
+     <div class="sf-meta"><span class="sf-chip">{{ e.class_obj.get_class_status_display }}</span><span class="sf-chip">Mở không gian lớp →</span></div>
+    </a>
+   {% else %}
+    <div class="sf-empty">Bạn đã đăng ký khóa học này nhưng chưa được xếp lớp.</div>
+   {% endif %}
+  {% empty %}<div class="sf-empty">Bạn chưa có lượt đăng ký khóa học này.</div>{% endfor %}
+  </div>
+ </section>
+ <section class="sf-panel"><h2>📖 Lộ trình bài học</h2>
+  {% for lesson in lessons %}
+   <div class="sf-row"><div><b>Bài {{ lesson.lesson_number }} · {{ lesson.title }}</b><p>{{ lesson.objectives|default:lesson.content|truncatechars:130 }}</p></div><span class="sf-chip">{% if lesson.estimated_minutes %}{{ lesson.estimated_minutes }} phút{% else %}Bài học{% endif %}</span></div>
+  {% empty %}<div class="sf-empty">Chương trình bài học đang được cập nhật.</div>{% endfor %}
+ </section>
+</div>
+{% endblock %}

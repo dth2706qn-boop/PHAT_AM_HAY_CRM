@@ -1,0 +1,136 @@
+$ python --version
+Python 3.13.18
+
+$ python -m django --version
+5.2.18
+
+$ python manage.py check
+System check identified no issues (0 silenced).
+
+$ python manage.py makemigrations --check --dry-run
+No changes detected
+
+$ python manage.py showmigrations
+accounts
+ [X] 0001_initial
+ [X] 0002_initial
+ [X] 0003_seed_roles
+admin
+ [X] 0001_initial
+ [X] 0002_logentry_remove_auto_add
+ [X] 0003_logentry_add_action_flag_choices
+auth
+ [X] 0001_initial
+ [X] 0002_alter_permission_name_max_length
+ [X] 0003_alter_user_email_max_length
+ [X] 0004_alter_user_username_opts
+ [X] 0005_alter_user_last_login_null
+ [X] 0006_require_contenttypes_0002
+ [X] 0007_alter_validators_add_error_messages
+ [X] 0008_alter_user_username_max_length
+ [X] 0009_alter_user_last_name_max_length
+ [X] 0010_alter_group_name_max_length
+ [X] 0011_update_proxy_permissions
+ [X] 0012_alter_user_first_name_max_length
+care
+ [X] 0001_initial
+ [X] 0002_initial
+contenttypes
+ [X] 0001_initial
+ [X] 0002_remove_content_type_name
+crm
+ [X] 0001_initial
+ [X] 0002_initial
+feedback
+ [X] 0001_initial
+ [X] 0002_initial
+learning
+ [X] 0001_initial
+ [X] 0002_initial
+pronunciation
+ [X] 0001_initial
+ [X] 0002_initial
+sessions
+ [X] 0001_initial
+students
+ [X] 0001_initial
+ [X] 0002_initial
+training
+ [X] 0001_initial
+
+$ python manage.py test -v 2
+test_invalid_account_status_rejected_by_db (apps.accounts.tests.AccountTests.test_invalid_account_status_rejected_by_db) ... ok
+test_locked_account_cannot_login (apps.accounts.tests.AccountTests.test_locked_account_cannot_login) ... ok
+test_multiple_roles_allowed (apps.accounts.tests.AccountTests.test_multiple_roles_allowed) ... ok
+test_one_account_per_student (apps.accounts.tests.AccountTests.test_one_account_per_student) ... ok
+test_password_is_hashed (apps.accounts.tests.AccountTests.test_password_is_hashed) ... ok
+test_roles_seeded (apps.accounts.tests.AccountTests.test_roles_seeded) ... ok
+test_user_role_pair_unique (apps.accounts.tests.AccountTests.test_user_role_pair_unique) ... ok
+test_all_erd_tables_exist_with_expected_pk (apps.accounts.tests.SchemaStructureTests.test_all_erd_tables_exist_with_expected_pk) ... ok
+test_attendance_uses_enrollment_not_student (apps.accounts.tests.SchemaStructureTests.test_attendance_uses_enrollment_not_student) ... ok
+test_out_of_scope_tables_not_created (apps.accounts.tests.SchemaStructureTests.test_out_of_scope_tables_not_created) ... ok
+test_user_role_has_composite_primary_key (apps.accounts.tests.SchemaStructureTests.test_user_role_has_composite_primary_key) ... ok
+test_closed_ticket_requires_closed_at (apps.care.tests.CareTicketTests.test_closed_ticket_requires_closed_at) ... ok
+test_full_ticket_lifecycle (apps.care.tests.CareTicketTests.test_full_ticket_lifecycle) ... ok
+test_renewal_type_not_in_mvp (apps.care.tests.CareTicketTests.test_renewal_type_not_in_mvp) ... ok
+test_student_creates_own_ticket_only (apps.care.tests.CareTicketTests.test_student_creates_own_ticket_only) ... ok
+test_converted_status_requires_student (apps.crm.tests.LeadTests.test_converted_status_requires_student) ... ok
+test_default_status_new_and_phone_not_unique (apps.crm.tests.LeadTests.test_default_status_new_and_phone_not_unique) ... ok
+test_interactions_history (apps.crm.tests.LeadTests.test_interactions_history) ... ok
+test_invalid_status_rejected_by_db (apps.crm.tests.LeadTests.test_invalid_status_rejected_by_db) ... ok
+test_required_fields (apps.crm.tests.LeadTests.test_required_fields) ... ok
+test_admin_login_page_ok (apps.dashboard.tests.SkeletonAccessTests.test_admin_login_page_ok) ... ok
+test_home_redirects_to_login_when_anonymous (apps.dashboard.tests.SkeletonAccessTests.test_home_redirects_to_login_when_anonymous) ... ok
+test_logged_in_home_and_module_pages (apps.dashboard.tests.SkeletonAccessTests.test_logged_in_home_and_module_pages) ... ok
+test_login_page_ok (apps.dashboard.tests.SkeletonAccessTests.test_login_page_ok) ... ok
+test_rbac_blocks_other_roles (apps.dashboard.tests.SkeletonAccessTests.test_rbac_blocks_other_roles) ... ok
+test_reports_for_admin (apps.dashboard.tests.SkeletonAccessTests.test_reports_for_admin) ... ok
+test_staff_can_open_student_360 (apps.dashboard.tests.SkeletonAccessTests.test_staff_can_open_student_360) ... ok
+test_superuser_can_open_admin_and_all_model_pages (apps.dashboard.tests.SkeletonAccessTests.test_superuser_can_open_admin_and_all_model_pages) ... ok
+test_superuser_gets_admin_role (apps.dashboard.tests.SkeletonAccessTests.test_superuser_gets_admin_role) ... ok
+test_one_feedback_per_submission (apps.feedback.tests.FeedbackTests.test_one_feedback_per_submission) ... ok
+test_published_requires_reviewer_in_db (apps.feedback.tests.FeedbackTests.test_published_requires_reviewer_in_db) ... ok
+test_ta_drafts_teacher_publishes (apps.feedback.tests.FeedbackTests.test_ta_drafts_teacher_publishes) ... ok
+test_attempt_number_unique_per_recipient (apps.learning.tests.AssignmentFlowTests.test_attempt_number_unique_per_recipient) ... ok
+test_file_url_must_be_cloud_link (apps.learning.tests.AssignmentFlowTests.test_file_url_must_be_cloud_link) ... ok
+test_late_submission_recorded (apps.learning.tests.AssignmentFlowTests.test_late_submission_recorded) ... ok
+test_no_resubmit_means_max_one_attempt_check (apps.learning.tests.AssignmentFlowTests.test_no_resubmit_means_max_one_attempt_check) ... ok
+test_other_student_cannot_submit (apps.learning.tests.AssignmentFlowTests.test_other_student_cannot_submit) ... ok
+test_recipient_must_be_in_assignment_class (apps.learning.tests.AssignmentFlowTests.test_recipient_must_be_in_assignment_class) ... ok
+test_resubmission_respects_max_attempts_and_keeps_history (apps.learning.tests.AssignmentFlowTests.test_resubmission_respects_max_attempts_and_keeps_history) ... ok
+test_single_attempt_when_resubmission_not_allowed (apps.learning.tests.AssignmentFlowTests.test_single_attempt_when_resubmission_not_allowed) ... ok
+test_ta_cannot_publish (apps.learning.tests.AssignmentFlowTests.test_ta_cannot_publish) ... ok
+test_teacher_publish_creates_recipients (apps.learning.tests.AssignmentFlowTests.test_teacher_publish_creates_recipients) ... ok
+test_can_record_again_after_improved (apps.pronunciation.tests.PronunciationTests.test_can_record_again_after_improved) ... ok
+test_db_blocks_two_open_records_same_code (apps.pronunciation.tests.PronunciationTests.test_db_blocks_two_open_records_same_code) ... ok
+test_history_rejects_invalid_transition_in_db (apps.pronunciation.tests.PronunciationTests.test_history_rejects_invalid_transition_in_db) ... ok
+test_inactive_code_not_selectable (apps.pronunciation.tests.PronunciationTests.test_inactive_code_not_selectable) ... ok
+test_one_profile_per_student_and_unique_error_code (apps.pronunciation.tests.PronunciationTests.test_one_profile_per_student_and_unique_error_code) ... ok
+test_repeat_open_error_appends_note_not_duplicate (apps.pronunciation.tests.PronunciationTests.test_repeat_open_error_appends_note_not_duplicate) ... ok
+test_status_must_follow_sequence_and_history_is_logged (apps.pronunciation.tests.PronunciationTests.test_status_must_follow_sequence_and_history_is_logged) ... ok
+test_ta_cannot_confirm_error (apps.pronunciation.tests.PronunciationTests.test_ta_cannot_confirm_error) ... ok
+test_teacher_records_error_with_status_new (apps.pronunciation.tests.PronunciationTests.test_teacher_records_error_with_status_new) ... ok
+test_active_enrollment_requires_class (apps.students.tests.EnrollmentRuleTests.test_active_enrollment_requires_class) ... ok
+test_cancelled_enrollment_ignored_for_overlap (apps.students.tests.EnrollmentRuleTests.test_cancelled_enrollment_ignored_for_overlap) ... ok
+test_class_must_belong_to_enrollment_course (apps.students.tests.EnrollmentRuleTests.test_class_must_belong_to_enrollment_course) ... ok
+test_non_overlapping_classes_allowed (apps.students.tests.EnrollmentRuleTests.test_non_overlapping_classes_allowed) ... ok
+test_overlapping_classes_rejected (apps.students.tests.EnrollmentRuleTests.test_overlapping_classes_rejected) ... ok
+test_payment_confirmation_must_be_consistent (apps.students.tests.EnrollmentRuleTests.test_payment_confirmation_must_be_consistent) ... ok
+test_same_student_same_class_twice_rejected (apps.students.tests.EnrollmentRuleTests.test_same_student_same_class_twice_rejected) ... ok
+test_student_can_have_many_enrollments (apps.students.tests.EnrollmentRuleTests.test_student_can_have_many_enrollments) ... ok
+test_cannot_convert_unregistered_lead (apps.students.tests.LeadConversionTests.test_cannot_convert_unregistered_lead) ... ok
+test_cannot_convert_without_payment (apps.students.tests.LeadConversionTests.test_cannot_convert_without_payment) ... ok
+test_convert_creates_student_and_enrollment (apps.students.tests.LeadConversionTests.test_convert_creates_student_and_enrollment) ... ok
+test_link_lead_to_existing_student (apps.students.tests.LeadConversionTests.test_link_lead_to_existing_student) ... ok
+test_one_lead_creates_at_most_one_student (apps.students.tests.LeadConversionTests.test_one_lead_creates_at_most_one_student) ... ok
+test_teacher_cannot_convert (apps.students.tests.LeadConversionTests.test_teacher_cannot_convert) ... ok
+test_db_unique_session_enrollment (apps.training.tests.AttendanceTests.test_db_unique_session_enrollment) ... ok
+test_enrollment_of_other_class_rejected (apps.training.tests.AttendanceTests.test_enrollment_of_other_class_rejected) ... ok
+test_record_attendance_and_student_derived_from_enrollment (apps.training.tests.AttendanceTests.test_record_attendance_and_student_derived_from_enrollment) ... ok
+test_unassigned_staff_cannot_record (apps.training.tests.AttendanceTests.test_unassigned_staff_cannot_record) ... ok
+test_activation_requires_teacher_and_schedule (apps.training.tests.ClassRuleTests.test_activation_requires_teacher_and_schedule) ... ok
+test_duplicate_staff_assignment_rejected (apps.training.tests.ClassRuleTests.test_duplicate_staff_assignment_rejected) ... ok
+test_end_date_not_before_start_date (apps.training.tests.ClassRuleTests.test_end_date_not_before_start_date) ... ok
+test_session_number_unique_in_class (apps.training.tests.ClassRuleTests.test_session_number_unique_in_class) ... ok
+Ran 73 tests in 21.839s
+OK

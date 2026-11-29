@@ -1,0 +1,236 @@
+{% extends "portal/base.html" %}
+{% block title %}Trang chủ{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Chỉ áp dụng cho trang chủ V9, không ảnh hưởng trang quản trị hoặc các màn hình khác. */
+.pah9{--red:#DB0000;--ink:#211B1D;--muted:#766A70;--line:#EEE5E0;color:var(--ink)}
+.pah9 *{box-sizing:border-box}
+.pah9 a{text-decoration:none}
+.pah9 .pah9-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:20px}
+.pah9 .pah9-main,.pah9 .pah9-aside{min-width:0}
+.pah9 .pah9-today{font-size:13px;font-weight:700;color:#96858A;margin:0 0 14px}
+.pah9 .pah9-hero{position:relative;min-height:210px;overflow:hidden;border-radius:27px;border:1px solid #F6DEDA;padding:32px;background:linear-gradient(115deg,#FFF3EF 0%,#FFE8E4 63%,#FFDFDB 100%)}
+.pah9 .pah9-hero:after{content:"";position:absolute;right:-10px;bottom:-65px;width:330px;height:130px;border-radius:50%;background:rgba(255,255,255,.43)}
+.pah9 .pah9-hero-copy{position:relative;z-index:2;max-width:57%}
+.pah9 .pah9-greet{display:inline-block;background:rgba(255,255,255,.85);color:#C00009;border-radius:100px;padding:7px 13px;font-size:13px;font-weight:700}
+.pah9 .pah9-hero h1{font-size:clamp(25px,2.65vw,37px);font-weight:700;letter-spacing:-.04em;line-height:1.2;margin:15px 0 10px;color:#251A1D}
+.pah9 .pah9-hero h1 strong{color:var(--red)}
+.pah9 .pah9-hero p{font-size:13px;color:#806970;line-height:1.8;margin:0 0 16px}
+.pah9 .pah9-btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;border:1px solid var(--red);background:var(--red);color:#fff!important;border-radius:100px;padding:10px 18px;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;transition:background .2s,transform .2s}
+.pah9 .pah9-btn:hover{background:#B90000;transform:translateY(-1px)}
+.pah9 .pah9-btn.outline{color:var(--red)!important;background:#fff;border-color:#F1BEB8}
+.pah9 .pah9-btn.outline:hover{background:#FFF1EF}
+.pah9 .pah9-btn.small{padding:8px 13px;font-size:13px}
+.pah9 .pah9-owl{position:absolute;z-index:2;right:6px;bottom:-4px;width:210px;height:210px;filter:drop-shadow(0 12px 13px rgba(136,0,0,.09))}
+.pah9 .pah9-talk{position:absolute;right:220px;top:30px;z-index:3;max-width:185px;min-width:135px;background:rgba(255,255,255,.95);border:1px solid #F6D8D3;border-radius:18px;padding:12px 14px;box-shadow:0 10px 22px rgba(110,35,30,.07);font-size:13px;line-height:1.55;color:#66474F}
+.pah9 .pah9-talk b{display:block;color:#C6000E;margin-bottom:4px}
+.pah9 .pah9-talk:after{content:"";position:absolute;right:-7px;top:28px;width:13px;height:13px;transform:rotate(45deg);background:#fff;border-top:1px solid #F6D8D3;border-right:1px solid #F6D8D3}
+.pah9 .pah9-progress{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:21px;padding:19px 21px;box-shadow:0 5px 17px rgba(50,25,20,.03)}
+.pah9 .pah9-progress-head{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.pah9 .pah9-progress-icon{width:45px;height:45px;border-radius:13px;background:#FFF0ED;color:var(--red);display:grid;place-items:center;flex:none}
+.pah9 .pah9-progress-icon .ico{width:22px;height:22px}
+.pah9 .pah9-grow{flex:1;min-width:0}
+.pah9 .pah9-progress h2{font-weight:700;font-size:15px;margin:0 0 3px}
+.pah9 .pah9-progress p{margin:0;font-size:13px;color:var(--muted)}
+.pah9 .pah9-percent{background:#FFF0ED;color:var(--red);border-radius:25px;padding:8px 12px;font-weight:700;font-size:17px}
+.pah9 .pah9-track{height:12px;background:#F2EAE8;border-radius:99px;overflow:hidden}
+.pah9 .pah9-track-fill{height:100%;display:block;background:linear-gradient(90deg,#F04444,#DB0000);border-radius:99px}
+.pah9 .pah9-progress-foot{display:flex;justify-content:space-between;gap:10px;color:#9B878A;font-size:12px;margin-top:9px}
+.pah9 .pah9-next{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid var(--line);border-radius:19px;padding:13px 16px;margin-top:14px}
+.pah9 .pah9-day{background:#FFF0EC;color:#D20010;border-radius:14px;min-width:64px;padding:9px;text-align:center}
+.pah9 .pah9-day b{display:block;font-size:16px;white-space:nowrap}
+.pah9 .pah9-day small{font-size:12px}
+.pah9 .pah9-next h3{font-size:14px;font-weight:700;margin:0 0 4px}
+.pah9 .pah9-next p{font-size:13px;color:var(--muted);margin:0}
+.pah9 .pah9-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.pah9 .pah9-stat{display:flex;align-items:center;gap:10px;min-width:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px 11px;box-shadow:0 4px 12px rgba(50,25,20,.025)}
+.pah9 .pah9-stat:hover{border-color:#F1CBC4}
+.pah9 .pah9-stat-icon{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:13px;color:#CD8600;background:#FFF2D9}
+.pah9 .pah9-stat-icon.lav{color:#7751D2;background:#F0EAFE}
+.pah9 .pah9-stat-icon.mint{color:#128B65;background:#E5F5EC}
+.pah9 .pah9-stat-icon.blue{color:#327DE0;background:#EAF2FF}
+.pah9 .pah9-stat-icon .ico{width:19px;height:19px}
+.pah9 .pah9-stat small{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+.pah9 .pah9-stat b{display:block;font-size:23px;font-weight:700;color:var(--ink);line-height:1.3}
+.pah9 .pah9-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:25px 0 12px}
+.pah9 .pah9-section-head h2{font-weight:700;font-size:18px;margin:0}
+.pah9 .pah9-section-head a{color:var(--red);font-size:13px;font-weight:700}
+.pah9 .pah9-tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pah9 .pah9-task{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;min-width:0}
+.pah9 .pah9-task h3{font-weight:700;font-size:15px;margin:10px 0 5px}
+.pah9 .pah9-task p{font-size:13px;color:var(--muted);margin:0 0 13px}
+.pah9 .pah9-tag{display:inline-block;padding:5px 11px;border-radius:100px;background:#FFE8E4;color:#BE0010;font-size:12px;font-weight:700}
+.pah9 .pah9-tag.green{background:#E4F5EA;color:#16865F}
+.pah9 .pah9-current{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pah9 .pah9-current-col{flex:1;min-width:165px}
+.pah9 .pah9-current-col small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.pah9 .pah9-current-col b{font-size:13px;line-height:1.5}
+.pah9 .pah9-current-title{font-size:14px;font-weight:700;margin-bottom:10px}
+.pah9 .pah9-profile-link{font-size:13px;color:var(--red);font-weight:700}
+.pah9 .pah9-aside{background:#F8F5F2;border:1px solid #F1E9E5;border-radius:23px;padding:21px 17px}
+.pah9 .pah9-aside-title{font-size:20px;font-weight:700;margin:0 0 16px;display:flex;align-items:center;gap:9px}
+.pah9 .pah9-aside-title:before{content:"";display:block;width:5px;height:24px;border-radius:5px;background:var(--red)}
+.pah9 .pah9-side-title{font-size:14px;font-weight:700;margin:22px 0 12px;display:flex;align-items:center;gap:7px}
+.pah9 .pah9-side-title:before{content:"";background:var(--red);border-radius:100%;width:6px;height:6px;flex:none}
+.pah9 .pah9-side-card{background:#fff;border:1px solid #F1E5E1;border-radius:22px;padding:16px;margin:0 0 11px}
+.pah9 .pah9-side-card.fixed{border-left:3px solid var(--red)}
+.pah9 .pah9-side-card.blue{background:#DDECFD;border-color:#D6E6FA}
+.pah9 .pah9-side-card.violet{background:#EDE8FA;border-color:#E4DDF6}
+.pah9 .pah9-side-card.yellow{background:#FFF0D1;border-color:#F4E6C8}
+.pah9 .pah9-side-card.mint{background:#D8F4E9;border:0;margin:0;transform:rotate(1deg);box-shadow:0 13px 22px -17px #0005}
+.pah9 .pah9-side-top{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:12px;font-weight:700;color:#74676B;margin-bottom:10px}
+.pah9 .pah9-side-top span{border-radius:100px;background:rgba(255,255,255,.76);padding:5px 9px;white-space:nowrap}
+.pah9 .pah9-side-card b{display:block;font-size:14px;line-height:1.5}
+.pah9 .pah9-side-card p{font-size:13px;line-height:1.6;color:#79666D;margin:5px 0 0}
+.pah9 .pah9-side-card a{display:inline-flex;align-items:center;background:#fff;border-radius:11px;padding:8px 12px;margin-top:10px;font-size:12px;font-weight:700;color:#292025}
+.pah9 .pah9-side-card.fixed a{color:var(--red);background:#FFF0ED}
+.pah9 .pah9-feedback-wrap{border:2px dashed #BEB7B5;padding:13px;border-radius:26px;background:transparent;margin-top:9px}
+.pah9 .pah9-feedback-quote{background:rgba(255,255,255,.8);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.7;margin-top:8px}
+.pah9 .pah9-empty{font-size:13px;color:var(--muted);line-height:1.6}
+@media(max-width:1200px){.pah9 .pah9-layout{grid-template-columns:minmax(0,1fr) 290px;gap:14px}.pah9 .pah9-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pah9 .pah9-owl{width:165px;height:165px}.pah9 .pah9-talk{right:167px;max-width:150px;font-size:12px}.pah9 .pah9-hero-copy{max-width:60%}}
+@media(max-width:950px){.pah9 .pah9-layout{grid-template-columns:1fr}.pah9 .pah9-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.pah9 .pah9-aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.pah9 .pah9-aside-title,.pah9 .pah9-side-title,.pah9 .pah9-feedback-wrap{grid-column:1/-1}.pah9 .pah9-owl{width:210px;height:210px}.pah9 .pah9-talk{right:220px;max-width:185px}.pah9 .pah9-hero-copy{max-width:57%}}
+@media(max-width:700px){.pah9 .pah9-hero{padding:22px;min-height:0}.pah9 .pah9-hero-copy{max-width:100%;padding-bottom:110px}.pah9 .pah9-hero h1{max-width:310px;font-size:27px}.pah9 .pah9-owl{right:5px;bottom:-10px;width:130px;height:130px}.pah9 .pah9-talk{right:118px;top:auto;bottom:21px;width:175px;min-width:0;padding:9px 11px}.pah9 .pah9-next{align-items:flex-start;flex-wrap:wrap}.pah9 .pah9-next .pah9-btn{margin-left:77px}.pah9 .pah9-tasks{grid-template-columns:1fr}.pah9 .pah9-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pah9 .pah9-aside{grid-template-columns:1fr}.pah9 .pah9-progress{padding:16px}.pah9 .pah9-progress-foot{flex-direction:column;gap:2px}}
+@media(max-width:380px){.pah9 .pah9-hero-copy{padding-bottom:125px}.pah9 .pah9-talk{right:104px;width:155px;font-size:12px}.pah9 .pah9-owl{width:120px;height:120px}.pah9 .pah9-stat{padding:11px 8px;gap:7px}.pah9 .pah9-stat-icon{width:33px;height:33px}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pah9">
+  <div class="pah9-today">{% now "l, d/m/Y" %}</div>
+  <div class="pah9-layout">
+    <div class="pah9-main">
+      <section class="pah9-hero">
+        <div class="pah9-hero-copy">
+          <span class="pah9-greet">Xin chào, {{ display_name }} 👋</span>
+          <h1>Học tốt từng ngày, <strong>tự tin nói tiếng Anh!</strong></h1>
+          <p>{% if active_enrollment %}Khóa học: <b>{{ active_enrollment.course.course_name }}</b>{% if active_enrollment.class_obj %} · Lớp <b>{{ active_enrollment.class_obj.class_name }}</b>{% endif %}{% else %}Chào mừng bạn đến với Phát Âm Hay. Mỗi ngày luyện một chút nhé!{% endif %}</p>
+          <a class="pah9-btn" href="{% url 'portal:classes' %}">Xem lớp của tôi →</a>
+        </div>
+        <div class="pah9-talk"><b>Cú Đỏ nhắn bạn:</b><span id="pah9Greeting">Chúc bạn học thật vui và tự tin hôm nay!</span></div>
+        <svg class="pah9-owl" viewBox="0 0 200 200" role="img" aria-label="Cú Đỏ tròn đeo tai nghe"><use href="#i-mascot"/></svg>
+      </section>
+
+      <!-- Chỉ số hiện có trong views.py là tỷ lệ NỘP BÀI, không phải tiến độ số buổi học. -->
+     
+<!-- THANH TIẾN ĐỘ KHÓA HỌC -->
+<section class="pah9-progress"
+         aria-label="Tiến độ khóa học">
+
+    <div class="pah9-progress-head">
+
+        <span class="pah9-progress-icon">
+            <svg class="ico">
+                <use href="#i-check"></use>
+            </svg>
+        </span>
+
+        <div class="pah9-grow">
+            <h2>Tiến độ khóa học</h2>
+
+            {% if course_total %}
+                <p>
+                    Đã diễn ra {{ course_done }}
+                    / {{ course_total }} buổi học
+                </p>
+            {% else %}
+                <p>Chưa có khóa học đang diễn ra</p>
+            {% endif %}
+        </div>
+
+        <span class="pah9-percent">
+            {{ course_pct|default:0 }}%
+        </span>
+
+    </div>
+
+    <div class="pah9-track"
+         role="progressbar"
+         aria-label="Tiến độ theo số buổi học"
+         aria-valuemin="0"
+         aria-valuemax="100"
+         aria-valuenow="{{ course_pct|default:0 }}">
+
+        <span class="pah9-track-fill"
+              style="width: {{ course_pct|default:0 }}%;">
+        </span>
+
+    </div>
+
+    <div class="pah9-progress-foot">
+        <span>Tiến độ theo buổi học</span>
+        <span>
+            {% if course_total %}
+                {{ course_done }}/{{ course_total }} buổi
+            {% else %}
+                Chờ cập nhật
+            {% endif %}
+        </span>
+    </div>
+
+</section>
+
+      {% if next_session %}
+      <div class="pah9-next">
+        <div class="pah9-day"><b>{{ next_session.session_date|date:"d/m" }}</b><small>{{ next_session.session_date|date:"D" }}</small></div>
+        <div class="pah9-grow"><h3>Buổi {{ next_session.session_number }} · {{ next_session.notes|default:"Nội dung học sẽ được cập nhật"|truncatechars:62 }}</h3><p>{{ next_session.session_date|date:"d/m/Y" }} · {{ next_session.start_time|time:"H:i" }}–{{ next_session.end_time|time:"H:i" }}</p></div>
+        <a class="pah9-btn outline small" href="{% url 'portal:classes' %}">Xem lịch lớp</a>
+      </div>
+      {% endif %}
+
+      <div class="pah9-stats">
+        <a class="pah9-stat" href="{% url 'portal:assignments' %}"><span class="pah9-stat-icon"><svg class="ico"><use href="#i-file"/></svg></span><span><small>Bài tập cần nộp</small><b>{{ todo_count }}</b></span></a>
+        <a class="pah9-stat" href="{% url 'portal:feedback' %}"><span class="pah9-stat-icon lav"><svg class="ico"><use href="#i-check"/></svg></span><span><small>Feedback giáo viên</small><b>{{ feedback_count }}</b></span></a>
+        <a class="pah9-stat" href="{% url 'portal:pronunciation' %}"><span class="pah9-stat-icon mint"><svg class="ico"><use href="#i-mic"/></svg></span><span><small>Lỗi phát âm đã cải thiện</small><b>{{ improved }}</b></span></a>
+        <a class="pah9-stat" href="{% url 'portal:support' %}"><span class="pah9-stat-icon blue"><svg class="ico"><use href="#i-heart"/></svg></span><span><small>Yêu cầu hỗ trợ mở</small><b>{{ open_tickets }}</b></span></a>
+      </div>
+
+      {% if active_enrollment %}
+      <div class="pah9-section-head"><h2>Khóa học đang tham gia</h2></div>
+      <section class="pah9-current">
+        <div class="pah9-current-col"><small>Khóa học</small><b>{{ active_enrollment.course.course_name }}</b></div>
+        <div class="pah9-current-col"><small>Lớp hiện tại</small><b>{% if active_enrollment.class_obj %}{{ active_enrollment.class_obj.class_name }}{% else %}Chưa xếp lớp{% endif %} · {% if active_enrollment.enrollment_status == 'ACTIVE' %}Đang học{% else %}{{ active_enrollment.get_enrollment_status_display }}{% endif %}</b></div>
+        <a class="pah9-btn small" href="{% url 'portal:classes' %}">Xem lớp của tôi →</a>
+        <a class="pah9-profile-link" href="{% url 'portal:profile' %}">Hồ sơ của tôi →</a>
+      </section>
+      {% endif %}
+    </div>
+
+    <aside class="pah9-aside" aria-label="Lịch học và việc cần nhớ">
+      <h2 class="pah9-aside-title">Lịch của tôi</h2>
+      <div class="pah9-side-card fixed">
+        <div class="pah9-side-top"><small>{% if active_enrollment.class_obj %}LỊCH LỚP · {{ active_enrollment.class_obj.class_name }}{% else %}LỊCH LỚP{% endif %}</small><span>Thực tế</span></div>
+        <b>{% if next_session %}Buổi tiếp theo: {{ next_session.session_date|date:"d/m/Y" }}{% else %}Chưa có lịch sắp tới{% endif %}</b>
+        <p>{% if next_session %}{{ next_session.start_time|time:"H:i" }}–{{ next_session.end_time|time:"H:i" }} · Lịch theo buổi do trung tâm cập nhật{% else %}Vui lòng theo dõi lịch lớp từ trung tâm{% endif %}</p>
+        <a href="{% url 'portal:classes' %}">Xem lịch đầy đủ</a>
+      </div>
+      <h3 class="pah9-side-title">Buổi học tiếp theo</h3>
+      {% for s in sessions|slice:':2' %}
+      <div class="pah9-side-card {% cycle 'blue' 'violet' %}">
+        <div class="pah9-side-top"><small>BUỔI {{ s.session_number }}</small><span>{{ s.session_date|date:"d/m" }}</span></div>
+        <b>{{ s.lesson_content|default:"Nội dung học sẽ được cập nhật"|truncatechars:70 }}</b>
+        <p>{{ s.session_date|date:"d/m/Y" }} · {{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}</p>
+        <a href="{% url 'portal:classes' %}">Xem chi tiết buổi học</a>
+      </div>
+      {% empty %}<p class="pah9-empty">Chưa có buổi học được xếp lịch.</p>{% endfor %}
+      <h3 class="pah9-side-title">Việc cần nhớ</h3>
+      {% if todo %}{% with r=todo.0 %}
+      <div class="pah9-side-card yellow"><div class="pah9-side-top"><small>BÀI TẬP</small><span>{% if r.assignment.due_at %}{{ r.assignment.due_at|date:"d/m" }}{% endif %}</span></div><b>{{ r.assignment.title }}</b><p>{% if r.assignment.due_at %}Hạn {{ r.assignment.due_at|date:"d/m/Y H:i" }}{% else %}Đang chờ nộp{% endif %}</p><a href="{% url 'portal:assignment_detail' r.pk %}">Nộp bài tập</a></div>
+      {% endwith %}{% endif %}
+      {% if feedbacks %}{% with f=feedbacks.0 %}
+      <div class="pah9-feedback-wrap"><div class="pah9-side-card mint"><div class="pah9-side-top"><small>✓ Feedback mới</small><span>{{ f.reviewed_at|date:"d/m" }}</span></div><div class="pah9-feedback-quote">{{ f.content|truncatechars:150 }}</div><a href="{% url 'portal:feedback' %}">Xem nhận xét</a></div></div>
+      {% endwith %}{% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  var h=new Date().getHours();
+  var text=h<11?'Chào buổi sáng! Chúc bạn học thật vui nhé.':h<14?'Buổi trưa vui vẻ! Nhớ dành ít phút ôn tập nhé.':h<18?'Buổi chiều học tập hiệu quả nhé. Mỗi ngày tiến bộ một chút!':'Buổi tối vui vẻ! Cú Đỏ chúc bạn học thật tốt.';
+  var element=document.getElementById('pah9Greeting');if(element)element.textContent=text;
+})();
+</script>
+{% endblock %}

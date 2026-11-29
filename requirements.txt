@@ -1,0 +1,2 @@
+# Python >= 3.10 (đã kiểm thử với Python 3.13)
+Django>=5.2,<5.3

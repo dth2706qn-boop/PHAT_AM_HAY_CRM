@@ -1,0 +1,475 @@
+erDiagram
+    LEAD {
+        integer lead_id PK
+        varchar_150 full_name
+        varchar_20 phone
+        varchar_254 email
+        varchar_50 lead_source
+        text learning_need
+        text initial_assessment
+        varchar_30 lead_status
+        bigint assigned_to FK
+        datetime created_at
+        datetime updated_at
+    }
+    CONSULTATION_LOG {
+        integer consultation_log_id PK
+        bigint lead_id FK
+        bigint performed_by FK
+        varchar_50 interaction_type
+        varchar_30 channel
+        text content
+        text result
+        datetime next_follow_up_at
+        datetime interaction_at
+        datetime updated_at
+        bigint updated_by FK
+    }
+    FACEBOOK_INBOUND_MESSAGE {
+        integer facebook_message_id PK
+        varchar_255 external_message_id UK
+        varchar_255 sender_id
+        varchar_150 sender_name
+        text content
+        varchar_1000 attachment_url
+        datetime received_at
+        varchar_30 verification_status
+        bigint linked_lead_id FK
+        bigint linked_student_id FK
+        bigint conversation_id FK
+        varchar_30 attachment_type
+        varchar_30 inquiry_type
+        datetime acknowledged_at
+        bigint acknowledged_by FK
+        bool is_demo
+    }
+    CONSULTATION_LOG_REVISION {
+        integer revision_id PK
+        bigint consultation_log_id FK
+        bigint edited_by FK
+        datetime edited_at
+        text old_content
+        text old_result
+        datetime old_next_follow_up_at
+        text new_content
+        text new_result
+        datetime new_next_follow_up_at
+        varchar_255 edit_reason
+    }
+    PLACEMENT_ASSESSMENT {
+        integer assessment_id PK
+        bigint lead_id FK
+        bigint requested_by FK
+        bigint assigned_teacher FK
+        text request_note
+        text candidate_work
+        varchar_255 audio_file
+        varchar_1000 audio_url
+        varchar_255 attachment_file
+        varchar_1000 attachment_url
+        varchar_20 assessment_status
+        datetime requested_at
+        datetime accepted_at
+        datetime started_at
+        datetime evaluated_at
+        datetime result_sent_at
+        datetime cancelled_at
+        varchar_255 cancel_reason
+        bigint evaluated_by FK
+        decimal pronunciation_score
+        decimal english_score
+        text pronunciation_result
+        text english_result
+        varchar_50 recommended_level
+        bigint recommended_course_id FK
+        text teacher_comment
+        datetime updated_at
+    }
+    PLACEMENT_ASSESSMENT_HISTORY {
+        integer history_id PK
+        bigint assessment_id FK
+        varchar_20 action
+        varchar_20 old_status
+        varchar_20 new_status
+        bigint performed_by FK
+        text note
+        text snapshot
+        datetime created_at
+    }
+    FACEBOOK_OUTBOUND_MESSAGE {
+        integer outbound_id PK
+        varchar_255 recipient_psid
+        text content
+        varchar_20 source
+        bigint sent_by FK
+        bigint reply_to_id FK
+        bigint linked_lead_id FK
+        bigint linked_student_id FK
+        varchar_20 messaging_type
+        varchar_40 message_tag
+        varchar_20 send_status
+        varchar_20 delivery_status
+        varchar_255 external_message_id UK
+        varchar_30 error_code
+        text error_message
+        datetime created_at
+        datetime sent_at
+        datetime delivered_at
+        datetime read_at
+        bool is_demo
+    }
+    FACEBOOK_WEBHOOK_EVENT {
+        integer webhook_event_id PK
+        varchar_128 event_key UK
+        varchar_30 event_type
+        varchar_255 sender_psid
+        text payload
+        varchar_20 process_status
+        text error_message
+        integer delivery_count
+        datetime received_at
+        datetime last_received_at
+    }
+    STUDENT {
+        integer student_id PK
+        bigint converted_from_lead_id FK,UK
+        varchar_150 full_name
+        varchar_20 phone
+        varchar_254 email
+        date date_of_birth
+        varchar_30 contact_preference
+        varchar_20 student_status
+        datetime created_at
+        datetime updated_at
+        bigint user_id FK,UK
+    }
+    COURSE {
+        integer course_id PK
+        varchar_150 course_name
+        varchar_12 category
+        text description
+        varchar_50 level
+        integer duration
+        decimal tuition_fee
+        varchar_20 course_status
+        datetime created_at
+        datetime updated_at
+    }
+    LESSON {
+        integer lesson_id PK
+        bigint course_id FK
+        integer lesson_number
+        varchar_200 title
+        text objectives
+        text content
+        text preparation
+        varchar_1000 material_url
+        integer estimated_minutes
+        varchar_12 lesson_status
+        datetime created_at
+        datetime updated_at
+    }
+    CLASS_TBL["CLASS"] {
+        integer class_id PK
+        bigint course_id FK
+        varchar_150 class_name
+        date start_date
+        date end_date
+        integer min_capacity
+        integer max_capacity
+        varchar_20 class_status
+        datetime created_at
+        datetime updated_at
+    }
+    ENROLLMENT {
+        integer enrollment_id PK
+        bigint student_id FK
+        bigint course_id FK
+        bigint class_id FK
+        date registration_date
+        decimal tuition_fee
+        varchar_20 payment_status
+        varchar_20 enrollment_status
+        bigint confirmed_by FK
+        datetime confirmed_at
+        datetime created_at
+        datetime updated_at
+    }
+    CLASS_STAFF {
+        integer class_staff_id PK
+        bigint class_id FK
+        bigint staff_id FK
+        varchar_30 assignment_role
+        datetime assigned_at
+        bigint assigned_by FK
+        varchar_20 assignment_status
+    }
+    SESSION {
+        integer session_id PK
+        bigint class_id FK
+        integer session_number
+        date session_date
+        time start_time
+        time end_time
+        varchar_500 meeting_link
+        varchar_20 session_status
+        text notes
+        bigint lesson_id FK
+        text lesson_content
+        datetime created_at
+    }
+    ATTENDANCE {
+        integer attendance_id PK
+        bigint session_id FK
+        bigint enrollment_id FK
+        varchar_20 attendance_status
+        bigint recorded_by FK
+        datetime recorded_at
+        text notes
+    }
+    ASSIGNMENT {
+        integer assignment_id PK
+        bigint class_id FK
+        bigint lesson_id FK
+        bigint session_id FK
+        bigint created_by FK
+        varchar_200 title
+        text description
+        text instructions
+        text expected_output
+        text grading_criteria
+        varchar_1000 attachment_url
+        datetime assigned_at
+        datetime due_at
+        varchar_20 assignment_status
+        bool allow_resubmission
+        integer max_attempts
+        datetime created_at
+        datetime updated_at
+    }
+    ASSIGNMENT_RECIPIENT {
+        integer recipient_id PK
+        bigint assignment_id FK
+        bigint enrollment_id FK
+        datetime assigned_at
+        varchar_20 recipient_status
+    }
+    SUBMISSION {
+        integer submission_id PK
+        bigint recipient_id FK
+        varchar_1000 file_url
+        text submission_content
+        datetime submitted_at
+        varchar_20 submission_status
+        bool is_final
+        text feedback_note
+        datetime created_at
+    }
+    FEEDBACK {
+        integer feedback_id PK
+        bigint enrollment_id FK
+        bigint created_by FK
+        bigint reviewed_by FK
+        varchar_30 feedback_type
+        text content
+        text learning_progress
+        decimal score
+        varchar_20 feedback_status
+        datetime reviewed_at
+        datetime student_read_at
+        datetime created_at
+        datetime updated_at
+        bigint submission_id FK
+    }
+    PRONUNCIATION_ERROR {
+        integer pronunciation_error_id PK
+        varchar_30 error_code UK
+        varchar_50 error_category
+        varchar_200 error_name
+        text description
+        text example
+        text suggested_correction
+        varchar_20 error_status
+        bigint created_by FK
+        datetime created_at
+        datetime updated_at
+    }
+    STUDENT_PRONUNCIATION_PROFILE {
+        integer pronunciation_profile_id PK
+        bigint student_id FK,UK
+        text summary
+        bigint confirmed_by FK
+        datetime confirmed_at
+        datetime last_reviewed_at
+        datetime created_at
+        datetime updated_at
+    }
+    STUDENT_PRONUNCIATION_ERROR {
+        integer student_pronunciation_error_id PK
+        bigint pronunciation_profile_id FK
+        bigint pronunciation_error_id FK
+        varchar_20 current_status
+        text note
+        bigint source_submission_id FK
+        bigint identified_by FK
+        datetime identified_at
+        datetime last_reviewed_at
+        datetime created_at
+        datetime updated_at
+    }
+    PRONUNCIATION_HISTORY {
+        integer pronunciation_history_id PK
+        bigint student_pronunciation_error_id FK
+        varchar_20 old_status
+        varchar_20 new_status
+        text note
+        bigint updated_by FK
+        datetime updated_at
+    }
+    CONVERSATION {
+        integer conversation_id PK
+        bigint student_id FK
+        varchar_30 conversation_type
+        varchar_200 subject
+        varchar_30 channel
+        bigint created_by FK
+        bigint assigned_to FK
+        text read_cursors
+        varchar_20 conversation_status
+        datetime started_at
+        datetime closed_at
+    }
+    MESSAGE {
+        integer message_id PK
+        bigint conversation_id FK
+        bigint sender_id FK
+        varchar_30 message_type
+        text content
+        varchar_1000 attachment_url
+        datetime sent_at
+        varchar_20 message_status
+    }
+    CARE_TICKET {
+        integer care_ticket_id PK
+        bigint student_id FK
+        bigint conversation_id FK
+        varchar_50 ticket_category
+        varchar_200 title
+        text description
+        varchar_20 priority
+        bigint assigned_to FK
+        varchar_30 ticket_status
+        datetime created_at
+        datetime updated_at
+        datetime resolved_at
+        datetime due_at
+    }
+    TICKET_HISTORY {
+        integer ticket_history_id PK
+        bigint care_ticket_id FK
+        varchar_30 old_status
+        varchar_30 new_status
+        bigint changed_by FK
+        text change_note
+        datetime changed_at
+        bigint old_assigned_to FK
+        bigint new_assigned_to FK
+    }
+    CARE_ACTIVITY {
+        integer care_activity_id PK
+        bigint student_id FK
+        bigint care_ticket_id FK
+        bigint conversation_id FK
+        bigint performed_by FK
+        varchar_50 activity_type
+        text content
+        text result
+        datetime next_action_at
+        datetime activity_at
+    }
+    STAFF {
+        integer staff_id PK
+        bigint user_id FK,UK
+        varchar_30 staff_code UK
+        varchar_150 staff_name
+        varchar_30 staff_type
+        varchar_100 department
+        date hire_date
+        varchar_20 staff_status
+        datetime created_at
+        datetime updated_at
+    }
+    STAFF |o--o{ LEAD : "assigned_to"
+    LEAD ||--o{ CONSULTATION_LOG : "lead_id"
+    STAFF ||--o{ CONSULTATION_LOG : "performed_by"
+    STAFF |o--o{ CONSULTATION_LOG : "updated_by"
+    LEAD |o--o{ FACEBOOK_INBOUND_MESSAGE : "linked_lead_id"
+    STUDENT |o--o{ FACEBOOK_INBOUND_MESSAGE : "linked_student_id"
+    CONVERSATION |o--o{ FACEBOOK_INBOUND_MESSAGE : "conversation_id"
+    STAFF |o--o{ FACEBOOK_INBOUND_MESSAGE : "acknowledged_by"
+    CONSULTATION_LOG ||--o{ CONSULTATION_LOG_REVISION : "consultation_log_id"
+    STAFF ||--o{ CONSULTATION_LOG_REVISION : "edited_by"
+    LEAD ||--o{ PLACEMENT_ASSESSMENT : "lead_id"
+    STAFF ||--o{ PLACEMENT_ASSESSMENT : "requested_by"
+    STAFF ||--o{ PLACEMENT_ASSESSMENT : "assigned_teacher"
+    STAFF |o--o{ PLACEMENT_ASSESSMENT : "evaluated_by"
+    COURSE |o--o{ PLACEMENT_ASSESSMENT : "recommended_course_id"
+    PLACEMENT_ASSESSMENT ||--o{ PLACEMENT_ASSESSMENT_HISTORY : "assessment_id"
+    STAFF ||--o{ PLACEMENT_ASSESSMENT_HISTORY : "performed_by"
+    STAFF |o--o{ FACEBOOK_OUTBOUND_MESSAGE : "sent_by"
+    FACEBOOK_INBOUND_MESSAGE |o--o{ FACEBOOK_OUTBOUND_MESSAGE : "reply_to_id"
+    LEAD |o--o{ FACEBOOK_OUTBOUND_MESSAGE : "linked_lead_id"
+    STUDENT |o--o{ FACEBOOK_OUTBOUND_MESSAGE : "linked_student_id"
+    LEAD |o--o| STUDENT : "converted_from_lead_id"
+    AUTH_USER |o--o| STUDENT : "user_id"
+    COURSE ||--o{ LESSON : "course_id"
+    COURSE ||--o{ CLASS_TBL : "course_id"
+    STUDENT ||--o{ ENROLLMENT : "student_id"
+    COURSE ||--o{ ENROLLMENT : "course_id"
+    CLASS_TBL |o--o{ ENROLLMENT : "class_id"
+    STAFF |o--o{ ENROLLMENT : "confirmed_by"
+    CLASS_TBL ||--o{ CLASS_STAFF : "class_id"
+    STAFF ||--o{ CLASS_STAFF : "staff_id"
+    STAFF |o--o{ CLASS_STAFF : "assigned_by"
+    CLASS_TBL ||--o{ SESSION : "class_id"
+    LESSON |o--o{ SESSION : "lesson_id"
+    SESSION ||--o{ ATTENDANCE : "session_id"
+    ENROLLMENT ||--o{ ATTENDANCE : "enrollment_id"
+    STAFF ||--o{ ATTENDANCE : "recorded_by"
+    CLASS_TBL ||--o{ ASSIGNMENT : "class_id"
+    LESSON |o--o{ ASSIGNMENT : "lesson_id"
+    SESSION |o--o{ ASSIGNMENT : "session_id"
+    STAFF ||--o{ ASSIGNMENT : "created_by"
+    ASSIGNMENT ||--o{ ASSIGNMENT_RECIPIENT : "assignment_id"
+    ENROLLMENT ||--o{ ASSIGNMENT_RECIPIENT : "enrollment_id"
+    ASSIGNMENT_RECIPIENT ||--o{ SUBMISSION : "recipient_id"
+    ENROLLMENT ||--o{ FEEDBACK : "enrollment_id"
+    STAFF ||--o{ FEEDBACK : "created_by"
+    STAFF |o--o{ FEEDBACK : "reviewed_by"
+    SUBMISSION |o--o{ FEEDBACK : "submission_id"
+    STAFF ||--o{ PRONUNCIATION_ERROR : "created_by"
+    STUDENT ||--o| STUDENT_PRONUNCIATION_PROFILE : "student_id"
+    STAFF |o--o{ STUDENT_PRONUNCIATION_PROFILE : "confirmed_by"
+    STUDENT_PRONUNCIATION_PROFILE ||--o{ STUDENT_PRONUNCIATION_ERROR : "pronunciation_profile_id"
+    PRONUNCIATION_ERROR ||--o{ STUDENT_PRONUNCIATION_ERROR : "pronunciation_error_id"
+    SUBMISSION |o--o{ STUDENT_PRONUNCIATION_ERROR : "source_submission_id"
+    STAFF ||--o{ STUDENT_PRONUNCIATION_ERROR : "identified_by"
+    STUDENT_PRONUNCIATION_ERROR ||--o{ PRONUNCIATION_HISTORY : "student_pronunciation_error_id"
+    STAFF ||--o{ PRONUNCIATION_HISTORY : "updated_by"
+    STUDENT ||--o{ CONVERSATION : "student_id"
+    STAFF |o--o{ CONVERSATION : "created_by"
+    STAFF |o--o{ CONVERSATION : "assigned_to"
+    CONVERSATION ||--o{ MESSAGE : "conversation_id"
+    AUTH_USER ||--o{ MESSAGE : "sender_id"
+    STUDENT ||--o{ CARE_TICKET : "student_id"
+    CONVERSATION |o--o{ CARE_TICKET : "conversation_id"
+    STAFF |o--o{ CARE_TICKET : "assigned_to"
+    CARE_TICKET ||--o{ TICKET_HISTORY : "care_ticket_id"
+    STAFF ||--o{ TICKET_HISTORY : "changed_by"
+    STAFF |o--o{ TICKET_HISTORY : "old_assigned_to"
+    STAFF |o--o{ TICKET_HISTORY : "new_assigned_to"
+    STUDENT ||--o{ CARE_ACTIVITY : "student_id"
+    CARE_TICKET |o--o{ CARE_ACTIVITY : "care_ticket_id"
+    CONVERSATION |o--o{ CARE_ACTIVITY : "conversation_id"
+    STAFF ||--o{ CARE_ACTIVITY : "performed_by"
+    AUTH_USER ||--o| STAFF : "user_id"

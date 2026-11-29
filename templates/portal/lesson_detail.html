@@ -1,0 +1,43 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ lesson.title }} | Bài học{% endblock %}
+{% block content %}
+<style>
+.student-flow{--red:#d90000;--ink:#292126;--muted:#80757b;--line:#eee5e1;max-width:1100px;margin:auto;color:var(--ink)}
+.sf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.sf-kicker{font-size:12px;font-weight:700;letter-spacing:1.4px;color:var(--red);text-transform:uppercase}
+.sf-head h1{font-size:27px;font-weight:700;margin:5px 0}
+.sf-sub{font-size:13px;color:var(--muted);line-height:1.7}
+.sf-back,.sf-link,.sf-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:12px;border:1px solid #efd8d2;background:#fff;color:var(--red);font-size:13px;font-weight:700;text-decoration:none}
+.sf-btn.primary{background:var(--red);color:#fff;border-color:var(--red)}
+.sf-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:19px;margin:0 0 15px}
+.sf-panel h2{font-size:16px;font-weight:700;margin:0 0 12px}
+.sf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.sf-card{display:block;padding:16px;border:1px solid var(--line);border-radius:15px;background:#fff;text-decoration:none;color:inherit;transition:.2s}
+.sf-card:hover{border-color:#e6b8ae;transform:translateY(-2px);box-shadow:0 8px 20px #3920200d}
+.sf-card small{display:block;color:var(--red);font-size:12px;font-weight:700;margin-bottom:7px}
+.sf-card b{display:block;font-size:14px;font-weight:700}
+.sf-card p{font-size:13px;color:var(--muted);line-height:1.7;margin:7px 0 0}
+.sf-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sf-chip{display:inline-flex;padding:5px 9px;border-radius:20px;background:#f6f1ef;color:#766970;font-size:12px;font-weight:700}
+.sf-empty{padding:22px;text-align:center;background:#fff;border:1px dashed #e6d9d4;border-radius:15px;color:var(--muted);font-size:13px}
+.sf-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.sf-row:last-child{border-bottom:0}
+.sf-row b{font-size:13px}
+.sf-row p{font-size:13px;color:var(--muted);margin:4px 0 0}
+@media(max-width:650px){.sf-head h1{font-size:22px}.sf-panel{padding:14px}}
+</style>
+<div class="student-flow">
+ <header class="sf-head"><div><div class="sf-kicker">{{ lesson.course.course_name }}</div><h1>Bài {{ lesson.lesson_number }} · {{ lesson.title }}</h1><p class="sf-sub">Nội dung bài học và bài tập được giao liên quan.</p></div>
+ <a class="sf-back" href="{% url 'portal:course_detail' lesson.course_id %}">← Quay lại khóa học</a></header>
+ {% if lesson.objectives %}<section class="sf-panel"><h2>🎯 Mục tiêu bài học</h2><p class="sf-sub">{{ lesson.objectives|linebreaksbr }}</p></section>{% endif %}
+ <section class="sf-panel"><h2>📖 Nội dung bài học</h2><p class="sf-sub">{{ lesson.content|default:"Nội dung đang được cập nhật."|linebreaksbr }}</p>
+ {% if lesson.preparation %}<h2 style="margin-top:18px">📝 Cần chuẩn bị</h2><p class="sf-sub">{{ lesson.preparation|linebreaksbr }}</p>{% endif %}
+ {% if lesson.material_url %}<p style="margin-top:16px"><a class="sf-btn" href="{{ lesson.material_url }}" target="_blank" rel="noopener">Mở tài liệu học tập ↗</a></p>{% endif %}
+ </section>
+ <section class="sf-panel"><h2>🎧 Bài tập liên kết với bài học</h2><div class="sf-grid">
+ {% for r in recipients %}
+  <a class="sf-card" href="{% url 'portal:assignment_detail' r.pk %}"><small>{{ r.assignment.get_assignment_status_display }}</small><b>{{ r.assignment.title }}</b><p>{{ r.assignment.description|default:r.assignment.instructions|truncatechars:150 }}</p><div class="sf-meta"><span class="sf-chip">Hạn nộp: {{ r.assignment.due_at|date:"d/m/Y H:i"|default:"Không quy định" }}</span><span class="sf-chip">Mở bài tập →</span></div></a>
+ {% empty %}<div class="sf-empty">Hiện chưa có bài tập nào được giao cho bạn trong bài học này.</div>{% endfor %}
+ </div></section>
+</div>
+{% endblock %}

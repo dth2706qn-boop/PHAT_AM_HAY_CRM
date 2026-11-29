@@ -1,0 +1,1134 @@
+
+{% if sidebar_student %}
+
+<style>
+/* =====================================================
+   PHÁT ÂM HAY - STUDENT SIDEBAR
+   Modern - Soft - Professional
+   ===================================================== */
+
+.pah-global-sidebar {
+    --red: #DB0000;
+    --ink: #211B1D;
+    --muted: #786B70;
+
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    min-width: 0;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+
+    padding: 21px 17px;
+    background: #F7F4F1;
+    border-left: 1px solid #EEE6E1;
+
+    scrollbar-width: thin;
+    box-sizing: border-box;
+}
+
+.pah-global-sidebar *,
+.pah-global-sidebar *::before,
+.pah-global-sidebar *::after {
+    box-sizing: border-box;
+}
+
+.pah-global-sidebar h2,
+.pah-global-sidebar h3,
+.pah-global-sidebar p {
+    margin: 0;
+}
+
+.pah-global-sidebar a {
+    text-decoration: none;
+}
+
+/* =====================================================
+   LAYOUT
+   ===================================================== */
+
+.pah-v9-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 335px !important;
+    align-items: start;
+}
+
+.pah-v9-main {
+    min-width: 0;
+}
+
+/* =====================================================
+   TIÊU ĐỀ LỊCH CỦA TÔI
+   ===================================================== */
+
+.pah-side-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 17px !important;
+
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.pah-side-heading::before {
+    content: "";
+    width: 5px;
+    height: 27px;
+    border-radius: 8px;
+    background: var(--red);
+    flex-shrink: 0;
+    transition: height .25s ease;
+}
+
+.pah-side-heading:hover::before {
+    height: 34px;
+}
+
+/* =====================================================
+   TIÊU ĐỀ NHÓM
+   ===================================================== */
+
+.pah-side-subheading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 21px 0 12px !important;
+
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.pah-side-subheading::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    flex-shrink: 0;
+}
+
+/* =====================================================
+   THẺ CHUNG
+   ===================================================== */
+
+.pah-side-box {
+    position: relative;
+    padding: 15px;
+    margin-bottom: 11px;
+    border: 1px solid transparent;
+    border-radius: 18px;
+    overflow-wrap: anywhere;
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease,
+        border-color .25s ease;
+}
+
+.pah-side-box.white {
+    background: #FFFFFF;
+    border-color: #F0E5DF;
+    border-left: 4px solid var(--red);
+}
+
+.pah-side-box.blue {
+    background: #DFECFA;
+    border-color: #CDE0F5;
+}
+
+.pah-side-box.violet {
+    background: #EBE6FA;
+    border-color: #DDD4F3;
+}
+
+.pah-side-box.yellow {
+    background: #FFF0D1;
+    border-color: #F2DFB7;
+}
+
+.pah-side-box.mint {
+    background: #CDEEE4;
+    border-color: #B5DFD0;
+}
+
+.pah-side-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 23px rgba(50,35,35,.09);
+}
+
+/* =====================================================
+   ĐẦU THẺ
+   ===================================================== */
+
+.pah-side-box-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.pah-side-box small {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #75666D;
+    line-height: 1.5;
+}
+
+.pah-side-status {
+    color: #16845E !important;
+    background: #E4F5EC;
+    padding: 5px 9px;
+    border-radius: 20px;
+}
+
+/* =====================================================
+   NGÀY THÁNG CÙNG HÀNG VỚI TIÊU ĐỀ
+   ===================================================== */
+
+.pah-side-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    margin-bottom: 11px;
+    min-width: 0;
+}
+
+.pah-side-title-row b {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--ink);
+}
+
+.pah-side-date {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 7px 12px;
+
+    background: rgba(255,255,255,.92);
+    border: 1px solid rgba(120,100,90,.10);
+    border-radius: 30px;
+
+    color: #786B70;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+
+    box-shadow: 0 2px 7px rgba(0,0,0,.04);
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease;
+}
+
+.pah-side-box:hover .pah-side-date {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(50,30,20,.09);
+}
+
+/* =====================================================
+   NỘI DUNG
+   ===================================================== */
+
+.pah-side-box b {
+    display: block;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.55;
+}
+
+.pah-side-box p {
+    margin-top: 6px;
+    color: #75666D;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+/* =====================================================
+   NÚT CHUNG
+   ===================================================== */
+
+.pah-side-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    min-height: 39px;
+    margin-top: 12px;
+    padding: 9px 15px;
+
+    background: #FFFFFF;
+    color: var(--red) !important;
+
+    border: 1px solid #EDC9C2;
+    border-radius: 12px;
+
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        color .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.pah-side-button:hover {
+    background: var(--red);
+    color: #FFFFFF !important;
+    border-color: var(--red);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px rgba(219,0,0,.16);
+}
+
+/* =====================================================
+   1. LỊCH CỦA TÔI
+   ===================================================== */
+
+.pah-class-summary {
+    padding: 16px;
+    animation: pahFadeUp .45s ease both;
+}
+
+.pah-class-name {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: var(--ink);
+    line-height: 1.5;
+}
+
+.pah-class-description {
+    margin-top: 6px !important;
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+}
+
+.pah-class-summary .pah-side-button {
+    margin-top: 13px;
+}
+
+/* =====================================================
+   2. BUỔI HỌC TIẾP THEO
+   ===================================================== */
+
+.pah-session-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.pah-session-card {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+
+    width: 100%;
+    min-width: 0;
+    padding: 13px;
+
+    background: #DFECFA;
+    border: 1px solid #CDE0F5;
+    border-radius: 19px;
+
+    animation: pahFadeUp .45s ease both;
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease;
+}
+
+.pah-session-card.violet {
+    background: #EBE6FA;
+    border-color: #DDD4F3;
+}
+
+.pah-session-card:hover,
+.pah-homework-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 23px rgba(50,35,35,.10);
+}
+
+/* HÀNG NGÀY VÀ THÔNG TIN */
+
+.pah-session-main,
+.pah-homework-main {
+    display: grid;
+    grid-template-columns: 64px minmax(0,1fr);
+    gap: 11px;
+    align-items: start;
+}
+
+/* Ô NGÀY */
+
+.pah-session-date,
+.pah-homework-date {
+    width: 64px;
+    min-height: 73px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    background: #FFFFFF;
+    border-radius: 15px;
+
+    text-align: center;
+    box-shadow: 0 3px 9px rgba(0,0,0,.035);
+
+    transition: transform .25s ease;
+}
+
+.pah-session-card:hover .pah-session-date,
+.pah-homework-card:hover .pah-homework-date {
+    transform: scale(1.04);
+}
+
+.pah-session-day,
+.pah-homework-day {
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--red);
+}
+
+.pah-session-month,
+.pah-homework-month {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #81747B;
+}
+
+/* THÔNG TIN */
+
+.pah-session-body,
+.pah-homework-body {
+    min-width: 0;
+}
+
+.pah-session-class,
+.pah-homework-title {
+    display: block;
+    margin: 2px 0 5px;
+
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.pah-session-topic,
+.pah-homework-description {
+    display: block;
+    margin: 0 !important;
+
+    color: #625D69 !important;
+    font-size: 13px !important;
+    font-weight: 500;
+    line-height: 1.55 !important;
+    overflow-wrap: anywhere;
+}
+
+/* GIỜ HỌC VÀ HẠN NỘP */
+
+.pah-session-time,
+.pah-homework-deadline {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    margin-top: 8px;
+
+    color: #625D69;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* NÚT HÀNH ĐỘNG */
+
+.pah-session-actions,
+.pah-homework-actions {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.pah-session-actions .pah-side-button,
+.pah-homework-actions .pah-side-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 12px;
+
+    border-radius: 13px;
+
+    background: var(--red);
+    color: #FFFFFF !important;
+    border: 1px solid var(--red);
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.pah-session-actions .pah-side-button:hover,
+.pah-homework-actions .pah-side-button:hover {
+    background: #B90000;
+    border-color: #B90000;
+    box-shadow: 0 5px 13px rgba(219,0,0,.18);
+}
+
+/* CHƯA CÓ LINK */
+
+.pah-no-meeting {
+    display: block;
+    width: 100%;
+    padding: 10px;
+
+    text-align: center;
+    color: #8A5A20;
+    background: rgba(255,255,255,.75);
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* =====================================================
+   3. BÀI TẬP CẦN LÀM
+   CẤU TRÚC GIỐNG BUỔI HỌC
+   ===================================================== */
+
+.pah-homework-card {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+
+    width: 100%;
+    min-width: 0;
+    padding: 13px;
+
+    background: #FFF0D1;
+    border: 1px solid #F2DFB7;
+    border-radius: 19px;
+
+    animation: pahFadeUp .5s ease both;
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease;
+}
+
+.pah-homework-date {
+    background: #FFFFFF;
+}
+
+.pah-homework-title {
+    font-size: 14px;
+}
+
+.pah-homework-deadline {
+    color: #A65B00;
+}
+
+.pah-homework-no-date {
+    font-size: 18px;
+}
+
+/* =====================================================
+   4. FEEDBACK - GIẤY GHI CHÚ NGHIÊNG
+   ===================================================== */
+
+.pah-feedback-frame {
+    margin: 15px 0 13px;
+    padding: 10px;
+
+    border: 2px dashed #BDB4B3;
+    border-radius: 21px;
+    overflow: visible;
+}
+
+.pah-feedback-card {
+    background: #CDEEE4 !important;
+    border: none !important;
+    border-radius: 18px !important;
+
+    transform: rotate(1.5deg);
+    transform-origin: center;
+
+    box-shadow: 0 12px 22px -12px rgba(0,0,0,.28);
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease;
+}
+
+.pah-feedback-card:hover {
+    transform: rotate(0deg) translateY(-3px);
+    box-shadow: 0 14px 24px -10px rgba(0,0,0,.22);
+}
+
+.pah-feedback-content {
+    background: rgba(255,255,255,.78);
+
+    padding: 11px 12px;
+    margin-top: 9px !important;
+
+    border-radius: 13px;
+
+    color: #243D35 !important;
+    font-size: 13px !important;
+    font-weight: 600;
+    line-height: 1.65 !important;
+}
+
+.pah-feedback-card .pah-side-button {
+    background: #FFFFFF;
+}
+
+/* =====================================================
+   TRẠNG THÁI TRỐNG
+   ===================================================== */
+
+.pah-sidebar-empty {
+    padding: 18px;
+    background: #FFFFFF;
+    border: 1px dashed #E5D9D3;
+    border-radius: 18px;
+}
+
+.pah-sidebar-empty b {
+    display: block;
+    color: var(--ink);
+    font-size: 14px;
+}
+
+.pah-sidebar-empty p {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* =====================================================
+   HIỆU ỨNG
+   ===================================================== */
+
+@keyframes pahFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(9px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.pah-session-card:nth-child(2) {
+    animation-delay: .08s;
+}
+
+.pah-session-card:nth-child(3) {
+    animation-delay: .16s;
+}
+
+/* =====================================================
+   ẨN SIDEBAR CŨ
+   ===================================================== */
+
+.pah9 .pah9-aside,
+.pah-class-v9 .pah-class-sidebar {
+    display: none !important;
+}
+
+.pah9 .pah9-layout,
+.pah-class-v9 .pah-class-layout {
+    grid-template-columns: minmax(0,1fr) !important;
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+
+@media (max-width: 1050px) {
+    .pah-v9-layout {
+        grid-template-columns: minmax(0,1fr) 290px !important;
+    }
+
+    .pah-global-sidebar {
+        padding: 17px 13px;
+    }
+}
+
+@media (max-width: 950px) {
+    .pah-v9-layout {
+        grid-template-columns: 1fr !important;
+    }
+
+    .pah-global-sidebar {
+        position: static;
+        max-height: none;
+        overflow: visible;
+        border-left: none;
+        border-top: 1px solid #EEE6E1;
+    }
+}
+
+@media (max-width: 600px) {
+    .pah-global-sidebar {
+        padding: 17px 14px;
+    }
+
+    .pah-side-heading {
+        font-size: 19px;
+    }
+
+    .pah-session-main,
+    .pah-homework-main {
+        grid-template-columns: 58px minmax(0,1fr);
+        gap: 10px;
+    }
+
+    .pah-session-date,
+    .pah-homework-date {
+        width: 58px;
+        min-height: 65px;
+    }
+
+    .pah-session-day,
+    .pah-homework-day {
+        font-size: 25px;
+    }
+
+    .pah-side-title-row b {
+        font-size: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pah-global-sidebar *,
+    .pah-global-sidebar *::before,
+    .pah-global-sidebar *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+
+/* Đồng bộ sidebar Lịch của tôi trên TOÀN BỘ cổng học viên */
+.pah-global-sidebar { padding: 13px 12px !important; }
+.pah-global-sidebar .pah-side-heading { font-size: 18px !important; margin-bottom: 12px !important; }
+.pah-global-sidebar .pah-side-subheading { font-size: 14px !important; margin: 14px 0 8px !important; }
+.pah-global-sidebar .pah-side-box { padding: 11px !important; margin-bottom: 8px !important; border-radius: 14px !important; }
+.pah-global-sidebar .pah-side-box b,
+.pah-global-sidebar .pah-side-title-row b { font-size: 13px !important; line-height: 1.4 !important; }
+.pah-global-sidebar .pah-side-box p { font-size: 12px !important; line-height: 1.45 !important; margin-top: 4px !important; }
+.pah-global-sidebar .pah-side-box small { font-size: 12px !important; }
+.pah-global-sidebar .pah-side-date { font-size: 12px !important; padding: 5px 8px !important; }
+.pah-global-sidebar .pah-session-card,
+.pah-global-sidebar .pah-homework-card { gap: 8px !important; padding: 10px !important; border-radius: 14px !important; }
+.pah-global-sidebar .pah-session-main,
+.pah-global-sidebar .pah-homework-main { grid-template-columns: 52px minmax(0,1fr) !important; gap: 8px !important; }
+.pah-global-sidebar .pah-session-date,
+.pah-global-sidebar .pah-homework-date { width: 52px !important; min-height: 58px !important; border-radius: 11px !important; }
+.pah-global-sidebar .pah-session-day,
+.pah-global-sidebar .pah-homework-day { font-size: 21px !important; }
+.pah-global-sidebar .pah-session-month,
+.pah-global-sidebar .pah-homework-month { font-size: 12px !important; }
+.pah-global-sidebar .pah-session-class,
+.pah-global-sidebar .pah-homework-title { font-size: 13px !important; line-height: 1.35 !important; }
+.pah-global-sidebar .pah-session-topic,
+.pah-global-sidebar .pah-homework-description,
+.pah-global-sidebar .pah-session-time,
+.pah-global-sidebar .pah-homework-deadline { font-size: 12px !important; line-height: 1.4 !important; }
+.pah-global-sidebar .pah-side-button,
+.pah-global-sidebar .pah-session-actions .pah-side-button,
+.pah-global-sidebar .pah-homework-actions .pah-side-button { min-height: 34px !important; padding: 7px 9px !important; font-size: 12px !important; margin-top: 7px !important; }
+@media(max-width:950px) {
+ .pah-global-sidebar { position: static; max-height: none; overflow: visible; }
+}
+
+</style>
+
+
+<!-- =====================================================
+     SIDEBAR HỌC VIÊN
+     ===================================================== -->
+
+<aside class="pah-v9-aside pah-global-sidebar"
+       aria-label="Lịch học của tôi">
+
+
+    <!-- =========================================
+         1. LỊCH CỦA TÔI
+         ========================================= -->
+
+    <h2 class="pah-side-heading">
+        Lịch của tôi
+    </h2>
+
+    <section class="pah-side-box white pah-class-summary">
+
+        <div class="pah-side-box-top">
+
+            <small>LỚP ĐANG THEO HỌC</small>
+
+            <small class="pah-side-status">
+                ● Đang học
+            </small>
+
+        </div>
+
+        {% if sidebar_enrollment and sidebar_enrollment.class_obj %}
+
+            <b class="pah-class-name">
+                {{ sidebar_enrollment.class_obj.class_name }}
+            </b>
+
+            <p class="pah-class-description">
+                Theo dõi lịch học và các buổi học
+                được trung tâm sắp xếp.
+            </p>
+
+        {% else %}
+
+            <b class="pah-class-name">
+                Chưa có lớp học
+            </b>
+
+            <p class="pah-class-description">
+                Thông tin lớp học sẽ được cập nhật
+                khi bạn được xếp lớp.
+            </p>
+
+        {% endif %}
+
+        <a href="{% url 'portal:classes' %}"
+           class="pah-side-button">
+            Xem lịch đầy đủ 
+        </a>
+
+    </section>
+
+
+    <!-- =========================================
+         2. BUỔI HỌC TIẾP THEO
+         LẤY TRỰC TIẾP meeting_link CỦA SESSION
+         ========================================= -->
+
+    <h3 class="pah-side-subheading">
+        Buổi học tiếp theo
+    </h3>
+
+    <div class="pah-session-list">
+
+        {% for s in sidebar_sessions %}
+
+            <section class="pah-session-card {% if forloop.first %}blue{% else %}violet{% endif %}">
+
+                <div class="pah-session-main">
+
+                    <!-- NGÀY BÊN TRÁI -->
+
+                    <div class="pah-session-date">
+
+                        <span class="pah-session-day">
+                            {{ s.session_date|date:"d" }}
+                        </span>
+
+                        <span class="pah-session-month">
+                            Th{{ s.session_date|date:"m" }}
+                        </span>
+
+                    </div>
+
+
+                    <!-- THÔNG TIN BUỔI HỌC -->
+
+                    <div class="pah-session-body">
+
+                        <!-- TÊN LỚP -->
+
+                        <div class="pah-session-class">
+
+                            {% if sidebar_enrollment and sidebar_enrollment.class_obj %}
+                                {{ sidebar_enrollment.class_obj.class_name }}
+                            {% else %}
+                                Lớp đang học
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- NỘI DUNG BUỔI HỌC -->
+
+                        <p class="pah-session-topic">
+
+                            <strong>
+                                Buổi {{ s.session_number }}:
+                            </strong>
+
+                            {% if s.lesson %}
+                                {{ s.lesson.lesson_number }}. {{ s.lesson.title|truncatechars:79 }}
+                            {% elif s.lesson_content %}
+                                {{ s.lesson_content|striptags|truncatechars:85 }}
+                            {% else %}
+                                Nội dung sẽ được giáo viên cập nhật.
+                            {% endif %}
+
+                        </p>
+
+
+                        <!-- GIỜ HỌC -->
+
+                        <div class="pah-session-time">
+
+                            <span>◷</span>
+
+                            {{ s.start_time|time:"H:i" }}
+                            – {{ s.end_time|time:"H:i" }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- NÚT VÀO HỌC: ĐÚNG TRƯỜNG meeting_link -->
+
+                <div class="pah-session-actions">
+
+                    {% if s.meeting_link %}
+
+                        <a href="{{ s.meeting_link }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="pah-side-button">
+
+                            Vào học 
+
+                        </a>
+
+                    {% else %}
+
+                        <span class="pah-no-meeting">
+                            Trung tâm chưa cập nhật link phòng học.
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+        {% empty %}
+
+            <div class="pah-side-box blue">
+
+                <b>Chưa có buổi học tiếp theo</b>
+
+                <p>
+                    Trung tâm chưa xếp thêm lịch
+                    cho lớp đang học.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- =========================================
+         3. BÀI TẬP CẦN LÀM
+         CẤU TRÚC GIỐNG BUỔI HỌC
+         ========================================= -->
+
+    <h3 class="pah-side-subheading">
+        Bài tập cần làm
+    </h3>
+
+    {% if sidebar_todo and sidebar_todo.assignment %}
+
+        <section class="pah-homework-card">
+
+            <div class="pah-homework-main">
+
+                <!-- NGÀY HẠN NỘP BÊN TRÁI -->
+
+                <div class="pah-homework-date">
+
+                    {% if sidebar_todo.assignment.due_at %}
+
+                        <span class="pah-homework-day">
+                            {{ sidebar_todo.assignment.due_at|date:"d" }}
+                        </span>
+
+                        <span class="pah-homework-month">
+                            Th{{ sidebar_todo.assignment.due_at|date:"m" }}
+                        </span>
+
+                    {% else %}
+
+                        <span class="pah-homework-day pah-homework-no-date">
+                            —
+                        </span>
+
+                        <span class="pah-homework-month">
+                            Chưa hạn
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- THÔNG TIN BÀI TẬP BÊN PHẢI -->
+
+                <div class="pah-homework-body">
+
+                    <div class="pah-homework-title">
+                        {{ sidebar_todo.assignment.title }}
+                    </div>
+
+                    <p class="pah-homework-description">
+                        Bài tập cần hoàn thành và nộp cho giáo viên.
+                    </p>
+
+                    <div class="pah-homework-deadline">
+
+                        <span>◷</span>
+
+                        {% if sidebar_todo.assignment.due_at %}
+
+                            Hạn nộp:
+                            {{ sidebar_todo.assignment.due_at|date:"d/m/Y H:i" }}
+
+                        {% else %}
+
+                            Không quy định hạn nộp
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- NÚT MỞ BÀI TẬP -->
+
+            <div class="pah-homework-actions">
+
+                <a href="{% url 'portal:assignment_detail' sidebar_todo.pk %}"
+                   class="pah-side-button">
+
+                    Mở bài tập 
+
+                </a>
+
+            </div>
+
+        </section>
+
+    {% else %}
+
+        <div class="pah-side-box yellow">
+
+            <b>Hoàn thành tốt! 🎉</b>
+
+            <p>
+                Hiện tại bạn không có bài tập
+                nào cần nộp.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- =========================================
+         4. FEEDBACK MỚI
+         ========================================= -->
+
+    {% if sidebar_feedback %}
+
+        <h3 class="pah-side-subheading">
+            Feedback mới
+        </h3>
+
+        <div class="pah-feedback-frame">
+
+            <section class="pah-side-box mint pah-feedback-card">
+
+                <!-- TIÊU ĐỀ VÀ NGÀY -->
+
+                <div class="pah-side-title-row">
+
+                    <b>
+                        Nhận xét học tập
+                    </b>
+
+                    {% if sidebar_feedback.reviewed_at %}
+
+                        <span class="pah-side-date">
+                            {{ sidebar_feedback.reviewed_at|date:"d/m" }}
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- NỘI DUNG FEEDBACK -->
+
+                <div class="pah-feedback-content">
+
+                    {{ sidebar_feedback.content|truncatechars:180 }}
+
+                </div>
+
+
+                <!-- NÚT XEM FEEDBACK -->
+
+                <a href="{% url 'portal:feedback' %}"
+                   class="pah-side-button">
+
+                    Xem Feedback 
+
+                </a>
+
+            </section>
+
+        </div>
+
+    {% endif %}
+
+
+</aside>
+
+{% endif %}

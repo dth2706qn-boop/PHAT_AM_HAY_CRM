@@ -1,0 +1,820 @@
+
+{% load static %}
+{% load portal_sidebar %}
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="color-scheme" content="light">
+
+    <title>
+        {% block title %}Góc học tập{% endblock %}
+        | Phát Âm Hay
+    </title>
+
+    <!-- FONT CHỮ: Roboto tự host (static/fonts/roboto), khai báo trong tokens.css -->
+    <link rel="preload" href="{% static 'fonts/roboto/roboto-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{% static 'fonts/roboto/roboto-vietnamese-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+
+    <!-- BOOTSTRAP -->
+    <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}"
+          rel="stylesheet">
+
+    <!-- TOKENS DÙNG CHUNG (font, màu, khoảng cách) -->
+    <link href="{% static 'css/tokens.css' %}"
+          rel="stylesheet">
+
+    <!-- CSS HIỆN CÓ CỦA CỔNG HỌC VIÊN -->
+    <link href="{% static 'css/portal.css' %}"
+          rel="stylesheet">
+
+    <!-- CSS GIAO DIỆN CHUNG V9 -->
+    <style>
+        :root {
+            --pah-red: #DB0000;
+            --pah-red-dark: #B70000;
+            --pah-ink: #241D20;
+            --pah-muted: #786B71;
+            --pah-border: #F0E5E0;
+            --pah-bg: #FFF9F8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+        }
+
+        body.pah-v9-body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--pah-bg);
+            color: var(--pah-ink);
+            font-family: var(--pah-font);
+            font-size: var(--pah-fs-body);
+            line-height: var(--pah-lh-body);
+        }
+
+        .pah-v9-app {
+            min-height: 100vh;
+            border-top: 4px solid var(--pah-red);
+        }
+
+        /* ====================================
+           HEADER NGANG
+           ==================================== */
+
+        .pah-v9-header {
+            width: 100%;
+            min-height: 88px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+
+            padding: 13px 36px;
+
+            position: sticky;
+            top: 0;
+            z-index: 100;
+
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--pah-border);
+        }
+
+        .pah-v9-header a {
+            text-decoration: none;
+        }
+
+        /* LOGO */
+
+        .pah-v9-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            flex: none;
+            color: var(--pah-ink) !important;
+        }
+
+        .pah-v9-brand-icon {
+            width: 49px;
+            height: 49px;
+
+            display: grid;
+            place-items: center;
+
+            background: var(--pah-red);
+            color: #FFFFFF;
+            border-radius: 15px;
+        }
+
+        .pah-v9-brand-icon .ico {
+            width: 26px;
+            height: 26px;
+            stroke: currentColor;
+            stroke-width: 2.5;
+        }
+
+        .pah-v9-brand-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .pah-v9-brand-text strong {
+            font-size: 19px;
+            font-weight: 700;
+            line-height: 1.15;
+            white-space: nowrap;
+        }
+
+        .pah-v9-brand-text small {
+            color: var(--pah-red);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        /* ====================================
+           MENU ĐIỀU HƯỚNG
+           ==================================== */
+
+        .pah-v9-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+
+            flex: 1;
+            min-width: 0;
+        }
+
+        .pah-v9-nav a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+
+            padding: 12px 13px;
+            border-radius: 15px;
+
+            color: #62585E !important;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.2;
+            white-space: nowrap;
+
+            transition: 0.2s ease;
+        }
+
+        .pah-v9-nav a .ico {
+            width: 19px;
+            height: 19px;
+            flex: none;
+        }
+
+        .pah-v9-nav a:hover {
+            background: #FFF3F0;
+            color: var(--pah-red) !important;
+        }
+
+        .pah-v9-nav a.active {
+            background: #FFF0EC;
+            color: var(--pah-red) !important;
+        }
+
+        /* ====================================
+           TÀI KHOẢN / NÚT BÊN PHẢI
+           ==================================== */
+
+        .pah-v9-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: none;
+        }
+
+        .pah-v9-tool {
+            position: relative;
+            width: 43px;
+            height: 43px;
+
+            display: grid;
+            place-items: center;
+
+            border: 1px solid #F0E4DF;
+            border-radius: 50%;
+
+            background: #FFFFFF;
+            color: #6D6268 !important;
+
+            transition: 0.2s ease;
+        }
+
+        .pah-v9-tool:hover {
+            background: #FFF1EE;
+            border-color: #EECFC7;
+            color: var(--pah-red) !important;
+        }
+
+        .pah-v9-tool .ico {
+            width: 19px;
+            height: 19px;
+        }
+
+        /* AVATAR */
+
+        .pah-v9-avatar {
+            width: 44px;
+            height: 44px;
+
+            display: grid;
+            place-items: center;
+
+            background: #FFE8E4;
+            color: var(--pah-red) !important;
+
+            border-radius: 50%;
+
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .pah-v9-avatar:hover {
+            background: #FFDCD6;
+            color: var(--pah-red) !important;
+        }
+
+        /* ĐĂNG XUẤT */
+
+        .pah-v9-logout {
+            margin: 0;
+        }
+
+        .pah-v9-logout button {
+            width: 43px;
+            height: 43px;
+
+            display: grid;
+            place-items: center;
+
+            border: 1px solid #F0E4DF;
+            border-radius: 50%;
+
+            background: #FFFFFF;
+            color: #786B70;
+
+            cursor: pointer;
+        }
+
+        .pah-v9-logout button:hover {
+            background: #FFF0EC;
+            color: var(--pah-red);
+        }
+
+        .pah-v9-logout button .ico {
+            width: 19px;
+            height: 19px;
+        }
+
+        /* ====================================
+           LAYOUT CHÍNH: NỘI DUNG + SIDEBAR
+           ==================================== */
+
+        .pah-v9-layout {
+            display: grid !important;
+
+            grid-template-columns:
+                minmax(0, 1fr) 335px !important;
+
+            align-items: start;
+            gap: 0;
+
+            width: 100%;
+            min-height: calc(100vh - 92px);
+        }
+
+        /* CỘT NỘI DUNG BÊN TRÁI */
+
+        .pah-v9-main {
+            min-width: 0;
+            width: 100%;
+
+            padding: 31px 35px 25px;
+
+            background: var(--pah-bg);
+        }
+
+        /* SIDEBAR DÙNG CHUNG */
+
+        .pah-v9-layout > .pah-global-sidebar {
+            min-width: 0;
+            width: 100%;
+
+            align-self: start;
+
+            position: sticky;
+            top: 88px;
+        }
+
+        /* ====================================
+           ẨN SIDEBAR CŨ ĐỂ KHÔNG BỊ TRÙNG
+           ==================================== */
+
+        /* Trang chủ V9 */
+
+        .pah9 .pah9-aside {
+            display: none !important;
+        }
+
+        .pah9 .pah9-layout {
+            display: grid !important;
+            grid-template-columns:
+                minmax(0, 1fr) !important;
+        }
+
+        /* Trang Lớp của tôi V9 */
+
+        .pah-class-v9 .pah-class-sidebar {
+            display: none !important;
+        }
+
+        .pah-class-v9 .pah-class-layout {
+            display: grid !important;
+            grid-template-columns:
+                minmax(0, 1fr) !important;
+        }
+
+        /* Nếu đang dùng bản lớp V9 cũ */
+
+        .pahc .pahc-aside,
+        .pa9 .pa9-aside {
+            display: none !important;
+        }
+
+        .pahc .pahc-layout,
+        .pa9 .pa9-layout {
+            grid-template-columns:
+                minmax(0, 1fr) !important;
+        }
+
+        /* ====================================
+           FOOTER
+           ==================================== */
+
+        .pah-v9-footer {
+            margin-top: 37px;
+            padding: 19px 0 6px;
+
+            border-top: 1px solid #F0E6E0;
+
+            font-size: 13px;
+            text-align: center;
+            color: #998B90;
+        }
+
+        /* ====================================
+           RESPONSIVE
+           ==================================== */
+
+        @media (max-width: 1450px) {
+
+            .pah-v9-header {
+                padding: 12px 22px;
+                gap: 10px;
+            }
+
+            .pah-v9-nav {
+                gap: 1px;
+            }
+
+            .pah-v9-nav a {
+                padding: 11px 10px;
+                font-size: 13px;
+                gap: 6px;
+            }
+
+            .pah-v9-layout {
+                grid-template-columns:
+                    minmax(0, 1fr) 310px !important;
+            }
+
+            .pah-v9-main {
+                padding: 27px 25px;
+            }
+        }
+
+        @media (max-width: 1150px) {
+
+            .pah-v9-header {
+                flex-wrap: wrap;
+            }
+
+            .pah-v9-brand {
+                order: 1;
+            }
+
+            .pah-v9-toolbar {
+                order: 2;
+                margin-left: auto;
+            }
+
+            .pah-v9-nav {
+                order: 3;
+                flex-basis: 100%;
+
+                justify-content: flex-start;
+                overflow-x: auto;
+                scrollbar-width: thin;
+
+                padding-bottom: 3px;
+            }
+
+            .pah-v9-nav a {
+                padding: 11px 13px;
+            }
+
+            .pah-v9-layout {
+                grid-template-columns:
+                    minmax(0, 1fr) 290px !important;
+            }
+
+            .pah-v9-layout > .pah-global-sidebar {
+                top: 145px;
+            }
+        }
+
+        /* TABLET: SIDEBAR XUỐNG PHÍA DƯỚI */
+
+        @media (max-width: 950px) {
+
+            .pah-v9-layout {
+                grid-template-columns:
+                    minmax(0, 1fr) !important;
+            }
+
+            .pah-v9-main {
+                padding: 23px 20px;
+            }
+
+            .pah-v9-layout > .pah-global-sidebar {
+                position: static;
+                max-height: none;
+                overflow: visible;
+                border-left: 0;
+                border-top: 1px solid #EEE6E1;
+            }
+        }
+
+        /* ĐIỆN THOẠI */
+
+        @media (max-width: 600px) {
+
+            .pah-v9-header {
+                padding: 12px 14px;
+            }
+
+            .pah-v9-brand-icon {
+                width: 43px;
+                height: 43px;
+                border-radius: 13px;
+            }
+
+            .pah-v9-brand-text strong {
+                font-size: 16px;
+            }
+
+            .pah-v9-brand-text small {
+                font-size: 12px;
+            }
+
+            .pah-v9-toolbar {
+                gap: 6px;
+            }
+
+            .pah-v9-tool,
+            .pah-v9-avatar,
+            .pah-v9-logout button {
+                width: 36px;
+                height: 36px;
+            }
+
+            .pah-v9-nav {
+                gap: 3px;
+            }
+
+            .pah-v9-nav a {
+                font-size: 13px;
+                padding: 10px 12px;
+            }
+
+            .pah-v9-main {
+                padding: 19px 14px;
+            }
+
+            .pah-v9-footer {
+                font-size: 12px;
+            }
+        }
+
+        /* HỖ TRỢ TRUY CẬP BẰNG BÀN PHÍM */
+
+        .pah-v9-header a:focus-visible,
+        .pah-v9-header button:focus-visible {
+            outline: 3px solid #F2ACA4;
+            outline-offset: 3px;
+        }
+
+    </style>
+
+    <!-- CSS RIÊNG TỪNG TRANG -->
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+
+<body class="pah-v9-body {% block body_class %}{% endblock %}">
+
+    <!-- THƯ VIỆN ICON CÓ SẴN CỦA CRM -->
+    {% include "portal/_icons.html" %}
+
+
+    <div class="pah-v9-app">
+
+        <!-- =====================================
+             HEADER DÙNG CHUNG
+             ===================================== -->
+
+        <header class="pah-v9-header">
+
+            <!-- LOGO -->
+            <a class="pah-v9-brand"
+               href="{% url 'portal:home' %}"
+               aria-label="Phát Âm Hay - Trang chủ">
+
+                <span class="pah-v9-brand-icon">
+                    <svg class="ico" aria-hidden="true">
+                        <use href="#i-wave"></use>
+                    </svg>
+                </span>
+
+                <span class="pah-v9-brand-text">
+
+                    <strong>
+                        Phát Âm Hay
+                    </strong>
+
+                    <small>
+                        GÓC HỌC TẬP
+                    </small>
+
+                </span>
+
+            </a>
+
+
+            <!-- =================================
+                 MENU NGANG
+                 ================================= -->
+
+            <nav class="pah-v9-nav"
+                 aria-label="Điều hướng học viên">
+
+                {% with un=request.resolver_match.url_name %}
+
+                <!-- TRANG CHỦ -->
+                <a href="{% url 'portal:home' %}"
+                   class="{% if un == 'home' %}active{% endif %}">
+
+                    <svg class="ico" aria-hidden="true">
+                        <use href="#i-home"></use>
+                    </svg>
+
+                    <span>Trang chủ</span>
+
+                </a>
+
+
+                <!-- KHÓA HỌC -->
+                {% url 'portal:courses' as courses_url %}
+
+                {% if courses_url %}
+
+                <a href="{{ courses_url }}"
+                   class="{% if un == 'courses' or un == 'course_detail' %}active{% endif %}">
+
+                    <svg class="ico" aria-hidden="true">
+                        <use href="#i-book"></use>
+                    </svg>
+
+                    <span>Khóa học</span>
+
+                </a>
+
+                {% endif %}
+
+
+                <!-- LỚP CỦA TÔI -->
+                <a href="{% url 'portal:classes' %}"
+                   class="{% if un == 'classes' %}active{% endif %}">
+
+                    <svg class="ico" aria-hidden="true">
+                        <use href="#i-calendar"></use>
+                    </svg>
+
+                    <span>Lớp của tôi</span>
+
+                </a>
+
+
+                <!-- BÀI TẬP -->
+                <a href="{% url 'portal:assignments' %}"
+                   class="{% if un == 'assignments' or un == 'assignment_detail' %}active{% endif %}">
+
+                    <svg class="ico" aria-hidden="true">
+                        <use href="#i-file"></use>
+                    </svg>
+
+                    <span>Bài tập</span>
+
+                </a>
+
+
+                <!-- FEEDBACK -->
+                <a href="{% url 'portal:feedback' %}"
+                   class="{% if un == 'feedback' %}active{% endif %}">
+
+                    <svg class="ico" aria-hidden="true">
+                        <use href="#i-check"></use>
+                    </svg>
+
+                    <span>Feedback</span>
+
+                </a>
+
+
+                <!-- PHÁT ÂM -->
+                <a href="{% url 'portal:pronunciation' %}"
+                   class="{% if un == 'pronunciation' %}active{% endif %}">
+
+                    <svg class="ico" aria-hidden="true">
+                        <use href="#i-mic"></use>
+                    </svg>
+
+                    <span>Phát âm</span>
+
+                </a>
+
+                {% endwith %}
+
+            </nav>
+
+
+            <!-- =================================
+                 TÀI KHOẢN BÊN PHẢI
+                 ================================= -->
+
+            <div class="pah-v9-toolbar">
+
+                <!-- TIN NHẮN -->
+                <a href="{% url 'portal:messages' %}"
+                   class="pah-v9-tool"
+                   title="Hội thoại nội bộ"
+                   aria-label="Hội thoại nội bộ">
+
+                    <svg class="ico" aria-hidden="true">
+                        <use href="#i-chat"></use>
+                    </svg>
+                    {% unread_conversation_count as unread_messages %}
+                    {% if unread_messages %}<span style="position:absolute;top:-3px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#DB0000;color:#fff;font-size:12px;font-weight:700;line-height:16px;text-align:center">{{ unread_messages }}</span>{% endif %}
+
+                </a>
+
+
+                <!-- HỖ TRỢ -->
+                <a href="{% url 'portal:support' %}"
+                   class="pah-v9-tool"
+                   title="Theo dõi Ticket"
+                   aria-label="Theo dõi Ticket">
+
+                    <svg class="ico" aria-hidden="true">
+                        <use href="#i-heart"></use>
+                    </svg>
+
+                </a>
+
+
+                <!-- HỒ SƠ HỌC VIÊN 360 -->
+                <a href="{% url 'portal:profile' %}"
+                   class="pah-v9-avatar"
+                   title="Hồ sơ học viên 360°"
+                   aria-label="Hồ sơ học viên">
+
+                    {{ display_name|default:request.user.username|slice:":1"|upper }}
+
+                </a>
+
+
+                <!-- ĐĂNG XUẤT -->
+                <form method="post"
+                      action="{% url 'logout' %}"
+                      class="pah-v9-logout">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            title="Đăng xuất"
+                            aria-label="Đăng xuất">
+
+                        <svg class="ico" aria-hidden="true">
+                            <use href="#i-out"></use>
+                        </svg>
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </header>
+
+
+        <!-- =====================================
+             LAYOUT 2 CỘT CHUNG
+             ===================================== -->
+
+        <div class="pah-v9-layout">
+
+            <!-- CỘT TRÁI: NỘI DUNG TỪNG TRANG -->
+            <main class="pah-v9-main" id="main-content">
+
+                <!-- THÔNG BÁO DJANGO -->
+                {% if messages %}
+
+                    {% for m in messages %}
+
+                        <div class="alert alert-{{ m.tags|default:'info' }} alert-dismissible fade show"
+                             role="alert">
+
+                            {{ m }}
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="alert"
+                                    aria-label="Đóng">
+                            </button>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+
+                <!-- NỘI DUNG CỦA TỪNG TRANG -->
+                {% block content %}{% endblock %}
+
+
+                <!-- FOOTER -->
+                <footer class="pah-v9-footer">
+
+                    Phát Âm Hay
+                    · Cổng học viên
+                    · Speak better. Go further.
+
+                </footer>
+
+            </main>
+
+
+            <!-- =================================
+                 SIDEBAR CHUNG BÊN PHẢI
+                 ================================= -->
+
+            {% student_sidebar request %}
+
+        </div>
+
+    </div>
+
+
+    <!-- BOOTSTRAP JAVASCRIPT -->
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+
+
+    <!-- JAVASCRIPT RIÊNG TỪNG TRANG -->
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>
