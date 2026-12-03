@@ -13,8 +13,9 @@ from django.utils import timezone
 from apps.core.rbac import RoleCode, has_role
 from apps.core.services import is_class_staff, require_staff
 
-from .models import (AssignmentRole, Attendance, Class, ClassStaff, ClassStatus, Course, CourseStatus, Enrollment, EnrollmentStatus,
-                     PaymentStatus, Session, SessionStatus)
+from .models import (WEEKDAY_CHOICES, AssignmentRole, Attendance, Class, ClassStaff, ClassStatus, Course, CourseStatus,
+                     Enrollment, EnrollmentStatus, LessonStatus, PaymentStatus, Session, SessionStatus,
+                     weekday_code_to_python)
 
 STAFF_TYPE_FOR_ROLE = {AssignmentRole.TEACHER: "TEACHER", AssignmentRole.TEACHING_ASSISTANT: "TEACHING_ASSISTANT"}
 GROUP_FOR_ROLE = {AssignmentRole.TEACHER: RoleCode.TEACHER, AssignmentRole.TEACHING_ASSISTANT: RoleCode.TA}
@@ -219,6 +220,229 @@ def change_class_status(*, class_obj, new_status, performed_by):
         class_obj.enrollments.filter(enrollment_status__in=Enrollment.EFFECTIVE_STATUSES) \
             .update(enrollment_status=EnrollmentStatus.WAITLISTED, class_obj=None, updated_at=timezone.now())
     return class_obj
+
+
+# ---------------------------------------------------------------------------
+# Tạo lớp & tự sinh lịch buổi học theo chương trình khóa học
+# ---------------------------------------------------------------------------
+def course_program(course):
+    """Chương trình Buổi 1..N (N = course.duration): danh sách N phần tử, mỗi phần tử là
+    Lesson đang sử dụng có lesson_number tương ứng hoặc None nếu buổi đó chưa có bài học.
+
+    Lớp luôn được tạo ĐỦ N buổi theo thời lượng khóa học; buổi chưa có bài học vẫn được
+    xếp lịch và sẽ tự gắn bài học khi Quản lý bổ sung bài vào chương trình.
+    """
+    total = course.duration
+    by_number = {lesson.lesson_number: lesson for lesson in
+                 course.lessons.filter(lesson_status=LessonStatus.ACTIVE, lesson_number__lte=total)}
+    return [by_number.get(n) for n in range(1, total + 1)]
+
+
+def program_gaps(course):
+    """Các số buổi (1..N) chưa có bài học đang sử dụng trong chương trình."""
+    return [n for n, lesson in enumerate(course_program(course), start=1) if lesson is None]
+
+
+def program_notice(course):
+    """Thông báo (không chặn) khi chương trình chưa đủ bài học cho mọi buổi."""
+    gaps = [n for n, lesson in enumerate(course_program(course), start=1)
+            if lesson is None or not (lesson.content or "").strip()]
+    if not gaps:
+        return None
+    preview = ", ".join(str(n) for n in gaps[:10]) + ("…" if len(gaps) > 10 else "")
+    return (f"Chương trình mới có {course.duration - len(gaps)}/{course.duration} buổi có nội dung "
+            f"(cần bổ sung buổi {preview}). Lớp vẫn được xếp đủ {course.duration} buổi; "
+            "khi bổ sung bài học, nội dung được dùng cho các buổi đã liên kết; bài mới tự gắn vào buổi tương ứng chưa học.")
+
+
+def schedule_dates(start_date, day_codes, count):
+    """`count` ngày học liên tiếp theo các thứ đã chọn, bắt đầu từ start_date (hoặc ngày phù hợp kế tiếp)."""
+    from datetime import timedelta
+
+    weekdays = {weekday_code_to_python(c) for c in day_codes}
+    if not weekdays:
+        raise ValidationError({"schedule_days": "Chọn ít nhất một thứ học trong tuần."})
+    dates, day = [], start_date
+    while len(dates) < count:
+        if day.weekday() in weekdays:
+            dates.append(day)
+        day += timedelta(days=1)
+    return dates
+
+
+SCHEDULE_FIELDS = ("course_id", "start_date", "schedule_days", "class_start_time", "class_end_time")
+
+
+@transaction.atomic
+def save_class(*, class_obj, performed_by):
+    """Tạo/cập nhật lớp. Lớp chưa có buổi học → tự sinh toàn bộ buổi theo chương trình khóa học.
+
+    Trả về số buổi học vừa được tạo (0 nếu chỉ cập nhật thông tin lớp).
+    """
+    require_staff(performed_by, RoleCode.ADMIN, message="Chỉ Quản lý được tạo/cập nhật lớp học.")
+    valid_codes = {code for code, _ in WEEKDAY_CHOICES}
+    codes = sorted({c for c in (class_obj.schedule_days or "").split(",") if c}, key=int)
+    if any(c not in valid_codes for c in codes):
+        raise ValidationError({"schedule_days": "Thứ học không hợp lệ."})
+    class_obj.schedule_days = ",".join(codes) or None
+
+    if class_obj.pk and Session.objects.filter(class_obj_id=class_obj.pk).exists():
+        old = Class.objects.get(pk=class_obj.pk)
+        # Lớp cũ chưa lưu thứ học/giờ học được phép BỔ SUNG (không được đổi giá trị đã có).
+        if any(getattr(old, f) != getattr(class_obj, f) and getattr(old, f) not in (None, "") for f in SCHEDULE_FIELDS):
+            raise ValidationError("Lớp đã có lịch buổi học – không thể đổi khóa học, ngày bắt đầu, thứ học hoặc giờ học. "
+                                  "Hãy điều chỉnh từng buổi học trong trang chi tiết lớp.")
+        class_obj.end_date = old.end_date
+        class_obj.full_clean()
+        class_obj.save()
+        return 0
+
+    errors = {}
+    if not class_obj.start_date:
+        errors["start_date"] = "Nhập ngày bắt đầu để hệ thống sắp xếp lịch học."
+    if not codes:
+        errors["schedule_days"] = "Chọn ít nhất một thứ học trong tuần."
+    if not class_obj.class_start_time:
+        errors["class_start_time"] = "Nhập giờ bắt đầu."
+    if not class_obj.class_end_time:
+        errors["class_end_time"] = "Nhập giờ kết thúc."
+    elif class_obj.class_start_time and class_obj.class_end_time <= class_obj.class_start_time:
+        errors["class_end_time"] = "Giờ kết thúc phải sau giờ bắt đầu."
+    if errors:
+        raise ValidationError(errors)
+    lessons = course_program(class_obj.course)
+    dates = schedule_dates(class_obj.start_date, codes, len(lessons))
+    class_obj.end_date = dates[-1]
+    class_obj.full_clean()
+    class_obj.save()
+    Session.objects.bulk_create([
+        Session(class_obj=class_obj, session_number=number, session_date=day,
+                start_time=class_obj.class_start_time, end_time=class_obj.class_end_time, lesson=lesson)
+        for number, (lesson, day) in enumerate(zip(lessons, dates), start=1)
+    ])
+    return len(dates)
+
+
+def missing_session_count(class_obj):
+    """Số buổi còn thiếu so với thời lượng khóa học (buổi đã hủy không được tính)."""
+    active = class_obj.sessions.exclude(session_status=SessionStatus.CANCELLED).count()
+    return max(class_obj.course.duration - active, 0)
+
+
+@transaction.atomic
+def fill_missing_sessions(*, class_obj, performed_by=None):
+    """Bổ sung các buổi còn thiếu để lớp có đủ số buổi theo thời lượng khóa học.
+
+    Buổi mới được xếp tiếp sau buổi cuối cùng hiện có, theo thứ học và giờ học của lớp
+    (lớp cũ chưa lưu thứ học thì lấy theo các buổi đã có). Không sửa/xóa buổi hiện hữu.
+    Trả về số buổi đã tạo. performed_by=None chỉ dùng cho lệnh quản trị chạy trên máy chủ.
+    """
+    from datetime import timedelta
+
+    if performed_by is not None:
+        require_staff(performed_by, RoleCode.ADMIN, message="Chỉ Quản lý được bổ sung buổi học cho lớp.")
+    class_obj = Class.objects.select_for_update().select_related("course").get(pk=class_obj.pk)
+    if class_obj.class_status in (ClassStatus.COMPLETED, ClassStatus.CANCELLED):
+        raise ValidationError("Không bổ sung buổi học cho lớp đã kết thúc hoặc đã hủy.")
+    missing = missing_session_count(class_obj)
+    if missing == 0:
+        return 0
+    existing = list(class_obj.sessions.order_by("session_date", "start_time"))
+    codes = [c for c in (class_obj.schedule_days or "").split(",") if c]
+    if not codes:
+        py_to_code = {weekday_code_to_python(c): c for c, _ in WEEKDAY_CHOICES}
+        codes = sorted({py_to_code[s.session_date.weekday()] for s in existing}, key=int)
+    if not codes:
+        raise ValidationError("Lớp chưa có thứ học. Vui lòng cập nhật thứ học trong thông tin lớp trước khi bổ sung buổi.")
+    start_time = class_obj.class_start_time or (existing[-1].start_time if existing else None)
+    end_time = class_obj.class_end_time or (existing[-1].end_time if existing else None)
+    if not start_time or not end_time:
+        raise ValidationError("Lớp chưa có giờ học. Vui lòng cập nhật giờ học trong thông tin lớp trước khi bổ sung buổi.")
+    if existing:
+        first_day = existing[-1].session_date + timedelta(days=1)
+    else:
+        first_day = class_obj.start_date or timezone.localdate()
+    dates = schedule_dates(first_day, codes, missing)
+    offset = max([s.session_number for s in existing] + [0])
+    Session.objects.bulk_create([
+        Session(class_obj=class_obj, session_number=offset + i, session_date=day,
+                start_time=start_time, end_time=end_time)
+        for i, day in enumerate(dates, start=1)
+    ])
+    renumber_sessions(class_obj)
+    link_program_lessons(class_obj)
+    updates = {"end_date": dates[-1]}
+    if not class_obj.start_date:
+        updates["start_date"] = (existing[0].session_date if existing else dates[0])
+    Class.objects.filter(pk=class_obj.pk).update(**updates)
+    return len(dates)
+
+
+def link_program_lessons(class_obj):
+    """Gắn bài học của chương trình vào các buổi chưa có bài (chưa hủy, chưa học) theo số buổi."""
+    program = course_program(class_obj.course)
+    linked = 0
+    for s in class_obj.sessions.filter(lesson__isnull=True, session_status=SessionStatus.SCHEDULED):
+        lesson = program[s.session_number - 1] if s.session_number <= len(program) else None
+        if lesson is not None:
+            Session.objects.filter(pk=s.pk).update(lesson=lesson)
+            linked += 1
+    return linked
+
+
+def link_lesson_to_sessions(lesson):
+    """Khi Quản lý thêm/kích hoạt bài học: gắn vào các buổi cùng số thứ tự chưa có bài, chưa diễn ra."""
+    if lesson.lesson_status != LessonStatus.ACTIVE or lesson.lesson_number > lesson.course.duration:
+        return 0
+    return Session.objects.filter(
+        class_obj__course=lesson.course, session_number=lesson.lesson_number, lesson__isnull=True,
+        session_status=SessionStatus.SCHEDULED,
+    ).exclude(class_obj__class_status__in=[ClassStatus.COMPLETED, ClassStatus.CANCELLED]).update(lesson=lesson)
+
+
+def _clean_meeting_link(url):
+    from django.core.validators import URLValidator
+
+    url = (url or "").strip()
+    if not url:
+        return None
+    try:
+        URLValidator(schemes=["https", "http"])(url)
+    except ValidationError:
+        raise ValidationError({"meeting_link": "Link học không hợp lệ (cần dạng https://...)."})
+    if len(url) > 500:
+        raise ValidationError({"meeting_link": "Link học quá dài (tối đa 500 ký tự)."})
+    return url
+
+
+def _require_link_editor(user, class_obj):
+    staff = require_staff(user, *RoleCode.STAFF)
+    if has_role(user, RoleCode.ADMIN, RoleCode.CSKH):
+        return staff
+    if ((has_role(user, RoleCode.TEACHER) and is_class_staff(staff, class_obj, "TEACHER"))
+            or (has_role(user, RoleCode.TA) and is_class_staff(staff, class_obj, "TEACHING_ASSISTANT"))):
+        return staff
+    raise PermissionDenied("Chỉ nhân sự được phân công vào lớp mới được cập nhật link học.")
+
+
+@transaction.atomic
+def set_class_meeting_link(*, class_obj, url, performed_by):
+    """Link chung của lớp – tự áp dụng cho mọi buổi chưa có link riêng (kể cả buổi thêm sau)."""
+    _require_link_editor(performed_by, class_obj)
+    class_obj.meeting_link = _clean_meeting_link(url)
+    class_obj.save(update_fields=["meeting_link", "updated_at"])
+    return class_obj
+
+
+@transaction.atomic
+def set_session_meeting_link(*, session, url, performed_by):
+    """Link riêng của một buổi (ưu tiên hơn link chung); để trống = dùng lại link chung của lớp."""
+    _require_link_editor(performed_by, session.class_obj)
+    if session.session_status == SessionStatus.CANCELLED:
+        raise ValidationError("Không cập nhật link của buổi đã hủy.")
+    session.meeting_link = _clean_meeting_link(url)
+    session.save(update_fields=["meeting_link"])
+    return session
 
 
 # ---------------------------------------------------------------------------

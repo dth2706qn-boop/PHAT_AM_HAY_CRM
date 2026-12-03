@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Thông báo | Phát Âm Hay CRM{% endblock %}
+{% block eyebrow %}Thông báo{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">Thông báo</div><h1>Tất cả thông báo</h1>
+    <p>Thông báo mới nhất ở đầu danh sách; nhấn vào thông báo để mở đúng nội dung liên quan.
+      {% if pending_review is not None %}Trạng thái <b>Chưa xem / Đã xem</b> của thông báo độc lập với trạng thái <b>Chưa chấm / Chờ duyệt Feedback / Đã chấm</b> của bài nộp.{% endif %}</p></div>
+  <div class="action-bar">
+    {% if pending_review is not None %}<a class="btn btn-outline-primary text-nowrap" href="{% url 'feedback:review_queue' %}">Bài cần xử lý{% if pending_review %} <span class="badge bg-danger ms-1">{{ pending_review }}</span>{% endif %}</a>{% endif %}
+    {% if unread_total %}<form method="post" action="{% url 'learning:notification_mark_all_read' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-light text-nowrap">Đánh dấu tất cả đã xem</button></form>{% endif %}
+  </div>
+</div>
+<div class="card section-card"><div class="card-body">
+  {% include "core/_notification_items.html" with show_grading=True %}
+</div></div>
+{% endblock %}

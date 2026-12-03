@@ -107,6 +107,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.context_processors.user_roles",
                 "apps.care.context_processors.care_unread_count",
+                "apps.learning.context_processors.notification_badges",
             ],
             "builtins": ["apps.core.templatetags.pah_tags"],
         },

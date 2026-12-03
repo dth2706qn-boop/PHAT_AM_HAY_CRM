@@ -10,7 +10,7 @@
 </div>
 {% if overview.upcoming %}<div class="card section-card mb-3"><div class="card-body"><h3>Lịch học 7 ngày tới</h3>
   <div class="table-responsive"><table class="mini-table"><thead><tr><th>Ngày</th><th>Giờ</th><th>Lớp</th><th>Buổi</th><th>Bài học</th><th>Phòng học</th></tr></thead><tbody>
-  {% for s in overview.upcoming %}<tr><td class="text-nowrap">{{ s.session_date|date:"D d/m" }}</td><td class="text-nowrap">{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}</td><td><a href="{% url 'training:class_detail' s.class_obj_id %}">{{ s.class_obj.class_name }}</a></td><td>Buổi {{ s.session_number }}</td><td>{{ s.lesson.title|default:"–" }}</td><td>{% if s.meeting_link %}<a href="{{ s.meeting_link }}" target="_blank" rel="noopener noreferrer">Mở link</a>{% else %}–{% endif %}</td></tr>{% endfor %}
+  {% for s in overview.upcoming %}<tr><td class="text-nowrap">{{ s.session_date|date:"D d/m" }}</td><td class="text-nowrap">{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}</td><td><a href="{% url 'training:class_detail' s.class_obj_id %}">{{ s.class_obj.class_name }}</a></td><td>Buổi {{ s.session_number }}</td><td>{{ s.lesson.title|default:"–" }}</td><td>{% if s.join_link %}<a href="{{ s.join_link }}" target="_blank" rel="noopener noreferrer">Mở link</a>{% else %}–{% endif %}</td></tr>{% endfor %}
   </tbody></table></div></div></div>{% endif %}
 <h2 class="h6 fw-bold mb-2">Danh sách lớp học</h2>
 {% endblock %}

@@ -4,10 +4,10 @@
 {% block content %}
 <div class="page-heading">
   <div><div class="eyebrow">Yêu cầu {{ a.code }}</div><h1>{{ a.lead.full_name }}</h1>
-    <p>{{ a|badge:"assessment_status" }} · Giáo viên: <b>{{ a.assigned_teacher.staff_name }}</b> · CSKH gửi: {{ a.requested_by.staff_name }} lúc {{ a.requested_at|date:"d/m/Y H:i" }}</p></div>
+    <p>{% if a.is_open and not a.has_audio and a.assessment_status != "WAITING_WORK" %}<span class="status-badge s-amber">Thiếu bài ghi âm</span>{% else %}{{ a|badge:"assessment_status" }}{% endif %} · Giáo viên: <b>{{ a.assigned_teacher.staff_name|default:"Chưa phân công" }}</b> · CSKH gửi: {{ a.requested_by.staff_name }} lúc {{ a.requested_at|date:"d/m/Y H:i" }}</p></div>
   <div class="action-bar">
-    {% if is_assigned_teacher and a.assessment_status == 'PENDING' %}<form method="post">{% csrf_token %}<button class="btn btn-primary" name="accept">Tiếp nhận yêu cầu</button></form>{% endif %}
-    {% if is_assigned_teacher and a.assessment_status == 'ACCEPTED' %}<form method="post">{% csrf_token %}<button class="btn btn-primary" name="start">Bắt đầu đánh giá</button></form>{% endif %}
+    {% if is_assigned_teacher and a.has_audio and a.assessment_status == 'PENDING' %}<form method="post">{% csrf_token %}<button class="btn btn-primary" name="accept">Tiếp nhận yêu cầu</button></form>{% endif %}
+    {% if is_assigned_teacher and a.has_audio and a.assessment_status == 'ACCEPTED' %}<form method="post">{% csrf_token %}<button class="btn btn-primary" name="start">Bắt đầu đánh giá</button></form>{% endif %}
     <a class="btn btn-outline-primary" href="{% url 'crm:lead_detail' a.lead_id %}">Hồ sơ Lead</a>
     <a class="btn btn-light" href="{% url 'crm:assessment_list' %}">Danh sách yêu cầu</a></div>
 </div>
@@ -28,7 +28,10 @@
       {% if a.audio_file %}<audio class="assessment-audio" controls preload="none" src="{% url 'crm:assessment_file' a.pk 'audio' %}">{% if audio_mime %}<source src="{% url 'crm:assessment_file' a.pk 'audio' %}" type="{{ audio_mime }}">{% endif %}Trình duyệt không hỗ trợ phát âm thanh.</audio>
         <div class="small mt-1"><a href="{% url 'crm:assessment_file' a.pk 'audio' %}" target="_blank" rel="noopener">Mở / tải file ghi âm</a></div>{% endif %}
       {% if a.audio_url %}<div class="small mt-1"><a href="{{ a.audio_url }}" target="_blank" rel="noopener noreferrer">Nghe qua link Drive/Cloud ↗</a></div>{% endif %}
-      {% if not a.has_audio %}<p class="small text-muted mb-0">Không có file ghi âm.</p>{% endif %}
+      {% if not a.has_audio %}<div class="notice notice-warn">Chưa có bài ghi âm của khách hàng. CSKH cần bổ sung trước khi Giáo viên đánh giá.</div>{% endif %}
+      {% if can_update_audio %}<form method="post" enctype="multipart/form-data" class="mini-form mt-3">{% csrf_token %}
+        <h3>Bổ sung / thay bài ghi âm (CSKH)</h3>{% include "core/_form_fields.html" with form=audio_form %}
+        <button class="btn btn-outline-primary mt-2" name="update_audio">Lưu bài ghi âm</button></form>{% endif %}
       <h3 class="mt-3">Tài liệu đính kèm</h3>
       {% if a.attachment_file %}<a class="small" href="{% url 'crm:assessment_file' a.pk 'attachment' %}">Tải tài liệu đính kèm</a>{% endif %}
       {% if a.attachment_url %}<div class="small"><a href="{{ a.attachment_url }}" target="_blank" rel="noopener noreferrer">Mở tài liệu qua link ↗</a></div>{% endif %}
@@ -68,7 +71,11 @@
     {% if a.assessment_status == 'CANCELLED' %}<div class="notice notice-warn mb-3">Yêu cầu đã hủy lúc {{ a.cancelled_at|date:"d/m/Y H:i" }}. Lý do: {{ a.cancel_reason }}</div>{% endif %}
     {% if is_cskh and a.is_open %}
     <div class="card section-card mb-3"><div class="card-body"><h3>Điều phối (CSKH)</h3>
-      <form method="post" class="d-flex gap-2 mb-3 flex-wrap">{% csrf_token %}<select class="form-select" name="teacher_id" style="max-width:260px" aria-label="Giáo viên mới"><option value="">Chọn Giáo viên khác…</option>{% for t in teachers %}<option value="{{ t.pk }}">{{ t.staff_name }}</option>{% endfor %}</select><button class="btn btn-outline-primary" name="reassign">Đổi Giáo viên</button></form>
+      {% if a.assessment_status == "WAITING_WORK" %}
+        <p class="small text-muted">Sau khi lưu bài ghi âm ở bên trái, chọn Giáo viên để chuyển yêu cầu sang chờ đánh giá.</p>
+        {% if a.has_audio %}<form method="post" class="d-flex gap-2 mb-3 flex-wrap">{% csrf_token %}<select class="form-select" name="teacher_id" style="max-width:260px" required aria-label="Giáo viên phụ trách"><option value="">Chọn Giáo viên…</option>{% for t in waiting_teachers %}<option value="{{ t.pk }}"{% if t.pk == a.assigned_teacher_id %} selected{% endif %}>{{ t.staff_name }}</option>{% endfor %}</select><button class="btn btn-primary" name="send_waiting">Gửi Giáo viên đánh giá</button></form>{% endif %}
+      {% else %}
+      <form method="post" class="d-flex gap-2 mb-3 flex-wrap">{% csrf_token %}<select class="form-select" name="teacher_id" style="max-width:260px" aria-label="Giáo viên mới"><option value="">Chọn Giáo viên khác…</option>{% for t in teachers %}<option value="{{ t.pk }}">{{ t.staff_name }}</option>{% endfor %}</select><button class="btn btn-outline-primary" name="reassign">Đổi Giáo viên</button></form>{% endif %}
       <form method="post" class="d-flex gap-2 flex-wrap">{% csrf_token %}<input class="form-control" name="reason" placeholder="Lý do hủy (bắt buộc)" style="max-width:320px" required><button class="btn btn-light" name="cancel" onclick="return confirm('Hủy yêu cầu đánh giá này?')">Hủy yêu cầu</button></form>
     </div></div>{% endif %}
     {% if is_admin and a.assessment_status == 'COMPLETED' %}

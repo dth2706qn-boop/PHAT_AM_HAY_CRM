@@ -127,6 +127,16 @@ class Lesson(models.Model):
         return f"{self.course} – Bài {self.lesson_number}: {self.title}"
 
 
+# Thứ học cố định trong tuần: mã lưu theo cách gọi Việt Nam ("2" = Thứ 2 … "7" = Thứ 7, "8" = Chủ nhật).
+WEEKDAY_CHOICES = [("2", "Thứ 2"), ("3", "Thứ 3"), ("4", "Thứ 4"), ("5", "Thứ 5"),
+                   ("6", "Thứ 6"), ("7", "Thứ 7"), ("8", "Chủ nhật")]
+
+
+def weekday_code_to_python(code):
+    """"2" → 0 (Monday) … "7" → 5, "8" (Chủ nhật) → 6 theo date.weekday()."""
+    return int(code) - 2
+
+
 class ClassStatus(models.TextChoices):
     PLANNED = "PLANNED", "Dự kiến"
     WAITING = "WAITING", "Chờ đủ điều kiện mở"
@@ -153,6 +163,13 @@ class Class(models.Model):
     max_capacity = models.PositiveIntegerField("Sĩ số tối đa", default=10)
     class_status = models.CharField("Trạng thái lớp", max_length=20,
                                     choices=ClassStatus.choices, default=ClassStatus.PLANNED)
+    # Lịch học cố định dùng để tự sinh buổi học khi tạo lớp. Nullable để bảo toàn lớp cũ.
+    schedule_days = models.CharField("Thứ học cố định", max_length=20, null=True, blank=True,
+                                     help_text='Mã thứ, phân tách bằng dấu phẩy, ví dụ "2,4,6"; "8" = Chủ nhật.')
+    class_start_time = models.TimeField("Giờ bắt đầu", null=True, blank=True)
+    class_end_time = models.TimeField("Giờ kết thúc", null=True, blank=True)
+    meeting_link = models.URLField("Link học chung (Google Meet/Zoom)", max_length=500, null=True, blank=True,
+                                   help_text="Áp dụng cho mọi buổi học chưa có link riêng.")
     created_at = models.DateTimeField("Ngày tạo", default=timezone.now)
     updated_at = models.DateTimeField("Ngày cập nhật", auto_now=True)
 
@@ -172,10 +189,33 @@ class Class(models.Model):
                 | models.Q(end_date__gte=models.F("start_date")),
                 name="ck_class_end_after_start",
             ),
+            models.CheckConstraint(
+                condition=models.Q(class_start_time__isnull=True) | models.Q(class_end_time__isnull=True)
+                | models.Q(class_end_time__gt=models.F("class_start_time")),
+                name="ck_class_schedule_end_after_start",
+            ),
         ]
 
     def __str__(self):
         return self.class_name
+
+    @property
+    def schedule_day_codes(self):
+        return [c for c in (self.schedule_days or "").split(",") if c]
+
+    @property
+    def schedule_label(self):
+        """Ví dụ: "Thứ 2, 4, 6 · 19:00–21:00"."""
+        codes = self.schedule_day_codes
+        if not codes:
+            return ""
+        weekdays = [c for c in codes if c != "8"]
+        label = "Thứ " + ", ".join(weekdays) if weekdays else ""
+        if "8" in codes:
+            label = f"{label}, Chủ nhật" if label else "Chủ nhật"
+        if self.class_start_time and self.class_end_time:
+            label += f" · {self.class_start_time:%H:%M}–{self.class_end_time:%H:%M}"
+        return label
 
     def seat_holders(self):
         """Enrollment đang giữ chỗ trong lớp (WAITLISTED có class_id hoặc ACTIVE)."""
@@ -214,6 +254,8 @@ class Enrollment(models.Model):
                                related_name="enrollments", verbose_name="Khóa học")
     class_obj = models.ForeignKey(Class, on_delete=models.PROTECT, null=True, blank=True, db_column="class_id",
                                   related_name="enrollments", verbose_name="Lớp được xếp")
+    entry_assessment = models.ForeignKey("crm.PlacementAssessment", on_delete=models.PROTECT, null=True, blank=True,
+                                         related_name="entry_enrollments", verbose_name="Kết quả đánh giá đầu vào")
     registration_date = models.DateField("Ngày đăng ký", default=timezone.localdate)
     tuition_fee = models.DecimalField("Học phí áp dụng (VNĐ)", max_digits=12, decimal_places=2)
     payment_status = models.CharField("Trạng thái thanh toán", max_length=20,
@@ -359,6 +401,17 @@ class Session(models.Model):
 
     def __str__(self):
         return f"{self.class_obj} – Buổi {self.session_number}"
+
+    @property
+    def join_link(self):
+        """Link vào học của buổi: link riêng của buổi được ưu tiên, nếu không có thì dùng link chung của lớp."""
+        return self.meeting_link or self.class_obj.meeting_link or None
+
+    @property
+    def join_link_source(self):
+        if self.meeting_link:
+            return "riêng"
+        return "chung" if self.class_obj.meeting_link else ""
 
     def clean(self):
         from django.core.exceptions import ValidationError

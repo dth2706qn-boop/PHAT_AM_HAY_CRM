@@ -29,3 +29,17 @@ media/
 # OS
 .DS_Store
 Thumbs.db
+.env
+.env.*
+*.sqlite3
+*.sqlite3-*
+*.db
+__pycache__/
+*.pyc
+media/
+backup_*/
+*.bak*
+*.patch
+PAH_*.py
+*.zip
+*.log

@@ -253,6 +253,15 @@ class AssessmentListView(SkeletonListView):
     search_placeholder = "Tìm theo tên hoặc SĐT của Lead..."
     default_sort = "assessment_id"
 
+    def get_context_data(self, **kwargs):
+        from apps.core.templatetags.pah_tags import status_badge
+        ctx = super().get_context_data(**kwargs)
+        for row in ctx["rows"]:
+            a = row["obj"]
+            if a.is_open and not a.has_audio and a.assessment_status != AssessmentStatus.WAITING_WORK:
+                row["cells"][5] = (status_badge("PENDING", "Thiếu bài ghi âm"), "col-status")
+        return ctx
+
     def get_queryset(self):
         qs = services.assessments_for_user(self.request.user)
         if self.request.GET.get("mine") and has_role(self.request.user, RoleCode.CSKH):
@@ -266,7 +275,7 @@ class AssessmentListView(SkeletonListView):
 
 
 class AssessmentRequestForm(BootstrapForm):
-    assigned_teacher = forms.ModelChoiceField(label="Giáo viên phụ trách", queryset=Staff.objects.none())
+    assigned_teacher = forms.ModelChoiceField(label="Giáo viên phụ trách (chọn khi gửi)", queryset=Staff.objects.none(), required=False)
     audio_file = forms.FileField(label="File ghi âm của ứng viên", required=False,
                                  widget=forms.ClearableFileInput(attrs={"accept": "audio/*"}))
     audio_url = forms.URLField(label="Hoặc link ghi âm (Google Drive/Cloud)", required=False)
@@ -282,6 +291,12 @@ class AssessmentRequestForm(BootstrapForm):
         self.fields["audio_file"].help_text = (f"Định dạng {', '.join(services.AUDIO_EXTENSIONS)}; tối đa "
                                                f"{settings.ASSESSMENT_MAX_AUDIO_MB} MB.")
         self.fields["attachment_file"].help_text = f"PDF, Word, ảnh, văn bản; tối đa {settings.ASSESSMENT_MAX_ATTACHMENT_MB} MB."
+
+
+class AssessmentAudioForm(BootstrapForm):
+    audio_file = forms.FileField(label="File ghi âm khách hàng", required=False,
+                                 widget=forms.ClearableFileInput(attrs={"accept": "audio/*"}))
+    audio_url = forms.URLField(label="Hoặc link bài ghi âm/video", required=False, max_length=1000)
 
 
 class AssessmentResultForm(forms.ModelForm):
@@ -311,16 +326,18 @@ def assessment_create(request, lead_id):
     form = AssessmentRequestForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         try:
-            a = services.create_assessment(lead=lead, performed_by=request.user, **form.cleaned_data)
+            a = services.create_assessment(lead=lead, performed_by=request.user,
+                                           wait_for_work=request.POST.get("action") == "wait", **form.cleaned_data)
         except (ValidationError, PermissionDenied) as exc:
             apply_errors(form, exc)
         else:
-            messages.success(request, f"Đã gửi yêu cầu {a.code} cho Giáo viên {a.assigned_teacher.staff_name}.")
+            messages.success(request, "Đã lưu yêu cầu chờ bài test." if a.assessment_status == AssessmentStatus.WAITING_WORK
+                             else f"Đã gửi yêu cầu {a.code} cho Giáo viên {a.assigned_teacher.staff_name}.")
             return redirect("crm:assessment_detail", pk=a.pk)
-    return render(request, "core/model_form.html", {
+    return render(request, "crm/assessment_create.html", {
         "form": form, "page_title": f"Yêu cầu đánh giá đầu vào – {lead.full_name}",
-        "subtitle": f"{lead.phone} · {lead.get_lead_status_display()} · Nhu cầu: {lead.learning_need or 'chưa ghi nhận'}",
-        "back_url": reverse("crm:lead_detail", args=[lead.pk]), "multipart": True, "submit_label": "Gửi yêu cầu",
+        "subtitle": "CSKH tiếp nhận bài test khách hàng gửi qua kênh tư vấn. Cần có file ghi âm hoặc link ghi âm/video trước khi gửi Giáo viên.",
+        "back_url": reverse("crm:lead_detail", args=[lead.pk]), "multipart": True, "submit_label": "Gửi yêu cầu đánh giá",
     })
 
 
@@ -335,8 +352,21 @@ def assessment_detail(request, pk):
     is_assigned_teacher = has_role(user, RoleCode.TEACHER) and staff and a.assigned_teacher_id == staff.pk
     result_form = AssessmentResultForm(request.POST if "save_result" in request.POST else None, instance=a, prefix="rs")
     if request.method == "POST":
-        action = next((k for k in ("accept", "start", "save_result", "cancel", "reopen", "reassign") if k in request.POST), None)
-        if action == "accept":
+        action = next((k for k in ("accept", "start", "save_result", "cancel", "reopen", "reassign", "update_audio", "send_waiting") if k in request.POST), None)
+        if action == "send_waiting":
+            teacher_id = request.POST.get("teacher_id", "")
+            teacher = services.teacher_candidates().filter(pk=teacher_id).first() if teacher_id.isdigit() else None
+            run_action(request, services.send_waiting_assessment, "Đã gửi bài test cho Giáo viên.",
+                       assessment=a, performed_by=user, teacher=teacher)
+        elif action == "update_audio":
+            form = AssessmentAudioForm(request.POST, request.FILES)
+            if form.is_valid():
+                run_action(request, services.update_assessment_audio, "Đã cập nhật bài ghi âm.",
+                           assessment=a, performed_by=user, **form.cleaned_data)
+            else:
+                for errs in form.errors.values():
+                    messages.error(request, " ".join(errs))
+        elif action == "accept":
             run_action(request, services.accept_assessment, "Đã tiếp nhận yêu cầu.", assessment=a, performed_by=user)
         elif action == "start":
             run_action(request, services.start_assessment, "Đã chuyển sang Đang đánh giá.", assessment=a, performed_by=user)
@@ -373,9 +403,12 @@ def _render_assessment(request, a, result_form, is_cskh, is_admin, is_assigned_t
     return render(request, "crm/assessment_detail.html", {
         "a": a, "result_form": result_form, "is_cskh": is_cskh, "is_admin": is_admin,
         "is_assigned_teacher": is_assigned_teacher,
-        "can_edit_result": is_assigned_teacher and a.assessment_status in ("PENDING", "ACCEPTED", "IN_PROGRESS"),
+        "audio_form": AssessmentAudioForm(),
+        "can_update_audio": is_cskh and a.is_open and (not a.has_audio or (a.assessment_status != "IN_PROGRESS" and not a.evaluated_at)),
+        "can_edit_result": is_assigned_teacher and a.has_audio and a.assessment_status in ("PENDING", "ACCEPTED", "IN_PROGRESS"),
         "history": a.history.select_related("performed_by"),
         "teachers": services.teacher_candidates().exclude(pk=a.assigned_teacher_id),
+        "waiting_teachers": services.teacher_candidates(),
         "level_options": ["A1", "A1–A2", "A2–B1", "B1–B2", "B2–C1", "Starters", "Movers", "Flyers"],
         "audio_mime": mimetypes.guess_type(a.audio_file.name)[0] if a.audio_file else None,
     })

@@ -1,0 +1,26 @@
+{% comment %}Chuông thông báo chung (nhân sự & Cổng Học viên). Tham số: btn_class – class của nút.{% endcomment %}
+{% if show_notification_bell %}
+<div class="dropdown notif-dropdown">
+  <button type="button" class="{{ btn_class|default:'notif-bell' }}{% if notification_unread_count %} has-unread{% endif %}" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+          title="Thông báo" aria-label="Thông báo – {{ notification_unread_count|default:0 }} chưa xem">
+    <svg viewBox="0 0 24 24" class="notif-ico" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+    {% if notification_unread_count %}<span class="notif-count">{% if notification_unread_count > 99 %}99+{% else %}{{ notification_unread_count }}{% endif %}</span>{% endif %}
+  </button>
+  <div class="dropdown-menu dropdown-menu-end notif-panel">
+    <div class="notif-panel-head"><b>Thông báo</b>{% if notification_unread_count %}<span class="notif-panel-sub">{{ notification_unread_count }} chưa xem</span>{% endif %}</div>
+    <div class="notif-panel-body">
+      {% for n in notification_recent %}
+      <a class="notif-row{% if not n.is_read %} unread{% endif %}" href="{{ n.get_absolute_url }}">
+        <span class="notif-dot" aria-hidden="true"></span>
+        <span class="notif-row-text"><span class="notif-row-title">{{ n.title }}</span><span class="notif-row-msg">{{ n.message }}</span>
+          <span class="notif-row-time">{{ n.created_at|date:"H:i d/m/Y" }} · {{ n.get_notification_type_display }}</span></span>
+      </a>
+      {% empty %}<div class="notif-empty">Chưa có thông báo nào.</div>{% endfor %}
+    </div>
+    <div class="notif-panel-foot">
+      {% if notification_unread_count %}<form method="post" action="{% url 'learning:notification_mark_all_read' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="notif-link-btn">Đánh dấu tất cả đã xem</button></form>{% else %}<span></span>{% endif %}
+      <a href="{{ notification_list_url }}">Xem tất cả →</a>
+    </div>
+  </div>
+</div>
+{% endif %}

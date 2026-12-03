@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Nhập danh mục lỗi phát âm | Phát Âm Hay CRM{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">Đào tạo</div><h1>Nhập danh mục lỗi phát âm</h1>
+    <p>Thêm nhiều lỗi chuẩn hóa từ file Excel trong một lần.</p></div>
+  <a class="btn btn-light" href="{% url 'pronunciation:catalog' %}">Quay lại</a>
+</div>
+<div class="card model-form-card"><div class="card-body">
+  <p><a class="btn btn-light" href="{% url 'pronunciation:catalog_template' %}">Tải mẫu Excel</a></p>
+  <p>Điền dữ liệu vào sheet đầu tiên, giữ nguyên hàng tiêu đề. Mã lỗi và tên lỗi là bắt buộc.
+     File .xlsx tối đa 2 MB, 1.000 dòng. Mã đã tồn tại được bỏ qua, không ghi đè.
+     Nếu có dòng không hợp lệ, toàn bộ lần nhập sẽ không được lưu.</p>
+  {% if errors %}<div class="alert alert-danger" role="alert"><strong>Không thể nhập danh mục.</strong>
+    <ul class="mb-0">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    <div class="mb-3"><label for="excel_file" class="form-label">File danh mục lỗi phát âm</label>
+      <input type="file" class="form-control" id="excel_file" name="excel_file" accept=".xlsx" required></div>
+    <button class="btn btn-primary" type="submit">Nhập dữ liệu</button>
+    <a class="btn btn-light" href="{% url 'pronunciation:catalog' %}">Hủy</a>
+  </form>
+</div></div>
+{% endblock %}

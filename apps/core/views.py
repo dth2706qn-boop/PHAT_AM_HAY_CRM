@@ -88,6 +88,7 @@ class SkeletonListView(RoleRequiredMixin, ListView):
     search_placeholder = "Tìm theo tên, mã hoặc thông tin liên quan..."
     extra_links: list = []
     default_sort = None
+    priority_sort = ()
     sortable: dict = {}
     table_class = ""
 
@@ -122,7 +123,7 @@ class SkeletonListView(RoleRequiredMixin, ListView):
         pk_name = queryset.model._meta.pk.name if hasattr(queryset, "model") else "pk"
         if key in fields:
             order = fields[key]
-            queryset = queryset.order_by(("-" if direction == "desc" else "") + order,
+            queryset = queryset.order_by(*self.priority_sort, ("-" if direction == "desc" else "") + order,
                                          ("-" if direction == "desc" else "") + pk_name)
         elif self.default_sort:
             queryset = queryset.order_by(self.default_sort)

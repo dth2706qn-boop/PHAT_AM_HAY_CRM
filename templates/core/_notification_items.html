@@ -1,0 +1,33 @@
+{% comment %}Danh sách thông báo dùng chung (trang nhân sự & Cổng Học viên).{% endcomment %}
+<nav class="notif-tabs" aria-label="Lọc thông báo">
+  <a class="notif-tab{% if not status %} active{% endif %}" href="?">Tất cả</a>
+  <a class="notif-tab{% if status == 'unread' %} active{% endif %}" href="?status=unread">Chưa xem{% if unread_total %} ({{ unread_total }}){% endif %}</a>
+  <a class="notif-tab{% if status == 'read' %} active{% endif %}" href="?status=read">Đã xem</a>
+</nav>
+<ul class="notif-list">
+{% for n in notifications %}
+  <li><a class="notif-item{% if not n.is_read %} unread{% endif %}" href="{{ n.get_absolute_url }}">
+    <span class="notif-dot" aria-hidden="true"></span>
+    <span class="notif-body">
+      <span class="notif-title d-block">{{ n.title }}</span>
+      <span class="notif-msg d-block">{{ n.message }}</span>
+      <span class="notif-tags">
+        <span class="badge {% if n.is_read %}bg-secondary{% else %}bg-danger{% endif %}">{{ n.read_label }}</span>
+        <span class="badge bg-light text-dark border">{{ n.get_notification_type_display }}</span>
+        {% if show_grading and n.submission and n.notification_type in "NEW_SUBMISSION RESUBMISSION" %}
+          <span class="badge {% if n.submission.is_graded %}bg-success{% else %}bg-warning text-dark{% endif %}">Bài nộp: {{ n.submission.grading_label }}</span>
+          {% if not n.submission.is_final %}<span class="badge bg-light text-dark border">Đã có lượt nộp mới hơn</span>{% endif %}
+        {% endif %}
+      </span>
+    </span>
+    <span class="small text-muted text-nowrap">{{ n.created_at|date:"H:i d/m/Y" }}</span>
+  </a></li>
+{% empty %}
+  <li class="text-muted py-3">{% if status == 'unread' %}Không có thông báo chưa xem.{% elif status == 'read' %}Chưa có thông báo đã xem.{% else %}Chưa có thông báo nào.{% endif %}</li>
+{% endfor %}
+</ul>
+{% if page_obj.paginator.num_pages > 1 %}<nav class="d-flex gap-2 align-items-center mt-3">
+  {% if page_obj.has_previous %}<a class="notif-tab" href="?{% if status %}status={{ status }}&{% endif %}page={{ page_obj.previous_page_number }}">← Mới hơn</a>{% endif %}
+  <span class="small text-muted">Trang {{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a class="notif-tab" href="?{% if status %}status={{ status }}&{% endif %}page={{ page_obj.next_page_number }}">Cũ hơn →</a>{% endif %}
+</nav>{% endif %}

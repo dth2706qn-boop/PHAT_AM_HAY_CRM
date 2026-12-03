@@ -65,7 +65,8 @@ def run_action(request, func, success_message, **kwargs):
     except PermissionDenied as exc:
         messages.error(request, str(exc) or "Bạn không có quyền thực hiện thao tác này.")
         return None
-    messages.success(request, success_message)
+    if success_message:
+        messages.success(request, success_message)
     return result if result is not None else True
 
 

@@ -1,0 +1,20 @@
+{% extends "portal/base.html" %}
+{% block title %}Thông báo | Phát Âm Hay{% endblock %}
+{% block content %}
+<style>
+.student-flow{--red:#d90000;--ink:#292126;--muted:#80757b;--line:#eee5e1;max-width:1100px;margin:auto;color:var(--ink)}
+.sf-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.sf-kicker{font-size:12px;font-weight:700;letter-spacing:1.4px;color:var(--red);text-transform:uppercase}
+.sf-head h1{font-size:27px;font-weight:700;margin:5px 0}
+.sf-sub{font-size:13px;color:var(--muted);line-height:1.7}
+.sf-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:12px;border:1px solid #efd8d2;background:#fff;color:var(--red);font-size:13px;font-weight:700}
+.sf-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:19px}
+</style>
+<div class="student-flow">
+  <header class="sf-head"><div><div class="sf-kicker">Thông báo</div><h1>Thông báo của bạn</h1>
+    <p class="sf-sub mb-0">Bài tập mới được giao, bài nộp đã được giáo viên chấm và tin nhắn trả lời từ trung tâm. Nhấn vào thông báo để mở đúng nội dung.</p></div>
+    {% if unread_total %}<form method="post" action="{% url 'learning:notification_mark_all_read' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="sf-btn">Đánh dấu tất cả đã xem</button></form>{% endif %}
+  </header>
+  <section class="sf-panel">{% include "core/_notification_items.html" %}</section>
+</div>
+{% endblock %}

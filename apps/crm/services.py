@@ -160,6 +160,15 @@ def convert_lead(*, lead, course, performed_by, tuition_fee=None, existing_stude
         tuition_fee=tuition_fee, existing_student=existing_student,
         student_data=student_data)
 
+    from .models import PlacementAssessment, AssessmentStatus
+    baseline = PlacementAssessment.objects.filter(
+        lead=lead, assessment_status=AssessmentStatus.COMPLETED,
+        pronunciation_score__isnull=False,
+    ).order_by("-result_sent_at", "-pk").first()
+    if baseline is not None:
+        enrollment.entry_assessment = baseline
+        enrollment.save(update_fields=["entry_assessment", "updated_at"])
+
     # Khi Lead chuyển thành học viên, toàn bộ PSID đã xác minh được chuyển theo hồ sơ D2.
     FacebookInboundMessage.objects.filter(linked_lead=lead).update(
         linked_lead=None,
@@ -266,7 +275,9 @@ def _store_inbound(event, psid):
     else:
         from .facebook_api import fetch_sender_name
         data["sender_name"] = fetch_sender_name(psid)
-    FacebookInboundMessage.objects.create(**data)
+    inbound = FacebookInboundMessage.objects.create(**data)
+    from apps.learning.notifications import notify_facebook_message
+    notify_facebook_message(inbound)
     return True
 
 
@@ -615,7 +626,7 @@ def assessments_for_user(user):
     if has_role(user, RoleCode.CSKH, RoleCode.ADMIN):
         return qs
     if has_role(user, RoleCode.TEACHER):
-        return qs.filter(assigned_teacher=get_staff(user))
+        return qs.filter(assigned_teacher=get_staff(user)).exclude(assessment_status="WAITING_WORK")
     return qs.none()
 
 
@@ -652,30 +663,34 @@ def _require_assigned_teacher(user, a):
 
 @transaction.atomic
 def create_assessment(*, lead, performed_by, assigned_teacher, request_note, candidate_work=None,
-                      audio_file=None, audio_url=None, attachment_file=None, attachment_url=None):
+                      audio_file=None, audio_url=None, attachment_file=None, attachment_url=None, wait_for_work=False):
     from .models import AssessmentStatus, PlacementAssessment
     staff = require_staff(performed_by, RoleCode.CSKH, message="Chỉ CSKH được tạo yêu cầu đánh giá đầu vào.")
     lead = Lead.objects.select_for_update().get(pk=lead.pk)
     if lead.lead_status not in (LeadStatus.NEW, LeadStatus.CONSULTING):
         raise ValidationError("Chỉ gửi đánh giá đầu vào cho Lead đang ở giai đoạn Mới/Đang tư vấn.")
-    if assigned_teacher is None or not teacher_candidates().filter(pk=assigned_teacher.pk).exists():
-        raise ValidationError({"assigned_teacher": "Phải chọn Giáo viên đang hoạt động."})
+    if (assigned_teacher is None and not wait_for_work) or (assigned_teacher is not None and not teacher_candidates().filter(pk=assigned_teacher.pk).exists()):
+        raise ValidationError({"assigned_teacher": "Phải chọn Giáo viên đang hoạt động trước khi gửi."})
     if not (request_note or "").strip():
         raise ValidationError({"request_note": "Vui lòng nhập nội dung cần đánh giá."})
     validate_upload(audio_file, allowed=AUDIO_EXTENSIONS, max_mb=settings.ASSESSMENT_MAX_AUDIO_MB, label="File ghi âm")
     validate_upload(attachment_file, allowed=ATTACHMENT_EXTENSIONS, max_mb=settings.ASSESSMENT_MAX_ATTACHMENT_MB,
                     label="Tài liệu đính kèm")
-    if PlacementAssessment.objects.filter(lead=lead, assigned_teacher=assigned_teacher,
+    if not wait_for_work and not (audio_file or (audio_url or "").strip()):
+        raise ValidationError("Cần tải lên file ghi âm hoặc nhập link bài ghi âm/video của khách hàng trước khi gửi Giáo viên.")
+    if PlacementAssessment.objects.filter(lead=lead, assessment_status=AssessmentStatus.WAITING_WORK).exists():
+        raise ValidationError("Lead đã có yêu cầu chờ bài test. Hãy bổ sung và gửi từ yêu cầu hiện có.")
+    if assigned_teacher and PlacementAssessment.objects.filter(lead=lead, assigned_teacher=assigned_teacher,
                                           assessment_status__in=PlacementAssessment.OPEN_STATUSES).exists():
         raise ValidationError("Lead đã có yêu cầu đang mở với Giáo viên này.")
     a = PlacementAssessment(lead=lead, requested_by=staff, assigned_teacher=assigned_teacher,
                             request_note=request_note.strip(), candidate_work=(candidate_work or "").strip() or None,
                             audio_file=audio_file or None, audio_url=audio_url or None,
                             attachment_file=attachment_file or None, attachment_url=attachment_url or None,
-                            assessment_status=AssessmentStatus.PENDING)
+                            assessment_status=AssessmentStatus.WAITING_WORK if wait_for_work else AssessmentStatus.PENDING)
     a.full_clean()
     a.save()
-    _history(a, "CREATED", staff, None, note=f"Phân công {assigned_teacher.staff_name}")
+    _history(a, "CREATED", staff, None, note="Lưu chờ bài test, chưa gửi Giáo viên." if wait_for_work else f"Phân công {assigned_teacher.staff_name}")
     if lead.lead_status == LeadStatus.NEW:
         lead.lead_status = LeadStatus.CONSULTING
         lead.save(update_fields=["lead_status", "updated_at"])
@@ -683,10 +698,58 @@ def create_assessment(*, lead, performed_by, assigned_teacher, request_note, can
 
 
 @transaction.atomic
+def send_waiting_assessment(*, assessment, performed_by, teacher):
+    from .models import AssessmentStatus, PlacementAssessment
+    staff = require_staff(performed_by, RoleCode.CSKH)
+    a = PlacementAssessment.objects.select_for_update().get(pk=assessment.pk)
+    if a.assessment_status != AssessmentStatus.WAITING_WORK:
+        raise ValidationError("Chỉ gửi yêu cầu đang chờ bài test.")
+    if a.lead.lead_status not in (LeadStatus.NEW, LeadStatus.CONSULTING):
+        raise ValidationError("Lead không còn ở giai đoạn tư vấn.")
+    _require_assessment_audio(a)
+    if not teacher or not teacher_candidates().filter(pk=teacher.pk).exists():
+        raise ValidationError("Vui lòng chọn Giáo viên đang hoạt động.")
+    if PlacementAssessment.objects.filter(lead=a.lead, assigned_teacher=teacher,
+            assessment_status__in=PlacementAssessment.OPEN_STATUSES).exclude(pk=a.pk).exists():
+        raise ValidationError("Lead đã có yêu cầu đang mở với Giáo viên này.")
+    old = a.assessment_status
+    a.assigned_teacher = teacher
+    a.assessment_status, a.requested_at = AssessmentStatus.PENDING, timezone.now()
+    a.full_clean()
+    a.save(update_fields=["assigned_teacher", "assessment_status", "requested_at", "updated_at"])
+    _history(a, "WORK_SENT", staff, old, note=f"Phân công {teacher.staff_name}")
+    return a
+
+
+@transaction.atomic
+def update_assessment_audio(*, assessment, performed_by, audio_file=None, audio_url=None):
+    """CSKH bổ sung hoặc thay bài ghi âm trước khi chấm; không ghi đè kết quả đã công bố."""
+    from .models import AssessmentStatus, PlacementAssessment
+    staff = require_staff(performed_by, RoleCode.CSKH)
+    a = PlacementAssessment.objects.select_for_update().get(pk=assessment.pk)
+    if not a.is_open or (a.has_audio and (a.assessment_status == AssessmentStatus.IN_PROGRESS or a.evaluated_at)):
+        raise ValidationError("Không thể thay bài ghi âm khi đang chấm hoặc đã hoàn tất.")
+    if not (audio_file or (audio_url or "").strip()):
+        raise ValidationError("Vui lòng cung cấp file hoặc link ghi âm/video.")
+    validate_upload(audio_file, allowed=AUDIO_EXTENSIONS, max_mb=settings.ASSESSMENT_MAX_AUDIO_MB, label="File ghi âm")
+    a.audio_file, a.audio_url = audio_file or None, (audio_url or "").strip() or None
+    a.full_clean()
+    a.save(update_fields=["audio_file", "audio_url", "updated_at"])
+    _history(a, "WORK_UPDATED", staff, a.assessment_status, note="CSKH bổ sung/thay bài ghi âm của khách hàng.")
+    return a
+
+
+def _require_assessment_audio(a):
+    if not a.has_audio:
+        raise ValidationError("Chưa có bài ghi âm/video của khách hàng. Yêu cầu CSKH bổ sung trước khi đánh giá.")
+
+
+@transaction.atomic
 def accept_assessment(*, assessment, performed_by):
     from .models import AssessmentStatus, PlacementAssessment
     a = PlacementAssessment.objects.select_for_update().get(pk=assessment.pk)
     staff = _require_assigned_teacher(performed_by, a)
+    _require_assessment_audio(a)
     if a.assessment_status != AssessmentStatus.PENDING:
         raise ValidationError("Chỉ tiếp nhận yêu cầu đang chờ đánh giá.")
     old = a.assessment_status
@@ -701,6 +764,7 @@ def start_assessment(*, assessment, performed_by):
     from .models import AssessmentStatus, PlacementAssessment
     a = PlacementAssessment.objects.select_for_update().get(pk=assessment.pk)
     staff = _require_assigned_teacher(performed_by, a)
+    _require_assessment_audio(a)
     if a.assessment_status not in (AssessmentStatus.PENDING, AssessmentStatus.ACCEPTED):
         raise ValidationError("Yêu cầu không ở trạng thái có thể bắt đầu đánh giá.")
     old = a.assessment_status
@@ -722,8 +786,9 @@ def save_assessment_result(*, assessment, performed_by, send=False, **data):
     from .models import AssessmentStatus, PlacementAssessment
     a = PlacementAssessment.objects.select_for_update().get(pk=assessment.pk)
     staff = _require_assigned_teacher(performed_by, a)
-    if a.assessment_status in (AssessmentStatus.COMPLETED, AssessmentStatus.CANCELLED):
-        raise ValidationError("Yêu cầu đã hoàn tất hoặc đã hủy – không thể sửa kết quả.")
+    _require_assessment_audio(a)
+    if a.assessment_status not in (AssessmentStatus.PENDING, AssessmentStatus.ACCEPTED, AssessmentStatus.IN_PROGRESS):
+        raise ValidationError("Yêu cầu chưa gửi, đã hoàn tất hoặc đã hủy – không thể sửa kết quả.")
     old = a.assessment_status
     now = timezone.now()
     for field in RESULT_FIELDS:
@@ -799,8 +864,8 @@ def reassign_assessment(*, assessment, performed_by, teacher):
     from .models import PlacementAssessment
     staff = require_staff(performed_by, RoleCode.CSKH, message="Chỉ CSKH được đổi Giáo viên phụ trách.")
     a = PlacementAssessment.objects.select_for_update().get(pk=assessment.pk)
-    if a.assessment_status not in PlacementAssessment.OPEN_STATUSES:
-        raise ValidationError("Chỉ đổi Giáo viên cho yêu cầu chưa có kết quả.")
+    if a.assessment_status not in PlacementAssessment.OPEN_STATUSES or a.assessment_status == "WAITING_WORK":
+        raise ValidationError("Chỉ đổi Giáo viên cho yêu cầu đã gửi và chưa có kết quả.")
     if not teacher_candidates().filter(pk=teacher.pk).exists():
         raise ValidationError("Giáo viên không hợp lệ hoặc không còn hoạt động.")
     if teacher.pk == a.assigned_teacher_id:

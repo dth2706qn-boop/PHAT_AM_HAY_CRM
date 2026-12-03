@@ -159,6 +159,8 @@ def send_message(*, conversation, performed_by, content=None, attachment_url=Non
                   message_type="ATTACHMENT" if attachment_url and not content else "TEXT")
     msg.full_clean()
     msg.save()
+    from apps.learning.notifications import notify_conversation_message
+    notify_conversation_message(msg)
     return msg
 
 

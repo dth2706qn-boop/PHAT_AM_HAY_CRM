@@ -2,8 +2,9 @@
 {% block title %}Chấm bài | {{ sub.student.full_name }}{% endblock %}
 {% block eyebrow %}Chấm bài{% endblock %}
 {% block content %}
-<div class="page-heading"><div><div class="eyebrow">{{ a.class_obj.class_name }} · {{ a.title }}</div><h1>{{ sub.student.full_name }}</h1>
-  <p>Bài nộp #{{ sub.pk }} · {{ sub|badge:"submission_status" }}{% if sub.is_final %} · lần nộp cuối{% endif %}</p></div>
+<div class="page-heading"><div><div class="eyebrow">{{ a.class_obj.class_name }} · {{ a.title }}</div><h1>{{ sub.student.full_name }}</h1>{% if a.assignment_type == "FINAL" %}<span class="badge bg-warning text-dark">Kiểm tra cuối khóa</span>{% endif %}
+  <p>Bài nộp #{{ sub.pk }} · lần nộp thứ {{ sub.attempt_number }}/{{ history|length }} · {{ sub|badge:"submission_status" }}{% if sub.is_final %} · lượt nộp mới nhất{% endif %}</p>
+  {% if not sub.is_final %}<div class="alert alert-info py-2 small mb-0">Học viên đã nộp lại sau lượt này. {% for s in history %}{% if s.is_final %}<a href="{% url 'feedback:submission_review' s.pk %}">Mở lượt nộp mới nhất →</a>{% endif %}{% endfor %}</div>{% endif %}</div>
   <div class="action-bar"><a class="btn btn-light" href="{% url 'feedback:progress_create' sub.recipient.enrollment_id %}">Nhận xét tổng quan</a><a class="btn btn-light" href="{% url 'feedback:review_queue' %}">Hàng chờ chấm</a></div></div>
 <div class="card section-card mb-3"><div class="card-body">
   <dl class="info-list">
@@ -14,16 +15,13 @@
     <div><dt>Hạn nộp</dt><dd>{{ a.due_at|date:"d/m/Y H:i"|default:"Không giới hạn" }}</dd></div>
     <div><dt>Thời gian nộp</dt><dd>{{ sub.submitted_at|date:"d/m/Y H:i" }}</dd></div>
     <div><dt>Đúng hạn / trễ hạn</dt><dd>{% if state.timing == 'LATE' %}<span class="status-badge s-red">Trễ hạn</span>{% else %}<span class="status-badge s-green">Đúng hạn</span>{% endif %}</dd></div>
-    <div><dt>Trạng thái chấm</dt><dd>{% if state.code == 'REVIEWED' %}<span class="status-badge s-green">Đã chấm{% if state.score is not None %} · {{ state.score }}/10{% endif %}</span>{% else %}<span class="status-badge s-amber">Chờ chấm</span>{% endif %}</dd></div>
+    <div><dt>Trạng thái chấm</dt><dd>{% if state.code == 'REVIEWED' %}<span class="status-badge s-green">Đã chấm{% if state.score is not None %} · {{ state.score }}/10{% endif %}</span>{% else %}<span class="status-badge s-amber">Chưa chấm</span>{% endif %}</dd></div>
   </dl>
 </div></div>
 <div class="row g-3">
   <div class="col-xl-6">
-    <div class="card section-card mb-3"><div class="card-body"><h3>Sản phẩm đã nộp</h3>
-      {% if sub.file_url %}<a class="btn btn-primary mb-2" href="{{ sub.file_url }}" target="_blank" rel="noopener noreferrer">▶ Mở file ghi âm / video</a>{% endif %}
-      {% if sub.submission_content %}<div class="border rounded p-3 small" style="white-space:pre-line;background:#fbfbfc">{{ sub.submission_content }}</div>{% endif %}
-      {% if a.grading_criteria %}<h3 class="mt-3">Tiêu chí đánh giá chung của bài</h3><p class="small text-muted" style="white-space:pre-line">{{ a.grading_criteria }}</p>{% endif %}
-      <h3 class="mt-3">Các lần nộp</h3>{% for s in history %}<div class="small border-bottom py-1">{{ forloop.counter }}. {{ s.submitted_at|date:"d/m/Y H:i" }} {{ s|badge:"submission_status" }} {% if s.file_url %}<a href="{{ s.file_url }}" target="_blank" rel="noopener noreferrer">link</a>{% endif %}{% if s.pk == sub.pk %} ← đang xem{% elif s.is_final %} · <a href="{% url 'feedback:submission_review' s.pk %}">lần cuối</a>{% endif %}</div>{% endfor %}
+    <div class="card section-card mb-3"><div class="card-body">{% include "feedback/_submission_evidence.html" with a=a sub=sub %}
+      <h3 class="mt-3">Lịch sử nộp bài ({{ history|length }} lần)</h3>{% for s in history %}<div class="small border-bottom py-1{% if s.pk == sub.pk %} fw-semibold{% endif %}">Lần {{ forloop.counter }} · {{ s.submitted_at|date:"d/m/Y H:i" }} {{ s|badge:"submission_status" }} {% if s.file_url %}<a href="{{ s.file_url }}" target="_blank" rel="noopener noreferrer">file</a>{% endif %}{% if s.is_final %} · mới nhất{% endif %}{% if s.pk == sub.pk %} ← đang xem{% else %} · <a href="{% url 'feedback:submission_review' s.pk %}">mở lượt này để chấm/xem</a>{% endif %}</div>{% endfor %}
     </div></div>
     {% if is_teacher %}<div class="card section-card"><div class="card-body"><h3>Ghi nhận lỗi phát âm</h3>
       <form method="post" class="mini-form two-col">{% csrf_token %}{% include "core/_form_fields.html" with form=err_form %}<button class="btn btn-outline-primary mt-3" name="add_error">Ghi nhận lỗi</button></form>
@@ -39,7 +37,7 @@
       <a class="small" href="{% url 'pronunciation:student_profile' sub.student.pk %}">Mở hồ sơ phát âm →</a></div></div>{% endif %}
   </div>
   <div class="col-xl-6">
-    <div class="card section-card mb-3"><div class="card-body"><h3>Chấm điểm & nhận xét</h3>
+    <div class="card section-card mb-3"><div class="card-body"><h3>{% if is_teacher %}Chấm điểm & nhận xét{% else %}Chấm điểm & nhận xét nháp{% endif %}</h3>
       <form method="post" class="mini-form">{% csrf_token %}{% include "core/_form_fields.html" with form=fb_form %}
         <div class="action-bar mt-3"><button class="btn btn-light" name="save_feedback" value="draft">Lưu nháp</button>
         {% if is_teacher %}<button class="btn btn-primary" name="save_feedback" value="approve">Hoàn tất chấm bài</button>{% else %}<button class="btn btn-primary" name="save_feedback" value="review">Gửi giáo viên duyệt</button>{% endif %}</div></form></div></div>

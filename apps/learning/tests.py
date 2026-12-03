@@ -86,28 +86,20 @@ class AssignmentTests(TestCase):
         self.assertTrue(s.is_final)
         self.assertEqual(s.submission_status, "SUBMITTED")
 
-    def test_resubmission_limits_and_single_final(self):
-        a = make_assignment(self.team, self.cls, allow_resubmission=True, max_attempts=2)
+    def test_unlimited_resubmission_keeps_every_attempt(self):
+        """Nộp lại không giới hạn; mỗi lần là một lượt riêng, không ghi đè lượt trước; chỉ lượt mới nhất is_final."""
+        a = make_assignment(self.team, self.cls)  # không bật cờ nộp lại vẫn được nộp lại
         r = a.recipients.get(enrollment=self.ens[0])
         u = self.ens[0].student.user
-        s1 = L.submit(recipient=r, performed_by=u, submission_content="lần 1")
-        s2 = L.submit(recipient=r, performed_by=u, submission_content="lần 2")
-        s1.refresh_from_db()
-        self.assertFalse(s1.is_final)
-        self.assertTrue(s2.is_final)
-        self.assertEqual(s2.attempt_number, 2)
-        with self.assertRaises(ValidationError):
-            L.submit(recipient=r, performed_by=u, submission_content="lần 3")
+        subs = [L.submit(recipient=r, performed_by=u, file_url=f"https://drive.google.com/file/d/lan{i}") for i in range(1, 6)]
+        self.assertEqual(r.submissions.count(), 5)
+        self.assertEqual([s.file_url for s in r.submissions.order_by("submitted_at", "pk")],
+                         [f"https://drive.google.com/file/d/lan{i}" for i in range(1, 6)])
+        self.assertEqual(list(r.submissions.filter(is_final=True)), [subs[-1]])
+        self.assertEqual(subs[-1].attempt_number, 5)
+        self.assertIsNone(L.remaining_attempts(r))
         with self.assertRaises(IntegrityError), transaction.atomic():
-            Submission.objects.filter(pk=s1.pk).update(is_final=True)
-
-    def test_no_resubmission_when_not_allowed(self):
-        a = make_assignment(self.team, self.cls)
-        r = a.recipients.get(enrollment=self.ens[0])
-        u = self.ens[0].student.user
-        L.submit(recipient=r, performed_by=u, submission_content="1")
-        with self.assertRaises(ValidationError):
-            L.submit(recipient=r, performed_by=u, submission_content="2")
+            Submission.objects.filter(pk=subs[0].pk).update(is_final=True)
 
     def test_late_submission_marked_late(self):
         a = make_assignment(self.team, self.cls)

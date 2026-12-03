@@ -835,7 +835,7 @@
 
     <!-- =========================================
          2. BUỔI HỌC TIẾP THEO
-         LẤY TRỰC TIẾP meeting_link CỦA SESSION
+         LINK VÀO HỌC: link riêng của buổi, nếu không có thì link chung của lớp (Session.join_link)
          ========================================= -->
 
     <h3 class="pah-side-subheading">
@@ -917,13 +917,13 @@
                 </div>
 
 
-                <!-- NÚT VÀO HỌC: ĐÚNG TRƯỜNG meeting_link -->
+                <!-- NÚT VÀO HỌC: Session.join_link -->
 
                 <div class="pah-session-actions">
 
-                    {% if s.meeting_link %}
+                    {% if s.join_link %}
 
-                        <a href="{{ s.meeting_link }}"
+                        <a href="{{ s.join_link }}"
                            target="_blank"
                            rel="noopener noreferrer"
                            class="pah-side-button">

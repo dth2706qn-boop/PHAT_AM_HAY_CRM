@@ -20,6 +20,7 @@ urlpatterns = [
     path("tin-nhan/", views.messages_list, name="messages"),
     path("tin-nhan/tao-moi/", views.conversation_create, name="conversation_create"),
     path("tin-nhan/<int:pk>/", views.conversation, name="conversation"),
+    path("thong-bao/", views.notifications, name="notifications"),
     path("ho-so/", views.profile, name="profile"),
     path("ho-so/chinh-sua/", views.profile_edit, name="profile_edit"),
 ]

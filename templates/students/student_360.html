@@ -50,6 +50,7 @@
     {% endif %}
   </div>
   <div class="col-xl-8">
+    {% include "students/_pronunciation_comparison.html" %}
     <div class="card section-card mb-3"><div class="card-body"><h3>Khóa học, lớp học & đăng ký</h3>
       <div class="table-responsive"><table class="table mb-0 data-table"><thead><tr><th class="col-id">Mã ĐK</th><th>Khóa học</th><th>Lớp</th><th class="col-status">Trạng thái học</th>{% if can_see_private %}<th class="col-status">Thanh toán</th><th class="col-money">Học phí</th>{% endif %}<th class="col-date">Ngày ĐK</th></tr></thead><tbody>
       {% for e in enrollments %}<tr><td class="col-id">{% if can_see_private %}<a href="{% url 'training:enrollment_detail' e.pk %}">ĐK{{ e.pk }}</a>{% else %}ĐK{{ e.pk }}{% endif %}</td><td>{{ e.course }}</td><td>{% if e.class_obj %}<a href="{% url 'training:class_detail' e.class_obj_id %}">{{ e.class_obj }}</a>{% else %}Chưa xếp lớp{% endif %}</td><td class="col-status">{{ e|badge:"enrollment_status" }}</td>{% if can_see_private %}<td class="col-status">{{ e|badge:"payment_status" }}</td><td class="col-money">{{ e.tuition_fee|vnd }}</td>{% endif %}<td class="col-date">{{ e.registration_date|date:"d/m/Y" }}</td></tr>
@@ -60,14 +61,14 @@
       <div class="table-responsive"><table class="table mb-0 data-table"><thead><tr><th>Bài tập</th><th>Lớp / buổi</th><th class="col-date">Hạn nộp</th><th class="col-status">Tình trạng</th><th class="col-status">Đúng hạn</th><th>Điểm</th></tr></thead><tbody>
       {% for row in assignment_rows %}<tr><td>{{ row.a.title }}</td><td>{{ row.a.class_obj.class_name }}{% if row.a.session %}<div class="small text-muted">Buổi {{ row.a.session.session_number }}</div>{% endif %}</td>
         <td class="col-date">{{ row.a.due_at|date:"d/m/Y H:i"|default:"–" }}</td>
-        <td class="col-status">{% if row.state.code == 'REVIEWED' %}<span class="status-badge s-green">Đã chấm</span>{% elif row.state.code == 'PENDING_REVIEW' %}<span class="status-badge s-amber">Chờ chấm</span>{% elif row.state.code == 'OVERDUE' %}<span class="status-badge s-red">Chưa nộp – quá hạn</span>{% else %}<span class="status-badge s-gray">Chưa nộp</span>{% endif %}</td>
+        <td class="col-status">{% if row.state.code == 'REVIEWED' %}<span class="status-badge s-green">Đã chấm</span>{% elif row.state.code == 'PENDING_REVIEW' %}<span class="status-badge s-amber">Chưa chấm</span>{% elif row.state.code == 'OVERDUE' %}<span class="status-badge s-red">Chưa nộp – quá hạn</span>{% else %}<span class="status-badge s-gray">Chưa nộp</span>{% endif %}</td>
         <td class="col-status">{% if row.state.timing == 'LATE' %}<span class="status-badge s-red">Trễ hạn</span>{% elif row.state.timing == 'ON_TIME' %}<span class="status-badge s-green">Đúng hạn</span>{% else %}–{% endif %}</td>
         <td>{% if row.state.score is not None %}<b>{{ row.state.score }}</b>/10{% else %}–{% endif %}</td></tr>
       {% empty %}<tr><td colspan="6" class="text-muted">Chưa có bài tập được giao.</td></tr>{% endfor %}</tbody></table></div>
     </div></div>
     <div class="row g-3">
       <div class="col-lg-6"><div class="card section-card h-100"><div class="card-body"><h3>Nhận xét của giáo viên</h3>
-        {% for f in feedbacks %}<div class="border-bottom py-2 small"><b>{{ f.get_feedback_type_display }}</b> {{ f|badge:"feedback_status" }}{% if f.score is not None %} · <b>{{ f.score }}</b>/10{% endif %}{% if f.submission %}<div>Bài tập: {{ f.submission.recipient.assignment.title }}</div>{% endif %}<div>{{ f.content|truncatechars:160 }}</div><div class="text-muted">{{ f.created_by.staff_name }}{% if f.reviewed_by %} · duyệt: {{ f.reviewed_by.staff_name }}{% endif %}</div></div>{% empty %}<p class="text-muted small mb-0">Chưa có nhận xét.</p>{% endfor %}
+        {% for f in feedbacks %}<div class="border-bottom py-2 small"><b>{{ f.get_feedback_type_display }}</b> {{ f|badge:"feedback_status" }}{% if is_teacher_role or is_ta_role %} · <a href="{% url 'feedback:feedback_detail' f.pk %}">Xem / xử lý</a>{% endif %}{% if f.score is not None %} · <b>{{ f.score }}</b>/10{% endif %}{% if f.submission %}<div>Bài tập: {{ f.submission.recipient.assignment.title }}</div>{% endif %}<div>{{ f.content|truncatechars:160 }}</div><div class="text-muted">{{ f.created_by.staff_name }}{% if f.reviewed_by %} · duyệt: {{ f.reviewed_by.staff_name }}{% endif %}</div></div>{% empty %}<p class="text-muted small mb-0">Chưa có nhận xét.</p>{% endfor %}
       </div></div></div>
       <div class="col-lg-6"><div class="card section-card h-100"><div class="card-body"><h3>Hồ sơ phát âm</h3>
         {% if profile %}<p class="small">{{ profile.summary|default:"Chưa có nhận xét tổng quan." }}</p>{% endif %}

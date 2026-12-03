@@ -22,6 +22,7 @@
 {% endif %}
     <header class="mb-4">
         <div class="sa-kicker">{{ a.class_obj.course.course_name }} · {{ a.class_obj.class_name }}</div>
+        {% if a.assignment_type == "FINAL" %}<span class="badge bg-warning text-dark mt-2">Kiểm tra cuối khóa</span>{% endif %}
         <h1 class="mt-2 mb-2" style="font-size:29px;font-weight:700">{{ a.title }}</h1>
         <p class="sa-muted mb-0">{% if a.session %}Buổi {{ a.session.session_number }} ({{ a.session.session_date|date:"d/m/Y" }}) · {% endif %}{% if a.lesson %}Bài {{ a.lesson.lesson_number }} · {{ a.lesson.title }} · {% endif %}Hạn nộp: {{ a.due_at|date:"d/m/Y H:i"|default:"Không giới hạn" }}</p>
     </header>
@@ -29,8 +30,8 @@
         <div class="col-6 col-lg"><div class="sa-info"><small>Hạn nộp</small><strong>{{ a.due_at|date:"d/m/Y H:i"|default:"Không giới hạn" }}</strong></div></div>
         <div class="col-6 col-lg"><div class="sa-info"><small>Trạng thái bài tập</small><strong>{% include "portal/_submission_state.html" with state=state %}</strong></div></div>
         <div class="col-6 col-lg"><div class="sa-info"><small>Thời gian đã nộp</small><strong>{{ final.submitted_at|date:"d/m/Y H:i"|default:"Chưa nộp" }}</strong></div></div>
-        <div class="col-6 col-lg"><div class="sa-info"><small>Điểm số</small><strong>{% if state.score is not None %}{{ state.score }}/10{% elif state.code == 'PENDING_REVIEW' %}Chờ chấm{% else %}–{% endif %}</strong></div></div>
-        <div class="col-6 col-lg"><div class="sa-info"><small>Số lần nộp còn lại</small><strong>{% if not can_submit %}Đã đóng nhận bài{% elif remaining is None %}Không giới hạn{% else %}{{ remaining }} lần{% endif %}</strong></div></div>
+        <div class="col-6 col-lg"><div class="sa-info"><small>Điểm số</small><strong>{% if state.score is not None %}{{ state.score }}/10{% elif state.code == 'PENDING_REVIEW' %}Chưa chấm{% else %}–{% endif %}</strong></div></div>
+        <div class="col-6 col-lg"><div class="sa-info"><small>Nộp lại</small><strong>{% if not can_submit %}Đã đóng nhận bài{% else %}Không giới hạn số lần{% endif %}</strong></div></div>
     </div>
     <div class="row g-3 mt-1">
         <div class="col-lg-7">

@@ -61,7 +61,9 @@ def student_360(student, *, only_class_ids=None):
         submissions = submissions.filter(recipient__assignment__class_obj_id__in=only_class_ids)
         feedbacks = feedbacks.filter(enrollment__class_obj_id__in=only_class_ids)
     profile = getattr(student, "pronunciation_profile", None)
+    from .assessment_results import pronunciation_comparisons
     return {
+        "pronunciation_comparisons": pronunciation_comparisons(student, only_class_ids=only_class_ids),
         "student": student,
         "lead": student.converted_from_lead,
         "consultation_logs": student.converted_from_lead.consultation_logs.select_related("performed_by")

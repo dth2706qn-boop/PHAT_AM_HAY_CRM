@@ -34,7 +34,7 @@
   <tbody>
   {% for row in rows %}
     <tr>{% for c, cls in row.cells %}<td class="{{ cls }}">{{ c }}</td>{% endfor %}
-      {% if detail_url_name %}<td class="col-action"><a class="btn btn-sm btn-outline-primary" href="{% url detail_url_name row.obj.pk %}">{{ detail_label }}</a></td>{% endif %}</tr>
+      {% if detail_url_name %}<td class="col-action"><a class="btn btn-sm btn-outline-primary" href="{% if row.detail_href %}{{ row.detail_href }}{% else %}{% url detail_url_name row.obj.pk %}{% endif %}">{{ row.detail_label|default:detail_label }}</a></td>{% endif %}</tr>
   {% empty %}
     <tr><td colspan="{{ headers|length|add:1 }}"><div class="empty-state m-3"><strong>Chưa có dữ liệu phù hợp</strong>Thử đổi từ khóa/bộ lọc hoặc tạo bản ghi mới nếu bạn có quyền.</div></td></tr>
   {% endfor %}

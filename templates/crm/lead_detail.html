@@ -35,7 +35,7 @@
         <thead><tr><th>Mã</th><th>Giáo viên</th><th>Trạng thái</th><th>Kết quả</th><th></th></tr></thead>
         <tbody>{% for a in assessments %}<tr>
           <td class="text-nowrap"><b>{{ a.code }}</b><div class="text-muted small">{{ a.requested_at|date:"d/m/Y H:i" }}</div></td>
-          <td>{{ a.assigned_teacher.staff_name }}</td><td class="text-nowrap">{{ a|badge:"assessment_status" }}</td>
+          <td>{{ a.assigned_teacher.staff_name|default:"Chưa phân công" }}</td><td class="text-nowrap">{% if a.is_open and not a.has_audio and a.assessment_status != "WAITING_WORK" %}<span class="status-badge s-amber">Thiếu bài ghi âm</span>{% else %}{{ a|badge:"assessment_status" }}{% endif %}</td>
           <td>{% if a.assessment_status == 'COMPLETED' %}Phát âm <b>{{ a.pronunciation_score }}</b>/10 · Tiếng Anh <b>{{ a.english_score }}</b>/10<br>Đề xuất: <b>{{ a.recommended_level }}</b>{% if a.recommended_course %} · {{ a.recommended_course }}{% endif %}<div class="small text-muted">{{ a.teacher_comment|truncatechars:160 }}</div>{% else %}<span class="text-muted">Chưa có kết quả</span>{% endif %}</td>
           <td class="text-end"><a class="btn btn-sm btn-light" href="{% url 'crm:assessment_detail' a.pk %}">Xem</a></td></tr>{% endfor %}</tbody></table></div>
       {% elif lead.initial_assessment %}<p class="small mb-0">{{ lead.initial_assessment|linebreaksbr }}</p>

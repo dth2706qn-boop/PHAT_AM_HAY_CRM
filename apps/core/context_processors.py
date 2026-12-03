@@ -18,9 +18,11 @@ def user_roles(request):
         fb_unverified = FacebookInboundMessage.objects.filter(acknowledged_at__isnull=True).values("sender_id").distinct().count()
     pending_assessments = 0
     if RoleCode.TEACHER in roles and staff is not None:
+        from django.db.models import Q
         from apps.crm.models import PlacementAssessment
         pending_assessments = PlacementAssessment.objects.filter(
-            assigned_teacher=staff, assessment_status__in=["PENDING", "ACCEPTED", "IN_PROGRESS"]).count()
+            assigned_teacher=staff, assessment_status__in=["PENDING", "ACCEPTED", "IN_PROGRESS"]).exclude(
+                (Q(audio_file__isnull=True) | Q(audio_file="")) & (Q(audio_url__isnull=True) | Q(audio_url=""))).count()
     return {
         "pending_assessment_count": pending_assessments,
         "fb_unverified_count": fb_unverified,

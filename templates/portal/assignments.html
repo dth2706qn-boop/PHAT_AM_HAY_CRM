@@ -681,6 +681,7 @@
 
                     <div class="pa-card-heading">
 
+                        {% if row.a.assignment_type == "FINAL" %}<span class="badge bg-warning text-dark mb-1">Kiểm tra cuối khóa</span>{% endif %}
                         <h3 class="pa-card-title">
                             {{ row.a.title }}
                         </h3>
@@ -690,7 +691,7 @@
                             {% if row.a.lesson %}
                                 <span class="mx-1">·</span>
                                 <a href="{% url 'portal:lesson_detail' row.a.lesson_id %}">Bài {{ row.a.lesson.lesson_number }}: {{ row.a.lesson.title }}</a>
-                            {% else %}
+                            {% elif not row.a.is_pronunciation_test %}
                                 <span class="text-danger">· Chưa gắn bài học – cần giáo viên cập nhật</span>
                             {% endif %}
                         </p>
@@ -766,13 +767,9 @@
                         {{ row.count }} lần nộp
                     </span>
 
-                    {% if row.a.allow_resubmission %}
-
-                        <span class="pa-meta">
-                            Cho phép nộp lại
-                        </span>
-
-                    {% endif %}
+                    <span class="pa-meta">
+                        Được nộp lại nhiều lần
+                    </span>
 
                 </div>
 

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block eyebrow %}Tư vấn tuyển sinh{% endblock %}
+{% block content %}
+<div class="model-form-page"><div class="page-heading"><div><div class="eyebrow">Đánh giá đầu vào</div><h1>{{ page_title }}</h1><p>{{ subtitle }}</p></div><a class="btn btn-light" href="{{ back_url }}">Quay lại</a></div>
+  <div class="card model-form-card"><div class="card-body"><div class="notice mb-3">Nếu khách chưa gửi bài, chọn <b>Lưu chờ bài test</b>. Khi đã có file hoặc link ghi âm/video, chọn Giáo viên và gửi yêu cầu.</div>
+    <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include "core/_form_fields.html" %}
+      <div class="form-actions"><button class="btn btn-primary" type="submit" name="action" value="send">Gửi Giáo viên đánh giá</button><button class="btn btn-outline-primary" type="submit" name="action" value="wait">Lưu chờ bài test</button><a class="btn btn-light" href="{{ back_url }}">Hủy</a></div>
+    </form></div></div></div>
+{% endblock %}

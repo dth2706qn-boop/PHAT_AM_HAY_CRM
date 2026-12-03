@@ -22,6 +22,8 @@ class CatalogListView(SkeletonListView):
     page_title = "Danh mục lỗi phát âm chuẩn hóa"
     page_description = "Do Quản lý thiết lập; Giáo viên dùng để ghi nhận lỗi đã xác nhận. Không xóa – chuyển Ngừng sử dụng."
     page_eyebrow = "Đào tạo"
+    extra_links = [("pronunciation:catalog_import", "Nhập Excel", (RoleCode.ADMIN,)),
+                   ("pronunciation:catalog_template", "Tải mẫu Excel", (RoleCode.ADMIN,))]
     create_url_name = "pronunciation:catalog_create"
     create_allowed_roles = (RoleCode.ADMIN,)
     detail_url_name = "pronunciation:catalog_edit"

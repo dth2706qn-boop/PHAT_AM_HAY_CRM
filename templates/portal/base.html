@@ -33,6 +33,7 @@
     <!-- CSS HIỆN CÓ CỦA CỔNG HỌC VIÊN -->
     <link href="{% static 'css/portal.css' %}"
           rel="stylesheet">
+    <link href="{% static 'css/notifications.css' %}" rel="stylesheet">
 
     <!-- CSS GIAO DIỆN CHUNG V9 -->
     <style>
@@ -686,6 +687,9 @@
                  ================================= -->
 
             <div class="pah-v9-toolbar">
+
+                <!-- THÔNG BÁO (bài tập mới, bài đã chấm, trung tâm trả lời) -->
+                {% include "core/_notification_bell.html" with btn_class="pah-v9-tool notif-tool" %}
 
                 <!-- TIN NHẮN -->
                 <a href="{% url 'portal:messages' %}"

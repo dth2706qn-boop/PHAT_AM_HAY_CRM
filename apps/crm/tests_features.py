@@ -37,6 +37,8 @@ class PlacementAssessmentTests(TestCase):
                                        performed_by=self.C)
 
     def _create(self, **extra):
+        if not extra.get("audio_file") and "audio_url" not in extra:
+            extra["audio_url"] = "https://example.com/assessment.mp3"
         return services.create_assessment(lead=self.lead, performed_by=self.C, assigned_teacher=self.team["gv"],
                                           request_note="Đánh giá âm cuối", **extra)
 

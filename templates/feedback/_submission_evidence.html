@@ -1,0 +1,10 @@
+<h3>Thông tin bài tập</h3>
+<p class="fw-semibold mb-2">{{ a.title }}</p>
+{% if a.description %}<p class="small" style="white-space:pre-line">{{ a.description }}</p>{% endif %}
+{% if a.instructions %}<h4 class="small fw-bold mt-3">Hướng dẫn thực hiện</h4><p class="small" style="white-space:pre-line">{{ a.instructions }}</p>{% endif %}
+{% if a.attachment_url %}<a class="btn btn-light btn-sm mb-2" href="{{ a.attachment_url }}" target="_blank" rel="noopener noreferrer">Mở tài liệu mẫu / đề bài</a>{% endif %}
+{% if a.expected_output %}<h4 class="small fw-bold mt-3">Sản phẩm cần nộp</h4><p class="small" style="white-space:pre-line">{{ a.expected_output }}</p>{% endif %}
+{% if a.grading_criteria %}<h4 class="small fw-bold mt-3">Tiêu chí đánh giá</h4><p class="small text-muted" style="white-space:pre-line">{{ a.grading_criteria }}</p>{% endif %}
+<hr><h3>Sản phẩm học viên đã nộp</h3>
+{% if sub.file_url %}<a class="btn btn-outline-primary mb-2" href="{{ sub.file_url }}" target="_blank" rel="noopener noreferrer">Mở file ghi âm / video của học viên</a>{% else %}<p class="small text-muted">Học viên chưa đính kèm đường dẫn file.</p>{% endif %}
+{% if sub.submission_content %}<div class="border rounded p-3 small" style="white-space:pre-line;background:#fbfbfc">{{ sub.submission_content }}</div>{% endif %}

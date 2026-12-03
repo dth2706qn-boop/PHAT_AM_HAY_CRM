@@ -5,18 +5,35 @@
 <div class="page-heading"><div><div class="eyebrow">{{ fb.get_feedback_type_display }} · {{ fb.enrollment.class_obj }}</div><h1>Feedback #{{ fb.pk }} – {{ fb.enrollment.student.full_name }}</h1>
   <p>{{ fb|badge:"feedback_status" }} · Soạn: {{ fb.created_by.staff_name }} {{ fb.created_at|date:"d/m/Y H:i" }}{% if fb.reviewed_by %} · Duyệt: {{ fb.reviewed_by.staff_name }} {{ fb.reviewed_at|date:"d/m/Y H:i" }}{% endif %}</p>{% if fb.submission %}<p class="small mb-0">Bài tập: <b>{{ fb.submission.recipient.assignment.title }}</b> · Lớp: {{ fb.submission.recipient.assignment.class_obj.class_name }} · Học viên: {{ fb.enrollment.student.full_name }} · Bài nộp #{{ fb.submission_id }}</p>{% else %}<p class="small mb-0">Nhận xét tổng quan · Khóa học: {{ fb.enrollment.course.course_name }} · Học viên: {{ fb.enrollment.student.full_name }}</p>{% endif %}</div>
   <div class="action-bar">{% if fb.submission %}<a class="btn btn-light" href="{% url 'feedback:submission_review' fb.submission_id %}">Bài nộp</a>{% endif %}<a class="btn btn-light" href="{% url 'feedback:pending_list' %}">Danh sách</a></div></div>
+{% if fb.submission %}<div class="card section-card mb-3"><div class="card-body">
+    {% include "feedback/_submission_evidence.html" with a=fb.submission.recipient.assignment sub=fb.submission %}
+    <p class="small text-muted mt-2 mb-0">Bài nộp #{{ fb.submission_id }} · Lần {{ fb.submission.attempt_number }} · {{ fb.submission.submitted_at|date:"d/m/Y H:i" }}</p>
+</div></div>{% endif %}
 <div class="row g-3">
-  <div class="col-lg-7"><div class="card section-card"><div class="card-body"><h3>Nội dung</h3>
-    {% if editable %}<form method="post" class="mini-form">{% csrf_token %}{% include "core/_form_fields.html" with form=form %}<button class="btn btn-light" name="update">Lưu bản nháp</button></form>
-    {% else %}<p style="white-space:pre-line">{{ fb.content }}</p>{% if fb.learning_progress %}<p class="small text-muted" style="white-space:pre-line"><b>Tiến độ:</b> {{ fb.learning_progress }}</p>{% endif %}
+  <div class="col-lg-7"><div class="card section-card"><div class="card-body"><h3>Nội dung nhận xét</h3>
+    {% if fb.submission %}
+    <div class="border rounded p-3 mb-3">
+      <div class="small fw-semibold mb-2">Lỗi được đề xuất khi chấm</div>
+      {% for error in proposed_errors %}<div class="small">{{ error.error_code }} – {{ error.error_name }}{% if error.error_status != 'ACTIVE' %} (Ngừng sử dụng){% endif %}</div>{% empty %}<p class="small text-muted mb-0">Chưa đề xuất lỗi.</p>{% endfor %}
+      {% if fb.feedback_status == 'APPROVED' %}<div class="small fw-semibold mt-3">Lỗi Giáo viên đã xác nhận</div>{% for error in confirmed_errors %}<div class="small">{{ error.error_code }} – {{ error.error_name }}</div>{% empty %}<p class="small text-muted mb-0">Không có lỗi được xác nhận qua Feedback này.</p>{% endfor %}{% endif %}
+    </div>{% endif %}
+    {% if can_approve_submission %}
+    <div class="border rounded p-3 mb-3 small"><b>Điểm và nhận xét trước khi duyệt:</b> {{ fb.score|default_if_none:"–" }}/10<p class="mt-2 mb-1" style="white-space:pre-line">{{ fb.content }}</p>{% if fb.learning_progress %}<p class="mb-0">{{ fb.learning_progress }}</p>{% endif %}</div>
+    <h3>Kết quả xác nhận của Giáo viên</h3>
+    <form method="post" class="mini-form">{% csrf_token %}{% include "core/_form_fields.html" with form=form %}
+      <p class="small text-muted mt-2">Chỉ các lỗi được chọn khi duyệt mới ghi vào hồ sơ chính thức.</p>
+      <button class="btn btn-primary mt-2" name="approve_review" value="1">Duyệt & công bố</button>
+    </form>
+    {% elif editable %}<form method="post" class="mini-form">{% csrf_token %}{% include "core/_form_fields.html" with form=form %}<button class="btn btn-light" name="update">Lưu bản nháp</button></form>
+    {% else %}{% if fb.pronunciation_score is not None %}<p><b>Điểm phát âm sau học:</b> {{ fb.pronunciation_score }}/10</p>{% endif %}{% if fb.score is not None %}<p><b>Điểm:</b> {{ fb.score }}/10</p>{% endif %}<p style="white-space:pre-line">{{ fb.content }}</p>{% if fb.learning_progress %}<p class="small text-muted" style="white-space:pre-line"><b>Tiến độ:</b> {{ fb.learning_progress }}</p>{% endif %}
     {% if fb.feedback_status == 'APPROVED' %}<div class="alert alert-light border small mb-0">Đã duyệt – không ghi đè. Nếu cần sửa, tạo phản hồi mới.</div>{% endif %}{% endif %}
   </div></div></div>
   <div class="col-lg-5"><div class="card section-card"><div class="card-body"><h3>Quy trình duyệt</h3>
-    <p class="small text-muted">DRAFT → PENDING_REVIEW → APPROVED / REJECTED. Chỉ APPROVED hiển thị cho học viên.</p>
+    <p class="small text-muted">Trợ giảng soạn nháp và gửi duyệt. Giáo viên phụ trách duyệt hoặc yêu cầu sửa lại. Chỉ nhận xét đã duyệt mới hiển thị cho học viên.</p>
     <div class="action-bar">
-      {% if fb.feedback_status == 'DRAFT' or fb.feedback_status == 'REJECTED' %}<form method="post">{% csrf_token %}<button class="btn btn-outline-primary" name="submit_review">Gửi duyệt</button></form>{% endif %}
-      {% if is_teacher and fb.feedback_status == 'PENDING_REVIEW' %}<form method="post">{% csrf_token %}<button class="btn btn-primary" name="approve">Duyệt</button></form><form method="post">{% csrf_token %}<button class="btn btn-light" name="reject">Từ chối</button></form>{% endif %}
-      {% if is_teacher and fb.feedback_status == 'DRAFT' %}<form method="post">{% csrf_token %}<button class="btn btn-primary" name="approve">Duyệt & công bố</button></form>{% endif %}
+      {% if editable and not can_approve_submission %}<form method="post">{% csrf_token %}<button class="btn btn-outline-primary" name="submit_review">Gửi duyệt</button></form>{% endif %}
+      {% if is_teacher and fb.feedback_status == 'PENDING_REVIEW' %}{% if not can_approve_submission %}<form method="post">{% csrf_token %}<button class="btn btn-primary" name="approve">Duyệt & công bố</button></form>{% endif %}<form method="post">{% csrf_token %}<button class="btn btn-light" name="reject">Từ chối</button></form>{% endif %}
+      {% if is_teacher and fb.feedback_status == 'DRAFT' and not can_approve_submission %}<form method="post">{% csrf_token %}<button class="btn btn-primary" name="approve">Duyệt & công bố</button></form>{% endif %}
     </div></div></div></div>
 </div>
 {% endblock %}

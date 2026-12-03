@@ -3,7 +3,7 @@
 {% block eyebrow %}ĐIỂM DANH{% endblock %}
 {% block content %}
 <div class="page-heading"><div><div class="eyebrow">{{ session.class_obj }} · Buổi {{ session.session_number }}</div><h1>Điểm danh {{ session.session_date|date:"d/m/Y" }}</h1>
-  <p>{{ session.start_time|time:"H:i" }}–{{ session.end_time|time:"H:i" }} · {{ session|badge:"session_status" }}{% if session.meeting_link %} · <a href="{{ session.meeting_link }}" target="_blank" rel="noopener">Link phòng học</a>{% endif %}</p></div>
+  <p>{{ session.start_time|time:"H:i" }}–{{ session.end_time|time:"H:i" }} · {{ session|badge:"session_status" }}{% if session.join_link %} · <a href="{{ session.join_link }}" target="_blank" rel="noopener">Link phòng học</a>{% endif %}</p></div>
   <a class="btn btn-light" href="{% url 'training:class_detail' session.class_obj_id %}">Về lớp</a></div>
 <form method="post" class="card overflow-hidden">{% csrf_token %}
   <div class="table-responsive"><table class="table mb-0"><thead><tr><th>Học viên</th><th>Trạng thái</th><th>Ghi chú tình hình buổi học</th><th>Đã ghi</th></tr></thead><tbody>

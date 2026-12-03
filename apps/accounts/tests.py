@@ -20,6 +20,7 @@ ERD_TABLES = {
     "ticket_history": "ticket_history_id", "care_activity": "care_activity_id", "staff": "staff_id",
     # Bổ sung theo yêu cầu nghiệp vụ (đã có trước / bổ sung 11/2026)
     "lesson": "lesson_id",
+    "notification": "notification_id",  # thông báo bài nộp cho GV/TA (12/2026)
     "placement_assessment": "assessment_id", "placement_assessment_history": "history_id",
     "consultation_log_revision": "revision_id",
     "facebook_outbound_message": "outbound_id", "facebook_webhook_event": "webhook_event_id",

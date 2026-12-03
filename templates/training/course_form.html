@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} | Phát Âm Hay CRM{% endblock %}
+{% block eyebrow %}Quản lý khóa học{% endblock %}
+{% block content %}
+<div class="model-form-page">
+  <div class="page-heading"><div><div class="eyebrow">CHƯƠNG TRÌNH ĐÀO TẠO</div><h1>{{ page_title }}</h1><p>{{ subtitle }}</p></div><a class="btn btn-light" href="{% url 'training:course_list' %}">Quay lại</a></div>
+  <form method="post" novalidate id="course-program-form">{% csrf_token %}
+    <div class="card model-form-card mb-3"><div class="card-body"><h2 class="h5 fw-bold mb-3">1. Thông tin khóa học</h2>{% include "core/_form_fields.html" %}</div></div>
+    <div class="card model-form-card mb-3" id="program"><div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2"><h2 class="h5 fw-bold mb-0">2. Nội dung từng buổi học</h2><span class="badge bg-light text-dark" id="program-progress" aria-live="polite"></span></div>
+      <p class="text-muted small">Nhập số buổi ở trên để tự tạo các dòng. Tên và nội dung từng buổi không bắt buộc. Bạn có thể lưu trước và bổ sung sau; lớp vẫn tự sinh đủ số buổi theo thời lượng khóa. Nếu chỉ nhập nội dung, hệ thống dùng tên mặc định Buổi N.</p>
+      {% if object %}<p class="small text-muted">Nội dung chỉnh sửa được dùng chung cho các lớp đang liên kết bài học này. Lịch và ghi chú riêng của từng lớp không bị thay đổi.</p>{% endif %}
+      <noscript><p class="alert alert-warning">Bật JavaScript để thay đổi số dòng chương trình tự động.</p></noscript>
+      <div id="program-rows">
+        {% for row in program_rows %}<section class="border rounded-3 p-3 mb-2 program-row" data-number="{{ row.number }}"><div class="row g-2 align-items-start"><div class="col-md-2"><span class="badge bg-danger">Buổi {{ row.number }}</span></div><div class="col-md-4"><label class="form-label" for="title-{{ row.number }}">Tên buổi học</label><input class="form-control" id="title-{{ row.number }}" name="lesson_title_{{ row.number }}" maxlength="200" value="{{ row.title }}"></div><div class="col-md-6"><label class="form-label" for="content-{{ row.number }}">Nội dung buổi học</label><textarea class="form-control" id="content-{{ row.number }}" name="lesson_content_{{ row.number }}" rows="2">{{ row.content }}</textarea></div></div></section>{% endfor %}
+      </div>
+      <p id="program-empty" class="text-muted text-center py-3 mb-0">Nhập số buổi từ 1 đến {{ max_program_sessions }} để thiết lập chương trình.</p>
+    </div></div>
+    <div class="form-actions mb-4"><button type="submit" class="btn btn-primary">Lưu khóa học &amp; chương trình</button><a class="btn btn-light" href="{% url 'training:course_list' %}">Hủy</a></div>
+  </form>
+</div>
+<template id="program-row-template"><section class="border rounded-3 p-3 mb-2 program-row"><div class="row g-2 align-items-start"><div class="col-md-2"><span class="badge bg-danger"></span></div><div class="col-md-4"><label class="form-label">Tên buổi học</label><input class="form-control" maxlength="200" placeholder="Ví dụ: Nguyên âm đơn"></div><div class="col-md-6"><label class="form-label">Nội dung buổi học</label><textarea class="form-control" rows="2" placeholder="Nội dung giảng dạy, luyện tập..."></textarea></div></div></section></template>
+<script>
+(() => {
+ const duration = document.getElementById('id_duration'), container = document.getElementById('program-rows'), tpl = document.getElementById('program-row-template'), empty = document.getElementById('program-empty'), progress = document.getElementById('program-progress');
+ const saved = new Map();
+ function count() { const n = Number(duration.value); return Number.isInteger(n) && n > 0 && n <= {{ max_program_sessions }} ? n : 0; }
+ function updateProgress() { const rows = [...container.querySelectorAll('.program-row')].filter(r => !r.hidden); const done = rows.filter(r => r.querySelector('input').value.trim() && r.querySelector('textarea').value.trim()).length; progress.textContent = `${done}/${count()} buổi đủ tên và nội dung`; }
+ function sync() {
+   const n = count();
+   container.querySelectorAll('.program-row').forEach(row => saved.set(Number(row.dataset.number), row));
+   for(let i=1;i<=n;i++) {
+     if (!saved.has(i)) { const row = tpl.content.firstElementChild.cloneNode(true); row.dataset.number=i; row.querySelector('.badge').textContent=`Buổi ${i}`; const title=row.querySelector('input'), content=row.querySelector('textarea'), labels=row.querySelectorAll('label'); title.name=`lesson_title_${i}`; title.id=`title-${i}`; content.name=`lesson_content_${i}`; content.id=`content-${i}`; labels[0].htmlFor=title.id; labels[1].htmlFor=content.id; saved.set(i,row); container.append(row); }
+   }
+   saved.forEach((row,i) => {row.hidden=i>n; row.querySelectorAll('input,textarea').forEach(el => el.disabled=i>n);});
+   empty.hidden=n>0; updateProgress();
+ }
+ duration.addEventListener('input',sync); container.addEventListener('input',updateProgress); sync();
+})();
+</script>
+{% endblock %}

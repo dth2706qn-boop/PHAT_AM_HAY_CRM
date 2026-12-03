@@ -2,7 +2,68 @@
 <div class="row g-3 shared-form-grid">
 {% for f in form %}{% if f.is_hidden %}{{ f }}{% else %}
   <div class="{% if f.field.widget.input_type == 'textarea' or f.field.widget.attrs.rows or f.widget_type == 'textarea' %}col-12{% elif f.field.widget.input_type == 'checkbox' %}col-12{% else %}col-md-6{% endif %}">
-    {% if f.field.widget.input_type == 'checkbox' %}<div class="form-check">{{ f }} <label class="form-check-label small fw-semibold" for="{{ f.id_for_label }}">{{ f.label }}</label></div>
+    {% if f.name == "proposed_error_ids" %}
+    <span class="form-label d-block" id="{{ f.auto_id }}_label">{{ f.label }}{% if f.field.required %} <span class="text-danger">*</span>{% endif %}</span>
+    <details class="pah-error-dropdown" {% if f.errors %}open{% endif %}>
+      <summary class="form-select" style="cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center" aria-labelledby="{{ f.auto_id }}_label {{ f.auto_id }}_summary">
+        <span id="{{ f.auto_id }}_summary" data-error-summary style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Chọn lỗi phát âm</span>
+      </summary>
+      <div class="border rounded-3 mt-2 p-2 bg-white">
+        <input type="search" class="form-control form-control-sm mb-2" placeholder="Tìm theo mã hoặc tên lỗi..." aria-label="Tìm lỗi phát âm" data-error-search autocomplete="off">
+        <div style="max-height:240px;overflow-y:auto" role="group" aria-labelledby="{{ f.auto_id }}_label">
+          {% for opt in f %}
+          <label class="d-flex gap-2 align-items-start py-2 px-2 mb-0 border-bottom" style="cursor:pointer" for="{{ opt.id_for_label }}" data-error-option>
+            {{ opt.tag }}<span class="small" style="font-weight:500">{{ opt.choice_label }}</span>
+          </label>
+          {% empty %}<p class="small text-muted mb-0 px-2">Chưa có lỗi trong danh mục.</p>{% endfor %}
+          <p class="small text-muted mb-0 px-2" data-error-empty hidden>Không tìm thấy lỗi phù hợp.</p>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-2">
+          <button type="button" class="btn btn-light btn-sm" data-error-clear>Bỏ chọn tất cả</button>
+          <button type="button" class="btn btn-outline-primary btn-sm" data-error-close>Xong</button>
+        </div>
+      </div>
+    </details>
+    <script>
+    (() => {
+      const root = document.currentScript.previousElementSibling;
+      const summary = root.querySelector('[data-error-summary]');
+      const search = root.querySelector('[data-error-search]');
+      const options = Array.from(root.querySelectorAll('[data-error-option]'));
+      const empty = root.querySelector('[data-error-empty]');
+      const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
+      function refresh() {
+        const selected = options.filter(row => row.querySelector('input').checked);
+        const names = selected.map(row => row.querySelector('span').textContent.trim());
+        summary.textContent = !names.length ? 'Chọn lỗi phát âm' : names.length === 1 ? names[0] : 'Đã chọn ' + names.length + ' lỗi phát âm';
+        summary.title = names.join(' | ');
+      }
+      function filter() {
+        const query = normalize(search.value);
+        let count = 0;
+        options.forEach(row => {
+          const show = normalize(row.textContent).includes(query);
+          row.hidden = !show;
+          row.style.setProperty('display', show ? 'flex' : 'none', 'important');
+          if (show) count++;
+        });
+        empty.hidden = !options.length || count > 0;
+      }
+      root.addEventListener('change', refresh);
+      search.addEventListener('input', filter);
+      search.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+      root.querySelector('[data-error-clear]').addEventListener('click', () => {
+        options.forEach(row => { row.querySelector('input').checked = false; });
+        refresh();
+      });
+      root.querySelector('[data-error-close]').addEventListener('click', () => { root.open = false; root.querySelector('summary').focus(); });
+      root.addEventListener('keydown', e => { if (e.key === 'Escape' && root.open) { root.open = false; root.querySelector('summary').focus(); } });
+      refresh();
+    })();
+    </script>
+    {% elif f.field.widget.input_type == 'checkbox' and f.field.widget.allow_multiple_selected %}<span class="form-label d-block">{{ f.label }}{% if f.field.required %} <span class="text-danger">*</span>{% endif %}</span>
+    <div class="choice-chips" role="group" aria-label="{{ f.label }}">{% for opt in f %}<label class="choice-chip" for="{{ opt.id_for_label }}">{{ opt.tag }}<span>{{ opt.choice_label }}</span></label>{% endfor %}</div>
+    {% elif f.field.widget.input_type == 'checkbox' %}<div class="form-check">{{ f }} <label class="form-check-label small fw-semibold" for="{{ f.id_for_label }}">{{ f.label }}</label></div>
     {% else %}<label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} <span class="text-danger">*</span>{% endif %}</label>{{ f }}{% endif %}
     {% if f.help_text %}<div class="form-text">{{ f.help_text }}</div>{% endif %}
     {% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}

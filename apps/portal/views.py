@@ -188,7 +188,7 @@ def _my_recipients(student):
                 "CANCELLED"
             ]
         )
-        .filter(assignment__lesson__isnull=False)
+        .filter(Q(assignment__lesson__isnull=False) | Q(assignment__assignment_type__in=["MIDTERM", "FINAL"]))
         .select_related("assignment__class_obj", "assignment__lesson", "assignment__lesson__course", "assignment__session")
         .prefetch_related("submissions")
     )
@@ -421,7 +421,7 @@ def class_detail(request, pk):
         enrollment_status__in=["ACTIVE", "COMPLETED", "WAITLISTED"],
     )
     class_obj = enrollment.class_obj
-    sessions = list(class_obj.sessions.select_related("lesson").order_by("session_date", "start_time", "session_number"))
+    sessions = list(class_obj.sessions.select_related("lesson", "class_obj").order_by("session_date", "start_time", "session_number"))
     recipients = list(
         _my_recipients(request.student).filter(assignment__class_obj=class_obj)
         .select_related("assignment__lesson", "assignment", "assignment__session")
@@ -429,6 +429,7 @@ def class_detail(request, pk):
     )
     approved = {f.submission_id: f for f in _approved_feedback(request.student).filter(submission__recipient__in=recipients)}
     by_session, by_lesson = {}, {}
+    unplaced_tests = []
     for r in recipients:
         final = next((x for x in r.submissions.all() if x.is_final), None)
         row = {"r": r, "a": r.assignment, "final": final,
@@ -437,6 +438,8 @@ def class_detail(request, pk):
             by_session.setdefault(r.assignment.session_id, []).append(row)
         elif r.assignment.lesson_id:
             by_lesson.setdefault(r.assignment.lesson_id, []).append(row)
+        elif r.assignment.is_pronunciation_test:
+            unplaced_tests.append(row)
     attendance = {
         item.session_id: item
         for item in Attendance.objects.filter(enrollment=enrollment).select_related("session")
@@ -457,7 +460,8 @@ def class_detail(request, pk):
                      "is_next": next_session is not None and s.pk == next_session.pk})
     return render(request, "portal/class_detail.html", {
         "enrollment": enrollment, "class_obj": class_obj, "rows": rows, "next_session": next_session,
-        "unplaced_assignments": [row for lid, items in by_lesson.items() if lid not in used_lessons for row in items],
+        "schedule_display": _class_schedule_display(class_obj, sessions), "today": today,
+        "unplaced_assignments": unplaced_tests + [row for lid, items in by_lesson.items() if lid not in used_lessons for row in items],
     })
 
 
@@ -481,6 +485,17 @@ def lesson_detail(request, pk):
     return render(request, "portal/lesson_detail.html", {"lesson": lesson, "recipients": recipients})
 
 
+def _class_schedule_display(class_obj, sessions):
+    if class_obj and class_obj.schedule_label:
+        return class_obj.schedule_label
+    times = {(s.start_time, s.end_time) for s in sessions if s.session_status != "CANCELLED"}
+    if len(times) == 1:
+        start, end = times.pop()
+        if start and end:
+            return f"{start:%H:%M}–{end:%H:%M} · Theo từng buổi"
+    return "Theo lịch từng buổi" if sessions else "Chưa xếp lịch"
+
+
 @student_required
 def classes(request):
 
@@ -493,14 +508,14 @@ def classes(request):
     )
 
     rows = []
+    today = timezone.localdate()
 
     for e in enrollments:
 
         sessions = (
-            e.class_obj.sessions.order_by(
-                "session_date",
-                "start_time"
-            )
+            list(e.class_obj.sessions.select_related("lesson", "class_obj").order_by(
+                "session_date", "start_time", "session_number"
+            ))
             if e.class_obj and e.enrollment_status in (
                 "ACTIVE",
                 "COMPLETED"
@@ -515,12 +530,28 @@ def classes(request):
             )
         }
 
+        schedule_display = _class_schedule_display(e.class_obj, sessions)
+        first, separator, second = schedule_display.partition(" · ")
+        if e.class_obj and e.class_obj.schedule_label:
+            schedule_time, schedule_days = second or "Chưa có giờ học", first
+        elif separator:
+            schedule_time, schedule_days = first, second
+        else:
+            schedule_time, schedule_days = first, ""
+
         rows.append({
             "e": e,
+            "schedule_time": schedule_time,
+            "schedule_days": schedule_days,
             "sessions": [
                 (x, att.get(x.pk))
                 for x in sessions
             ],
+            "next_session": next((x for x in sessions
+                                  if x.session_status == "SCHEDULED" and x.session_date >= today), None),
+            "schedule_display": schedule_display,
+            "scheduled_count": sum(x.session_status != "CANCELLED" for x in sessions),
+            "cancelled_count": sum(x.session_status == "CANCELLED" for x in sessions),
             "present": sum(
                 1 for a in att.values()
                 if a.attendance_status in ("PRESENT", "LATE")
@@ -533,7 +564,7 @@ def classes(request):
         "portal/classes.html",
         {
             "rows": rows,
-            "today": timezone.localdate()
+            "today": today
         }
     )
 
@@ -670,14 +701,11 @@ def assignment_detail(request, recipient_id):
             "final": final,
             "shadowing_video_url": SHADOWING_VIDEO_URL,
             "shadowing_video_embed": youtube_embed_url(SHADOWING_VIDEO_URL),
+            # Được nộp lại không giới hạn số lần, kể cả sau khi đã có nhận xét.
             "can_submit": (
                 r.assignment.assignment_status == "PUBLISHED"
                 and r.enrollment.enrollment_status == "ACTIVE"
-                and learning_services.remaining_attempts(r) != 0
-                and (
-                    r.assignment.allow_resubmission
-                    or not subs.exists()
-                )
+                and r.recipient_status == "ASSIGNED"
             )
         }
     )
@@ -778,11 +806,13 @@ def pronunciation(request):
     # Tiến độ theo nấc (giống 3 thanh trên mỗi thẻ): Mới = 0, Đang luyện = 1/2, Đã cải thiện = trọn vẹn.
     progress = round((counts["IMPROVED"] * 2 + counts["IMPROVING"]) * 100 / (total * 2)) if total else 0
 
+    from apps.students.assessment_results import pronunciation_comparisons
     return render(
         request,
         "portal/pronunciation.html",
         {
             "profile": profile,
+            "pronunciation_comparisons": pronunciation_comparisons(request.student),
             "errors": errors,
             "counts": counts,
             "total": total,
@@ -1411,6 +1441,8 @@ def profile(request):
         "open_tickets": open_tickets,
     }
 
+    from apps.students.assessment_results import pronunciation_comparisons
+    context["pronunciation_comparisons"] = pronunciation_comparisons(request.student)
     return render(
         request,
         "portal/profile.html",
@@ -1704,3 +1736,14 @@ def courses(request):
             "keyword": keyword,
         }
     )
+
+
+# ======================================================
+# THÔNG BÁO (bài tập mới, bài đã chấm, trung tâm trả lời tin nhắn)
+# ======================================================
+
+@student_required
+def notifications(request):
+    from apps.learning.views import notification_page_context
+
+    return render(request, "portal/notifications.html", notification_page_context(request))

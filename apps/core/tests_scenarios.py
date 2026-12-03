@@ -99,20 +99,32 @@ class BusinessScenarioTests(TestCase):
         from apps.training import services as t
         from apps.training.models import Class, Lesson, Session
         c = self.client
-        lesson = Lesson.objects.create(course=self.course, lesson_number=1, title="Âm cuối /t/ /d/")
+        self.course.duration = 2
+        self.course.save()
+        lesson = Lesson.objects.create(course=self.course, lesson_number=1, title="Âm cuối /t/ /d/", content="Luyện âm cuối")
+        Lesson.objects.create(course=self.course, lesson_number=2, title="Nối âm", content="Luyện nối âm")
         login(c, "ql")
         today = timezone.localdate()
-        c.post("/training/new/", {"course": self.course.pk, "class_name": "TC-01", "start_date": today - timedelta(days=3),
-                                  "end_date": today + timedelta(days=60), "min_capacity": 5, "max_capacity": 10})
+        # Quản lý chỉ chọn khóa, ngày bắt đầu, thứ học, giờ học → hệ thống tự sinh 2 buổi theo chương trình.
+        r = c.post("/training/new/", {"course": self.course.pk, "class_name": "TC-01", "start_date": today,
+                                      "schedule_days": ["2", "3", "4", "5", "6", "7", "8"],
+                                      "class_start_time": "19:00", "class_end_time": "20:30",
+                                      "meeting_link": "https://meet.google.com/tc-01-chung",
+                                      "min_capacity": 5, "max_capacity": 10})
+        self.assertEqual(r.status_code, 302)
         cls = Class.objects.get(class_name="TC-01")
+        self.assertEqual(list(cls.sessions.order_by("session_number").values_list("session_number", "lesson__lesson_number")),
+                         [(1, 1), (2, 2)])
         c.post(f"/training/{cls.pk}/", {"assign_staff": "1", "st-staff": self.team["gv"].pk, "st-assignment_role": "TEACHER"})
         c.post(f"/training/{cls.pk}/", {"assign_staff": "1", "st-staff": self.team["ta"].pk, "st-assignment_role": "TEACHING_ASSISTANT"})
-        login(c, "gv")  # Giáo viên phụ trách tự thêm buổi học có link riêng
-        r = c.post(f"/training/{cls.pk}/sessions/new/", {"session_number": 1, "session_status": "SCHEDULED",
-                   "session_date": today, "lesson": lesson.pk, "start_time": "19:00", "end_time": "20:30",
-                   "meeting_link": "https://meet.google.com/tc-01-b1", "lesson_content": "Luyện âm cuối"})
-        self.assertEqual(r.status_code, 302)
-        session = Session.objects.get(class_obj=cls)
+        session = Session.objects.get(class_obj=cls, session_number=1)
+        login(c, "cskh")  # CSKH đặt link riêng cho buổi 1; buổi 2 dùng link chung
+        c.post(f"/training/{cls.pk}/", {"set_session_link": "1", "session_id": session.pk,
+                                        "meeting_link": "https://meet.google.com/tc-01-b1"})
+        session.refresh_from_db()
+        self.assertEqual(session.join_link, "https://meet.google.com/tc-01-b1")
+        self.assertEqual(Session.objects.get(class_obj=cls, session_number=2).join_link, "https://meet.google.com/tc-01-chung")
+        login(c, "gv")
         students = []
         for i in range(5):
             s = make_student(f"HV C{i}", f"09550000{i:02d}", with_user=f"hvc{i}")
@@ -130,7 +142,8 @@ class BusinessScenarioTests(TestCase):
         rec = AssignmentRecipient.objects.get(assignment=a, enrollment__student=students[0])
         login(c, "hvc0")
         r = c.get(f"/hoc-vien/lop-hoc/{cls.pk}/")
-        self.assertContains(r, "https://meet.google.com/tc-01-b1")  # link đúng buổi
+        self.assertContains(r, "https://meet.google.com/tc-01-b1")  # link riêng của buổi 1
+        self.assertContains(r, "https://meet.google.com/tc-01-chung")  # buổi 2 dùng link chung
         self.assertContains(r, "Shadowing âm cuối")
         r = c.get(f"/hoc-vien/bai-tap/{rec.pk}/")
         self.assertContains(r, "Video hướng dẫn bài tập Shadowing")

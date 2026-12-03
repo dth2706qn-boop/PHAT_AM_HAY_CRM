@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} | Phát Âm Hay CRM{% endblock %}
+{% block eyebrow %}Lớp học &amp; lịch học{% endblock %}
+{% block content %}
+<div class="model-form-page">
+ <div class="page-heading"><div><h1>{{ page_title }}</h1><p>{{ subtitle }}</p></div><a class="btn btn-light" href="{% url 'training:class_list' %}">Quay lại</a></div>
+ <form method="post" novalidate>{% csrf_token %}
+ <div class="card model-form-card mb-3"><div class="card-body"><h2 class="h5 fw-bold mb-3">1. Thông tin lớp và nhân sự</h2>{% include "core/_form_fields.html" %}</div></div>
+ {% if not object %}<div class="card model-form-card mb-3"><div class="card-body"><h2 class="h5 fw-bold">2. Lộ trình tự động từ khóa học</h2><p class="small text-muted">Lớp tự sinh đủ số buổi. Nội dung đã thiết lập được lấy từ khóa học; các buổi còn trống có thể bổ sung sau.</p><div id="class-program-summary" class="mb-2" aria-live="polite"></div><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Buổi</th><th>Ngày học dự kiến</th><th>Tên bài học</th><th>Nội dung</th></tr></thead><tbody id="class-program-rows"></tbody></table></div></div></div>{% endif %}
+ <div class="form-actions mb-4"><button class="btn btn-primary" type="submit">{% if object %}Lưu thay đổi{% else %}Tạo lớp &amp; sinh lộ trình{% endif %}</button><a class="btn btn-light" href="{% url 'training:class_list' %}">Hủy</a></div></form>
+</div>
+{% if not object %}{{ programs|json_script:"class-program-data" }}
+<script>
+(() => {
+ const programs = JSON.parse(document.getElementById('class-program-data').textContent), course=document.getElementById('id_course'), start=document.getElementById('id_start_date'), tbody=document.getElementById('class-program-rows'), summary=document.getElementById('class-program-summary');
+ function render(){
+  tbody.replaceChildren(); summary.replaceChildren(); const p=programs[course.value];
+  if(!p){summary.textContent='Chọn khóa học để xem lộ trình.';return;}
+  const completed=p.lessons.filter(l=>l.title.trim()&&l.content.trim()).length; summary.textContent=`${p.name} · ${completed}/${p.duration} buổi đã thiết lập.`;
+  if(completed!==p.duration){const a=document.createElement('a');a.href=p.edit_url+'#program';a.className='ms-2 text-danger';a.textContent='Bổ sung sau (không bắt buộc)';summary.append(a);}
+  const days=new Set([...document.querySelectorAll('input[name="schedule_days"]:checked')].map(e=>Number(e.value)-2)); const date=start.value?new Date(start.value+'T00:00:00'):null;
+  const hasDates=date&&!isNaN(date)&&days.size; const byNumber=new Map(p.lessons.map(l=>[l.number,l]));
+  for(let i=1;i<=Math.min(p.duration,300);i++){
+   let label='–'; if(hasDates){while(!days.has((date.getDay()+6)%7))date.setDate(date.getDate()+1);label=date.toLocaleDateString('vi-VN');date.setDate(date.getDate()+1);}
+   const l=byNumber.get(i), tr=document.createElement('tr'); [i,label,l?l.title:'Chờ cập nhật',l&&l.content?l.content:'Chờ cập nhật nội dung'].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td);});tbody.append(tr);
+  }
+ }
+ course.addEventListener('change',render);start.addEventListener('change',render);document.querySelectorAll('input[name="schedule_days"]').forEach(el=>el.addEventListener('change',render));render();
+})();
+</script>{% endif %}
+{% endblock %}

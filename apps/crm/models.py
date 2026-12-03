@@ -257,6 +257,7 @@ class ConsultationLogRevision(models.Model):
 # Đánh giá đầu vào (CSKH ↔ Giáo viên)
 # ---------------------------------------------------------------------------
 class AssessmentStatus(models.TextChoices):
+    WAITING_WORK = "WAITING_WORK", "Chờ bài test"
     PENDING = "PENDING", "Chờ đánh giá"
     ACCEPTED = "ACCEPTED", "Đã tiếp nhận"
     IN_PROGRESS = "IN_PROGRESS", "Đang đánh giá"
@@ -278,14 +279,14 @@ class PlacementAssessment(models.Model):
     """Yêu cầu đánh giá đầu vào: CSKH gửi bài làm/ghi âm của Lead, Giáo viên được phân công đánh giá."""
 
     AssessmentStatus = AssessmentStatus
-    OPEN_STATUSES = (AssessmentStatus.PENDING, AssessmentStatus.ACCEPTED, AssessmentStatus.IN_PROGRESS)
+    OPEN_STATUSES = (AssessmentStatus.WAITING_WORK, AssessmentStatus.PENDING, AssessmentStatus.ACCEPTED, AssessmentStatus.IN_PROGRESS)
 
     assessment_id = models.BigAutoField(primary_key=True)
     lead = models.ForeignKey(Lead, on_delete=models.PROTECT, db_column="lead_id",
                              related_name="placement_assessments", verbose_name="Lead")
     requested_by = models.ForeignKey("accounts.Staff", on_delete=models.PROTECT, db_column="requested_by",
                                      related_name="requested_assessments", verbose_name="CSKH gửi yêu cầu")
-    assigned_teacher = models.ForeignKey("accounts.Staff", on_delete=models.PROTECT, db_column="assigned_teacher",
+    assigned_teacher = models.ForeignKey("accounts.Staff", on_delete=models.PROTECT, db_column="assigned_teacher", null=True, blank=True,
                                          related_name="assigned_assessments", verbose_name="Giáo viên phụ trách")
     request_note = models.TextField("Nội dung cần đánh giá")
     candidate_work = models.TextField("Bài làm của ứng viên (văn bản)", null=True, blank=True)
@@ -344,6 +345,10 @@ class PlacementAssessment(models.Model):
             models.CheckConstraint(
                 condition=~models.Q(assessment_status="CANCELLED") | models.Q(cancelled_at__isnull=False),
                 name="ck_assess_cancelled_has_time"),
+            models.CheckConstraint(condition=models.Q(assessment_status__in=["WAITING_WORK", "CANCELLED"]) |
+                                   models.Q(assigned_teacher__isnull=False), name="ck_assess_teacher_when_sent"),
+            models.UniqueConstraint(fields=["lead"], condition=models.Q(assessment_status="WAITING_WORK"),
+                                    name="uq_assess_waiting_work_per_lead"),
             # Một Lead không có hai yêu cầu đang mở cho cùng một Giáo viên.
             models.UniqueConstraint(
                 fields=["lead", "assigned_teacher"],
@@ -369,6 +374,8 @@ class PlacementAssessment(models.Model):
 
 class AssessmentAction(models.TextChoices):
     CREATED = "CREATED", "Tạo yêu cầu"
+    WORK_UPDATED = "WORK_UPDATED", "Bổ sung bài ghi âm"
+    WORK_SENT = "WORK_SENT", "Gửi bài cho Giáo viên"
     ACCEPTED = "ACCEPTED", "Giáo viên tiếp nhận"
     STARTED = "STARTED", "Bắt đầu đánh giá"
     DRAFT_SAVED = "DRAFT_SAVED", "Lưu nháp kết quả"

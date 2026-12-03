@@ -9,7 +9,10 @@ from django.utils import timezone
 from apps.core.rbac import RoleCode, get_student, has_role
 from apps.core.services import is_class_staff, require_staff
 
-from .models import Assignment, AssignmentRecipient, AssignmentStatus, RecipientStatus, Submission, SubmissionStatus
+from .models import Assignment, AssignmentRecipient, AssignmentStatus, AssignmentType, RecipientStatus, Submission, SubmissionStatus
+# Thông báo (chuông) nằm ở notifications.py; tên cũ vẫn dùng được qua services.
+from .notifications import (mark_all_notifications_read, mark_notification_read, notifications_for,  # noqa: F401
+                            notify_class_staff, notify_student_new_assignment, unread_notification_count)
 
 
 def validate_file_url(url: str):
@@ -31,10 +34,31 @@ def _require_class_teacher(user, class_obj):
     return staff
 
 
+def final_exam_ready(class_obj):
+    return class_obj.sessions.filter(session_status="COMPLETED").count() >= class_obj.course.duration
+
+
+def validate_final_exam(assignment):
+    if assignment.assignment_type != AssignmentType.FINAL:
+        return
+    if not final_exam_ready(assignment.class_obj):
+        raise ValidationError("Chỉ giao bài kiểm tra cuối khóa khi lớp đã học đủ số buổi theo chương trình.")
+    if assignment.class_obj.class_status not in ("OPEN", "IN_PROGRESS"):
+        raise ValidationError("Lớp phải đang hoạt động để giao bài kiểm tra cuối khóa.")
+    existing = Assignment.objects.filter(class_obj=assignment.class_obj, assignment_type=AssignmentType.FINAL).exclude(assignment_status=AssignmentStatus.CANCELLED)
+    if assignment.pk:
+        existing = existing.exclude(pk=assignment.pk)
+    if existing.exists():
+        raise ValidationError("Lớp đã có bài kiểm tra cuối khóa. Hãy sử dụng bài đã tạo.")
+
+
 @transaction.atomic
 def save_assignment(*, assignment, performed_by):
     """Tạo/sửa bài tập nháp (Trợ giảng không có quyền giao/sửa nội dung chuyên môn)."""
     staff = _require_class_teacher(performed_by, assignment.class_obj)
+    if not assignment.pk and assignment.assignment_type == AssignmentType.MIDTERM:
+        raise ValidationError("Không còn tạo bài kiểm tra giữa khóa.")
+    validate_final_exam(assignment)
     if assignment.session_id:
         if assignment.session.class_obj_id != assignment.class_obj_id:
             raise ValidationError({"session": "Buổi học phải thuộc đúng lớp được giao bài."})
@@ -42,17 +66,17 @@ def save_assignment(*, assignment, performed_by):
             raise ValidationError({"session": "Không gắn bài tập vào buổi học đã hủy."})
         if assignment.session.lesson_id and not assignment.lesson_id:
             assignment.lesson = assignment.session.lesson
-    if not assignment.lesson_id:
+    if not assignment.lesson_id and not assignment.is_pronunciation_test:
         raise ValidationError({"lesson": "Phải chọn bài học cụ thể trước khi lưu bài tập."})
-    if assignment.lesson.course_id != assignment.class_obj.course_id:
+    if assignment.lesson_id and assignment.lesson.course_id != assignment.class_obj.course_id:
         raise ValidationError({"lesson": "Bài học phải thuộc khóa học của lớp được chọn."})
     if assignment.pk and Assignment.objects.get(pk=assignment.pk).assignment_status != AssignmentStatus.DRAFT:
         raise ValidationError("Chỉ sửa bài tập ở trạng thái Nháp.")
     if not assignment.pk:
         assignment.created_by = staff
         assignment.assignment_status = AssignmentStatus.DRAFT
-    if assignment.max_attempts is not None and not assignment.allow_resubmission and assignment.max_attempts > 1:
-        raise ValidationError({"max_attempts": "Không cho nộp lại thì chỉ được nộp 1 lần."})
+    # Học viên luôn được nộp lại không giới hạn số lần.
+    assignment.allow_resubmission, assignment.max_attempts = True, None
     assignment.full_clean()
     assignment.save()
     return assignment
@@ -83,9 +107,10 @@ def _eligible_enrollments(class_obj):
 def publish_assignment(*, assignment, performed_by):
     """Giao bài: tạo ASSIGNMENT_RECIPIENT cho mọi Enrollment ACTIVE của lớp (DB-09, DB-10)."""
     _require_class_teacher(performed_by, assignment.class_obj)
-    if not assignment.lesson_id:
+    validate_final_exam(assignment)
+    if not assignment.lesson_id and not assignment.is_pronunciation_test:
         raise ValidationError("Không thể giao bài tập chưa gắn với một bài học cụ thể.")
-    if assignment.lesson.course_id != assignment.class_obj.course_id:
+    if assignment.lesson_id and assignment.lesson.course_id != assignment.class_obj.course_id:
         raise ValidationError("Bài học của bài tập không thuộc khóa học của lớp.")
     if assignment.assignment_status != AssignmentStatus.DRAFT:
         raise ValidationError("Chỉ giao bài tập đang ở trạng thái Nháp.")
@@ -102,7 +127,10 @@ def publish_assignment(*, assignment, performed_by):
     assignment.full_clean()
     assignment.save()
     for e in enrollments:
-        AssignmentRecipient.objects.get_or_create(assignment=assignment, enrollment=e, defaults={"assigned_at": now})
+        rec, created = AssignmentRecipient.objects.get_or_create(assignment=assignment, enrollment=e,
+                                                                 defaults={"assigned_at": now})
+        if created:
+            notify_student_new_assignment(rec)
     return assignment
 
 
@@ -114,7 +142,9 @@ def sync_recipients(*, assignment, performed_by):
         raise ValidationError("Bài tập chưa được giao.")
     created = 0
     for e in _eligible_enrollments(assignment.class_obj):
-        _, c = AssignmentRecipient.objects.get_or_create(assignment=assignment, enrollment=e)
+        rec, c = AssignmentRecipient.objects.get_or_create(assignment=assignment, enrollment=e)
+        if c:
+            notify_student_new_assignment(rec)
         created += c
     return created
 
@@ -133,7 +163,11 @@ def set_assignment_status(*, assignment, new_status, performed_by):
 
 @transaction.atomic
 def submit(*, recipient, performed_by, file_url=None, submission_content=None):
-    """3.2 – học viên nộp bài (DB-11, DB-12). Mỗi lần nộp là bản ghi mới; lần mới nhất là is_final."""
+    """3.2 – học viên nộp bài (DB-11, DB-12).
+
+    Được nộp lại không giới hạn số lần. Mỗi lần nộp là một bản ghi Submission mới (không ghi đè/xóa lượt cũ);
+    lần mới nhất là is_final và luôn ở trạng thái "Chưa chấm". Tự tạo thông báo cho GV/TA phụ trách lớp.
+    """
     student = get_student(performed_by)
     recipient = AssignmentRecipient.objects.select_for_update().select_related(
         "assignment__class_obj", "enrollment").get(pk=recipient.pk)
@@ -154,12 +188,7 @@ def submit(*, recipient, performed_by, file_url=None, submission_content=None):
         err = validate_file_url(file_url)
         if err:
             raise ValidationError({"file_url": err})
-    used = recipient.submissions.exclude(submission_status=SubmissionStatus.CANCELLED).count()
-    limit = a.effective_max_attempts()
-    if used and not a.allow_resubmission:
-        raise ValidationError("Bài tập không cho phép nộp lại.")
-    if limit is not None and used >= limit:
-        raise ValidationError(f"Đã đạt số lần nộp tối đa ({limit}).")
+    previous = recipient.submissions.exclude(submission_status=SubmissionStatus.CANCELLED).count()
     now = timezone.now()
     recipient.submissions.filter(is_final=True).update(is_final=False)
     sub = Submission(recipient=recipient, file_url=file_url, submission_content=submission_content,
@@ -167,15 +196,23 @@ def submit(*, recipient, performed_by, file_url=None, submission_content=None):
                      submission_status=SubmissionStatus.LATE if a.due_at and now > a.due_at else SubmissionStatus.SUBMITTED)
     sub.full_clean()
     sub.save()
+    notify_class_staff(submission=sub, attempt=previous + 1)
     return sub
 
 
 def remaining_attempts(recipient):
-    limit = recipient.assignment.effective_max_attempts()
-    if limit is None:
-        return None
-    used = recipient.submissions.exclude(submission_status=SubmissionStatus.CANCELLED).count()
-    return max(limit - used, 0)
+    """Không giới hạn số lần nộp – giữ hàm để các màn hình cũ vẫn dùng được (None = không giới hạn)."""
+    return None
+
+
+def pending_review_count(user):
+    """Số bài (lượt nộp mới nhất) chưa chấm trong các lớp người dùng phụ trách."""
+    qs = Submission.objects.filter(is_final=True, submission_status__in=Submission.PENDING_REVIEW_STATUSES)
+    if not has_role(user, RoleCode.ADMIN):
+        from apps.core.rbac import get_staff
+        qs = qs.filter(recipient__assignment__class_obj__staff_assignments__staff=get_staff(user),
+                       recipient__assignment__class_obj__staff_assignments__assignment_status="ACTIVE")
+    return qs.distinct().count()
 
 
 def assignments_for_staff(user):
@@ -197,7 +234,7 @@ def submission_state(assignment, final, approved_feedback=None, now=None):
 
     - Chưa nộp / Chưa nộp – quá hạn (so với ASSIGNMENT.due_at)
     - Đúng hạn / Trễ hạn (SUBMISSION.submitted_at so với due_at)
-    - Chờ chấm (SUBMITTED/LATE/UNDER_REVIEW) / Đã chấm (REVIEWED)
+    - Chưa chấm (SUBMITTED/LATE/UNDER_REVIEW) / Đã chấm (REVIEWED)
     - Điểm và nhận xét chỉ lấy từ Feedback đã duyệt.
     """
     now = now or timezone.now()
@@ -214,9 +251,9 @@ def submission_state(assignment, final, approved_feedback=None, now=None):
     reviewed = final.submission_status == SubmissionStatus.REVIEWED
     state.update(
         code="REVIEWED" if reviewed else "PENDING_REVIEW",
-        label="Đã chấm" if reviewed else "Chờ chấm",
+        label="Đã chấm" if reviewed else "Chưa chấm",
         timing="LATE" if late else "ON_TIME", timing_label="Trễ hạn" if late else "Đúng hạn",
-        review="REVIEWED" if reviewed else "PENDING", review_label="Đã chấm" if reviewed else "Chờ chấm",
+        review="REVIEWED" if reviewed else "PENDING", review_label="Đã chấm" if reviewed else "Chưa chấm",
         submitted_at=final.submitted_at,
     )
     if approved_feedback is not None:

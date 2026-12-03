@@ -8,6 +8,7 @@
   <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
   <link href="{% static 'css/tokens.css' %}" rel="stylesheet">
   <link href="{% static 'css/app.css' %}" rel="stylesheet">
+    <link href="{% static 'css/notifications.css' %}" rel="stylesheet">
 </head>
 <body class="{% if user.is_authenticated %}app-body{% else %}auth-body{% endif %}">
 <svg xmlns="http://www.w3.org/2000/svg" class="svg-defs" aria-hidden="true">
@@ -42,6 +43,7 @@
    <a class="side-link {% if un == 'facebook_inbox' or un == 'facebook_detail' %}active{% endif %}" href="{% url 'crm:facebook_inbox' %}"><svg><use href="#i-chat"/></svg><span>Tin nhắn Facebook</span>{% if fb_unverified_count %}<i class="nav-count">{{ fb_unverified_count }}</i>{% endif %}</a>{% endif %}
    {% if is_cskh_role or is_teacher_role or is_admin_role %}<a class="side-link {% if 'assessment' in un %}active{% endif %}" href="{% url 'crm:assessment_list' %}"><svg><use href="#i-clipboard"/></svg><span>Đánh giá đầu vào</span>{% if pending_assessment_count %}<i class="nav-count">{{ pending_assessment_count }}</i>{% endif %}</a>{% endif %}
    {% if is_admin_role or is_cskh_role or is_teacher_role or is_ta_role %}<a class="side-link {% if an == 'students' %}active{% endif %}" href="{% url 'students:student_list' %}"><svg><use href="#i-user"/></svg><span>Học viên 360°</span></a>{% endif %}
+   {% if is_cskh_role %}<a class="side-link {% if un == 'enrollment_list' or un == 'enrollment_detail' or un == 'enrollment_create' %}active{% endif %}" href="{% url 'training:enrollment_list' %}"><svg><use href="#i-list"/></svg><span>Đăng ký & danh sách chờ</span></a>{% endif %}
    <div class="nav-caption nav-caption-spaced">Đào tạo & đánh giá</div>
    {% if is_admin_role or is_cskh_role or is_teacher_role or is_ta_role %}<a class="side-link {% if un == 'course_list' or un == 'course_create' or un == 'course_edit' or un == 'course_detail' or un == 'lesson_detail' or un == 'lesson_create' or un == 'lesson_edit' %}active{% endif %}" href="{% url 'training:course_list' %}"><svg><use href="#i-book"/></svg><span>
     {% if is_admin_role %}
@@ -53,9 +55,9 @@
     {% endif %}
 </span></a>{% endif %}
    <a class="side-link {% if un == 'class_list' or un == 'class_detail' or un == 'class_create' or un == 'class_edit' or un == 'attendance' or un == 'session_create' or un == 'session_edit' %}active{% endif %}" href="{% url 'training:class_list' %}"><svg><use href="#i-calendar"/></svg><span>Lớp học & lịch học</span></a>
-   {% if is_admin_role or is_cskh_role %}<a class="side-link {% if un == 'enrollment_list' or un == 'enrollment_detail' or un == 'enrollment_create' %}active{% endif %}" href="{% url 'training:enrollment_list' %}"><svg><use href="#i-list"/></svg><span>Đăng ký & danh sách chờ</span></a>{% endif %}
-   {% if is_teacher_role or is_ta_role %}<a class="side-link {% if an == 'learning' %}active{% endif %}" href="{% url 'learning:assignment_list' %}"><svg><use href="#i-clipboard"/></svg><span>{% if is_ta_role and not is_teacher_role %}Bài tập & tình trạng nộp{% else %}Bài tập & bài nộp{% endif %}</span></a>
-   <a class="side-link {% if an == 'feedback' %}active{% endif %}" href="{% url 'feedback:review_queue' %}"><svg><use href="#i-headphones"/></svg><span>{% if is_ta_role and not is_teacher_role %}Feedback nháp & chờ duyệt{% else %}Chấm bài & feedback{% endif %}</span></a>{% endif %}
+   {% if is_admin_role and not is_cskh_role %}<a class="side-link {% if un == 'enrollment_list' or un == 'enrollment_detail' or un == 'enrollment_create' %}active{% endif %}" href="{% url 'training:enrollment_list' %}"><svg><use href="#i-list"/></svg><span>Đăng ký & danh sách chờ</span></a>{% endif %}
+   {% if is_teacher_role or is_ta_role %}<a class="side-link {% if an == 'learning' and un != 'notification_list' %}active{% endif %}" href="{% url 'learning:assignment_list' %}"><svg><use href="#i-clipboard"/></svg><span>{% if is_ta_role and not is_teacher_role %}Bài tập & tình trạng nộp{% else %}Bài tập & bài nộp{% endif %}</span></a>
+   <a class="side-link {% if an == 'feedback' %}active{% endif %}" href="{% url 'feedback:review_queue' %}"><svg><use href="#i-headphones"/></svg><span>{% if is_ta_role and not is_teacher_role %}Feedback nháp & chờ duyệt{% else %}Chấm bài & feedback{% endif %}</span>{% if pending_review_count %}<i class="nav-count" title="Bài cần xử lý">{{ pending_review_count }}</i>{% endif %}</a>{% endif %}
    {% if is_admin_role or is_teacher_role %}<a class="side-link {% if an == 'pronunciation' %}active{% endif %}" href="{% url 'pronunciation:catalog' %}"><svg><use href="#i-audio"/></svg><span>Danh mục lỗi phát âm</span></a>{% endif %}
    {% if is_admin_role or is_cskh_role or is_ta_role %}<div class="nav-caption nav-caption-spaced">Chăm sóc học viên</div>
    <a class="side-link {% if an == 'care' and 'ticket' in un %}active{% endif %}" href="{% url 'care:ticket_list' %}"><svg><use href="#i-heart"/></svg><span>Yêu cầu hỗ trợ</span></a>
@@ -72,7 +74,7 @@
   </div>
  </aside>
  <section class="main-shell">
-  <header class="topbar"><div class="topbar-left"><button type="button" class="mobile-menu" id="mobileMenu" aria-label="Mở menu điều hướng" aria-controls="sidebar" aria-expanded="false">☰</button><div class="breadcrumb-label">PHÁT ÂM HAY <span>/</span> {% block eyebrow %}Không gian làm việc{% endblock %}</div></div><div class="topbar-right">{% if not is_admin_role %}<form class="global-search" method="get" action="{% url 'students:student_list' %}"><svg><use href="#i-search"/></svg><input name="q" placeholder="Tìm học viên theo tên, SĐT, email..." aria-label="Tìm kiếm"></form>{% endif %}<span class="online-indicator"><i></i> Hệ thống hoạt động</span><span class="top-avatar">{{ display_name|slice:":1"|upper }}</span></div></header>
+  <header class="topbar"><div class="topbar-left"><button type="button" class="mobile-menu" id="mobileMenu" aria-label="Mở menu điều hướng" aria-controls="sidebar" aria-expanded="false">☰</button><div class="breadcrumb-label">PHÁT ÂM HAY <span>/</span> {% block eyebrow %}Không gian làm việc{% endblock %}</div></div><div class="topbar-right">{% if not is_admin_role %}<form class="global-search" method="get" action="{% url 'students:student_list' %}"><svg><use href="#i-search"/></svg><input name="q" placeholder="Tìm học viên theo tên, SĐT, email..." aria-label="Tìm kiếm"></form>{% endif %}{% include "core/_notification_bell.html" %}<span class="online-indicator"><i></i> Hệ thống hoạt động</span><span class="top-avatar">{{ display_name|slice:":1"|upper }}</span></div></header>
   <main class="page-content">{% if messages %}<div class="messages-wrap">{% for m in messages %}<div class="alert alert-{{ m.tags|default:'info' }} alert-dismissible fade show" role="alert">{{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}</div>{% endif %}
 {% else %}
 {% if messages %}<div class="auth-messages">{% for m in messages %}<div class="alert alert-{{ m.tags|default:'info' }}">{{ m }}</div>{% endfor %}</div>{% endif %}

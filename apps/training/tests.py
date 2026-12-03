@@ -183,6 +183,8 @@ class CourseCategoryFormTests(TestCase):
             "course_status": "ACTIVE",
             "category": "CHILDREN",
         }
+        for i in range(1, 25):
+            payload.update({f"lesson_title_{i}": f"Bài {i}", f"lesson_content_{i}": f"Nội dung {i}"})
         response = self.client.post(url, payload)
         self.assertEqual(response.status_code, 302)
         course = __import__("apps.training.models", fromlist=["Course"]).Course.objects.get(
@@ -208,6 +210,8 @@ class CourseCategoryFormTests(TestCase):
                 "tuition_fee": "3900000",
                 "description": "",
                 "course_status": "ACTIVE",
+                **{f"lesson_title_{i}": f"Bài {i}" for i in range(1, 25)},
+                **{f"lesson_content_{i}": f"Nội dung {i}" for i in range(1, 25)},
             },
         )
         self.assertEqual(response.status_code, 302)
